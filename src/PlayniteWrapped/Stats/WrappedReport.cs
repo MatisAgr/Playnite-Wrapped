@@ -34,6 +34,16 @@ namespace PlayniteWrapped.Stats
         public IReadOnlyList<Guid> AddedGames { get; set; } = Array.Empty<Guid>();
         public int DistinctGames => PlayedGames.Count;
         public int UnlockCount { get; set; }
+        public double[] Heatmap { get; set; } = new double[168];
+        public Chronotype Chronotype { get; set; } = Chronotype.Balanced;
+        public DateTime? BusiestDay { get; set; }
+        public int? BusiestMonth { get; set; }
+        public int LongestStreakDays { get; set; }
+        public int LongestBreakDays { get; set; }
+        public IReadOnlyList<ShareItem> Genres { get; set; } = Array.Empty<ShareItem>();
+        public IReadOnlyList<ShareItem> Platforms { get; set; } = Array.Empty<ShareItem>();
+        public IReadOnlyList<ShareItem> Sources { get; set; } = Array.Empty<ShareItem>();
+        public PlayerProfile Profile { get; set; } = PlayerProfile.Eclectic;
         public bool IsEmpty => TotalTime == TimeSpan.Zero && UnlockCount == 0;
     }
 }

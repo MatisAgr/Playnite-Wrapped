@@ -9,6 +9,7 @@ namespace PlayniteWrapped.Stats
     {
         public bool ExcludeHidden { get; set; } = true;
         public DateTime NowLocal { get; set; } = DateTime.Now;
+        public DayOfWeek FirstDayOfWeek { get; set; } = DayOfWeek.Monday;
     }
 
     public static class WrappedCalculator
@@ -25,6 +26,7 @@ namespace PlayniteWrapped.Stats
             var perGame = new Dictionary<Guid, GameStat>();
             var playedBefore = new HashSet<Guid>();
             Session longest = null;
+            var inPeriod = new List<Session>();
 
             foreach (var s in all)
             {
@@ -35,6 +37,7 @@ namespace PlayniteWrapped.Stats
                 if (!p.Contains(s.StartLocal)) continue;
 
                 totalSec += s.Seconds;
+                inPeriod.Add(s);
                 days.Add(s.StartLocal.Date);
                 var counted = s.Seconds >= MinSessionSeconds;
                 if (counted) { sessionCount++; countedSec += s.Seconds; }
@@ -50,7 +53,7 @@ namespace PlayniteWrapped.Stats
             var played = perGame.Values.OrderByDescending(g => g.Time).ToList();
             foreach (var g in played) g.Share = totalSec == 0 ? 0 : g.Time.TotalSeconds / totalSec;
 
-            return new WrappedReport
+            var report = new WrappedReport
             {
                 Period = p,
                 TotalTime = total,
@@ -69,6 +72,8 @@ namespace PlayniteWrapped.Stats
                     .Select(g => g.Id).ToList(),
                 UnlockCount = ach.Unlocks.Count(u => p.Contains(u.UnlockLocal) && Visible(u.GameId, lib, o)),
             };
+            Distributions.Fill(report, inPeriod, lib, o);
+            return report;
         }
 
         private static bool Visible(Guid id, LibraryView lib, CalcOptions o)
