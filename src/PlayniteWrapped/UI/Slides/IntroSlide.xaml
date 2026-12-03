@@ -6,6 +6,12 @@
         <Grid Width="1920" Height="1080">
             <Canvas>
                 <Grid x:Name="Wall" Canvas.Left="930" Canvas.Top="-330" CacheMode="BitmapCache">
+                    <Grid.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Offset="0" Color="#00000000" />
+                            <GradientStop Offset="0.22" Color="#FF000000" />
+                        </LinearGradientBrush>
+                    </Grid.OpacityMask>
                     <Grid.LayoutTransform>
                         <RotateTransform Angle="-11" />
                     </Grid.LayoutTransform>
@@ -19,7 +25,7 @@
             </Canvas>
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="140,0,0,150" Width="860">
                 <Viewbox x:Name="LabelBox" StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="860">
-                    <TextBlock x:Name="Label" Style="{DynamicResource Hero}" />
+                    <TextBlock x:Name="Label" Style="{DynamicResource Hero}" FontSize="360" LineHeight="330" />
                 </Viewbox>
                 <WrapPanel x:Name="TitleWords" Margin="6,10,0,0" />
             </StackPanel>

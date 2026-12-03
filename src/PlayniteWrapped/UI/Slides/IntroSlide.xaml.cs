@@ -15,7 +15,12 @@ namespace PlayniteWrapped.UI.Slides
         {
             Label.Text = Format.PeriodLabel(r.Period);
             foreach (var word in Format.ByKind("LOCWrapped_Intro_Title", r.Period.Kind).Split(' '))
-                TitleWords.Children.Add(new TextBlock { Text = word + " ", Style = (Style)FindResource("Headline"), FontSize = 84, LineHeight = 90 });
+            {
+                // Resource reference: the slide is not in the window yet when bound.
+                var tb = new TextBlock { Text = word + " ", FontSize = 84, LineHeight = 90 };
+                tb.SetResourceReference(StyleProperty, "Headline");
+                TitleWords.Children.Add(tb);
+            }
 
             var games = r.PlayedGames.Select(lib.Find).Where(g => g != null && ArtCache.Cover(g) != null).Take(15).ToList();
             Featured = games.FirstOrDefault();

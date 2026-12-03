@@ -22,7 +22,7 @@ namespace PlayniteWrapped.UI.Slides
             hours = Format.Hours(top.Time);
             Lead.Text = Format.ByKind("LOCWrapped_TopGame_Lead", r.Period.Kind);
             GameName.Text = Featured?.Name;
-            Detail.Text = Loc.Format("LOCWrapped_TopGame_Detail", Format.Percent(top.Share), top.Sessions);
+            Detail.Text = Loc.Format("LOCWrapped_TopGame_Detail", Format.Percent(top.Share), Format.Count("LOCWrapped_Sessions", top.Sessions));
             var cover = ArtCache.Cover(Featured);
             var accent = ArtCache.Accent(Featured);
             Cover.Background = cover != null

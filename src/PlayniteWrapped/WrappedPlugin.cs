@@ -22,12 +22,22 @@ namespace PlayniteWrapped
             Loc.Load(api.ApplicationSettings.Language);
         }
 
+        private static readonly ILogger logger = LogManager.GetLogger();
+
         public void OpenWrapped()
         {
-            var report = SampleReport.Create(PlayniteApi, out var lib);
-            var window = new WrappedWindow(report, lib) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
-            window.Show();
-            window.Activate();
+            try
+            {
+                var report = SampleReport.Create(PlayniteApi, out var lib);
+                var window = new WrappedWindow(report, lib) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
+                window.Show();
+                window.Activate();
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Wrapped failed to open");
+                PlayniteApi.Dialogs.ShowErrorMessage(e.Message, "Playnite Wrapped");
+            }
         }
 
         private string IconPath => Path.Combine(Path.GetDirectoryName(GetType().Assembly.Location), "icon.png");

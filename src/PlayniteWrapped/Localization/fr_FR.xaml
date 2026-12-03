@@ -12,7 +12,9 @@
     <sys:String x:Key="LOCWrapped_TopGame_Lead_Week">Ton jeu de la semaine</sys:String>
     <sys:String x:Key="LOCWrapped_TopGame_Lead_Month">Ton jeu du mois</sys:String>
     <sys:String x:Key="LOCWrapped_TopGame_Lead_Year">Ton jeu de l'année</sys:String>
-    <sys:String x:Key="LOCWrapped_TopGame_Detail">{0} de ton temps de jeu, en {1} sessions.</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Detail">{0} de ton temps de jeu, en {1}.</sys:String>
     <sys:String x:Key="LOCWrapped_Hours_Short">{0} h</sys:String>
     <sys:String x:Key="LOCWrapped_SkipToSummary">Passer au résumé</sys:String>
+    <sys:String x:Key="LOCWrapped_Sessions_One">{0} session</sys:String>
+    <sys:String x:Key="LOCWrapped_Sessions_Many">{0} sessions</sys:String>
 </ResourceDictionary>

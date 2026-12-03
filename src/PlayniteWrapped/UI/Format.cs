@@ -35,6 +35,9 @@ namespace PlayniteWrapped.UI
         public static string HoursShort(TimeSpan t) => Loc.Format("LOCWrapped_Hours_Short",
             t.TotalHours < 10 ? Math.Round(t.TotalHours, 1).ToString("0.#", C) : Hours(t).ToString("N0", C));
 
+        /// <summary>"1 session" / "12 sessions" from keys KEY_One and KEY_Many.</summary>
+        public static string Count(string key, int n) => Loc.Format(n == 1 ? key + "_One" : key + "_Many", n.ToString("N0", C));
+
         public static string Percent(double fraction) => fraction.ToString("P0", C);
     }
 }

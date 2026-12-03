@@ -120,8 +120,8 @@ namespace PlayniteWrapped.UI
             var ink = (Color)FindResource("InkColor");
             var tint = ArtCache.Mix(ink, ArtCache.Accent(game), 0.32);
             Tint(Shade0, Color.FromArgb(0xF2, tint.R, tint.G, tint.B));
-            Tint(Shade1, Color.FromArgb(0xC4, tint.R, tint.G, tint.B));
-            Tint(Shade2, Color.FromArgb(0x66, tint.R, tint.G, tint.B));
+            Tint(Shade1, Color.FromArgb(0xB0, tint.R, tint.G, tint.B));
+            Tint(Shade2, Color.FromArgb(0x40, tint.R, tint.G, tint.B));
         }
 
         private static void Tint(GradientStop stop, Color to) =>

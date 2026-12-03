@@ -5,9 +5,9 @@
     <Viewbox Stretch="Uniform">
         <Grid Width="1920" Height="1080">
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="140,0,0,0" MaxWidth="1400">
-                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="44" Margin="8,0,0,0" />
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="44" Margin="8,0,0,34" />
                 <StackPanel x:Name="HeroRow" Orientation="Horizontal">
-                    <TextBlock x:Name="Hours" Style="{DynamicResource Hero}" FontSize="400" LineHeight="360" />
+                    <TextBlock x:Name="Hours" Style="{DynamicResource Hero}" FontSize="400" LineHeight="380" />
                     <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="88" VerticalAlignment="Bottom" Margin="28,0,0,58" />
                 </StackPanel>
                 <TextBlock x:Name="Films" Style="{DynamicResource Lead}" FontSize="40" Margin="8,6,0,0" />

@@ -9,8 +9,11 @@
     </Window.Resources>
     <Grid x:Name="Root" Background="{StaticResource Ink}" ClipToBounds="True"
           MouseLeftButtonDown="Root_MouseDown" MouseLeftButtonUp="Root_MouseUp">
-        <Image x:Name="ArtA" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapScalingMode="HighQuality" />
-        <Image x:Name="ArtB" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapScalingMode="HighQuality" />
+        <!-- Own panel: the cross-fade reorders ArtA/ArtB with ZIndex, which must not lift them over the slides. -->
+        <Grid>
+            <Image x:Name="ArtA" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapScalingMode="HighQuality" />
+            <Image x:Name="ArtB" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapScalingMode="HighQuality" />
+        </Grid>
         <Rectangle>
             <Rectangle.Fill>
                 <LinearGradientBrush x:Name="Shade" StartPoint="0,0.5" EndPoint="1,0.5">

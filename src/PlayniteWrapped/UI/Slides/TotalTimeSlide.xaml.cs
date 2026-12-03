@@ -31,7 +31,7 @@ namespace PlayniteWrapped.UI.Slides
                 TrendText.Text = (delta >= 0 ? "▲  " : "▼  ") + Loc.Format(key, Format.Percent(Math.Abs(delta)), Format.PreviousLabel(r.Period));
                 var accent = ArtCache.Accent(Featured);
                 Trend.Background = new SolidColorBrush(ArtCache.Mix(accent, Colors.White, 0.35));
-                TrendText.Foreground = (Brush)FindResource("Ink");
+                TrendText.SetResourceReference(ForegroundProperty, "Ink");
                 Trend.Visibility = Visibility.Visible;
             }
         }
