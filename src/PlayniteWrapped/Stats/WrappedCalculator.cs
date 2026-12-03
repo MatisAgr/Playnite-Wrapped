@@ -70,9 +70,10 @@ namespace PlayniteWrapped.Stats
                 FirstTimeGames = played.Where(g => !playedBefore.Contains(g.GameId)).Select(g => g.GameId).ToList(),
                 AddedGames = lib.Values.Where(g => g.AddedLocal.HasValue && p.Contains(g.AddedLocal.Value) && !(o.ExcludeHidden && g.Hidden))
                     .Select(g => g.Id).ToList(),
-                UnlockCount = ach.Unlocks.Count(u => p.Contains(u.UnlockLocal) && Visible(u.GameId, lib, o)),
             };
             Distributions.Fill(report, inPeriod, lib, o);
+            Stats.Awards.FillAchievements(report, ach ?? AchievementData.Empty, id => Visible(id, lib, o), lib);
+            report.Awards = Stats.Awards.Compute(report, inPeriod, lib);
             return report;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PlayniteWrapped.Data;
 
 namespace PlayniteWrapped.Stats
 {
@@ -34,6 +35,11 @@ namespace PlayniteWrapped.Stats
         public IReadOnlyList<Guid> AddedGames { get; set; } = Array.Empty<Guid>();
         public int DistinctGames => PlayedGames.Count;
         public int UnlockCount { get; set; }
+        public Unlock RarestUnlock { get; set; }
+        public Guid? MostUnlocksGame { get; set; }
+        public int MostUnlocksCount { get; set; }
+        public IReadOnlyList<Guid> CompletedGames { get; set; } = Array.Empty<Guid>();
+        public IReadOnlyList<AwardId> Awards { get; set; } = Array.Empty<AwardId>();
         public double[] Heatmap { get; set; } = new double[168];
         public Chronotype Chronotype { get; set; } = Chronotype.Balanced;
         public DateTime? BusiestDay { get; set; }
