@@ -1,0 +1,84 @@
+# Playnite Wrapped — Lot 2 : plus de stats, d'interaction et de partage
+
+Suite du design initial (`2026-12-03-playnite-wrapped-design.md`), après tes retours du 3 décembre 2026.
+
+## Pourquoi
+
+La v0.1 marche et elle a le bon style. Le lot 2 la rend plus riche à lire, plus vivante à manipuler, et plus facile à partager. Le mode plein écran et la manette viendront plus tard.
+
+## Ordre de réalisation
+
+Trois blocs, dans cet ordre. Chacun est utilisable dès qu'il est fini.
+
+1. **Bloc A, nouvelles stats et slides** : c'est la matière ; les blocs B et C la réutilisent.
+2. **Bloc B, interaction** : pause, souris, sélecteur en grille, jeu du podium, quiz.
+3. **Bloc C, partage et médias** : grande carte, sons, musique, export GIF et MP4.
+
+## Bloc A — Nouvelles stats et slides
+
+| Slide ou bloc | Contenu | Mes choix (à corriger si besoin) |
+|---|---|---|
+| **La pile de la honte** | Nombre de jeux possédés jamais lancés, avec leurs couvertures en fond flou. Puis **« Et si tu essayais… »** : un jeu de ta bibliothèque, jamais ou à peine lancé, qui colle à tes genres favoris. | « Jamais lancé » : aucune session GameActivity et un temps de jeu Playnite nul, jeux masqués exclus. Recommandation : score = somme des parts de tes genres présents dans le jeu, départagé par la note critique ou communauté. On affiche la raison : « 29 % de ton temps sur des Shooter ». |
+| **Éditeurs et studios** | Top 3 des développeurs et des éditeurs par temps de jeu. | Le temps d'un jeu est réparti à parts égales entre ses studios, comme pour les genres. |
+| **Les paliers** | « 3 jeux ont passé le cap des 100 h » pour les paliers 10, 50, 100, 200, 500 et 1000 h, avec les jeux concernés en fond, et la comparaison avec la période précédente. | Le cumul vient de toutes les sessions GameActivity jusqu'à la fin de la période. Un jeu compte pour le plus haut palier franchi pendant la période. |
+| **Retours en grâce** | Les jeux relancés après une longue absence : « Revenu après 2 ans ». | Absence d'au moins 180 jours avant le début de la période (90 jours pour une semaine ou un mois). |
+| **Jeux terminés à 100 %** | Leurs couvertures, dans la slide Succès. | Ajouté à la slide existante quand il y en a. |
+| **Top 5 des succès les plus rares** | Comme le top 5 des jeux : icône, nom, **description**, jeu et % mondial. | La description est lue chez SuccessStory et PlayniteAchievements quand elle existe. |
+| **Ta génération de joueur** | « Ton cœur de jeu bat en 2016 », l'époque correspondante (« Génération PS2 ») et un âge deviné pour rire : « On te donne environ 28 ans ». | Année = année de sortie médiane pondérée par le temps joué. L'âge part de l'époque de tes jeux les plus anciens (15 % les plus vieux), en supposant qu'on y jouait vers 12 ans. Présenté comme une devinette. |
+| **La timeline** | Une frise qui défile doucement sur la période. Les jeux apparaissent au moment où tu les as lancés pour la première fois dans la période. | Par jour pour une semaine ou un mois, par semaine pour une année. |
+| **Comparaison avec la période d'avant** | Petites pastilles ▲/▼ sur le rythme (sessions, jours de jeu, durée moyenne). | Comme la pastille du temps total. |
+
+## Bloc B — Interaction
+
+- **Pause et souris :**
+  - Un bouton pause/lecture à côté des barres de progression, et la barre Espace met en pause. Pour avancer : → ou Entrée.
+  - Au survol :
+    - les icônes de succès affichent le nom, la description et le jeu ;
+    - les cases de la carte de chaleur affichent par exemple « mardi, 21 h : 3 h 20 » ;
+    - les jeux du top affichent leurs sessions.
+  - Pendant un survol, la story se met en pause toute seule.
+- **Sélecteur en grille, à la place des flèches :**
+  - **Année** : une tuile par année.
+  - **Mois** : les 12 mois de l'année choisie.
+  - **Semaine** : les semaines du mois choisi.
+  - Chaque tuile affiche les heures jouées et une teinte selon l'intensité. Les tuiles sans données sont grisées et ne sont pas cliquables. Les flèches du clavier se déplacent dans la grille.
+- **Devine ton podium :** avant la révélation du jeu n°1, la story montre 6 couvertures : tes 3 premiers et 3 autres jeux joués. Tu cliques ton top 3 dans l'ordre, puis le vrai podium se révèle avec ton score. La story ne bouge pas tant que tu n'as pas répondu, et un bouton « Passer » existe.
+- **Quiz :**
+  - Un bouton « Quiz » dans le sélecteur lance un mode à part, 10 questions par partie, avec 4 choix et la bonne réponse expliquée.
+  - Les questions sont tirées de plus de 30 modèles, chacun décliné sur tes données. Exemples :
+    - « Sur quel jeu as-tu passé le plus de temps en mars ? »
+    - « Combien d'heures sur X ? »
+    - « Quel jour de la semaine joues-tu le plus ? »
+    - « De quel jeu vient ton succès le plus rare ? »
+    - « Quel jeu as-tu relancé après le plus longtemps ? »
+  - Score à la fin.
+
+## Bloc C — Partage et médias
+
+- **Grande carte de partage :**
+  - Format 1080 × 2400, exportée en ×2 (2160 × 4800) pour rester nette.
+  - Elle contient :
+    - un **podium** du top 3 ;
+    - les chiffres clés ;
+    - le genre et le profil ;
+    - la génération ;
+    - **tous les trophées gagnés**, avec leur nom.
+  - La petite carte actuelle reste à l'écran, et l'export produit la grande.
+- **Sons :** de petits sons générés par le plugin, sans aucun fichier sous droits : passage de slide, révélation, badge, tic du compteur. Ils se coupent dans les réglages, avec un réglage de volume.
+- **Musique :** dans les réglages, tu choisis ton propre fichier (mp3, wav ou wma). Il est joué en boucle pendant la story, avec un fondu à l'entrée et à la sortie, et baisse quand la story est en pause.
+- **Export vidéo :** un bouton « Exporter en vidéo » sur le résumé.
+  - **MP4** : 1080p à 30 images/s, encodé avec **l'encodeur H.264 intégré à Windows** (Media Foundation). Rien n'est téléchargé.
+  - **GIF** : 540 × 960 à 12 images/s. Le fichier sera lourd, et le plugin l'indique avant l'export.
+  - Chaque image est calculée l'une après l'autre, pas filmée en direct. Le rendu est donc fluide même si le PC rame pendant l'export.
+  - Une barre de progression s'affiche, et l'export peut être annulé.
+  - Les éditions Windows « N » sans le pack média : le plugin le détecte et ne propose alors que le GIF.
+
+## Hors lot
+
+Mode plein écran et manette. Musique fournie par le plugin.
+
+## Risques
+
+- **Le rendu image par image** demande que toutes les animations passent par un même « chef d'orchestre » qu'on peut avancer à la main. C'est un gros changement interne dans `Anim`, invisible pour toi mais délicat. Je le fais en premier dans le bloc C et je le vérifie sur une slide avant de tout brancher.
+- **L'encodage MP4** passe par des appels bas niveau à Windows. C'est la partie la plus technique du lot.
+- **Les descriptions de succès** dépendent de ce que les deux extensions stockent vraiment. Je vérifierai sur tes données.
