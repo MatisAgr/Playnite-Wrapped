@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PlayniteWrapped.Data;
+using PlayniteWrapped.Stats;
+using Xunit;
+
+namespace PlayniteWrapped.Tests
+{
+    public class ExtrasTests
+    {
+        private static readonly Period March = B.Month(2026, 3);
+
+        private static GameInfo G(string name, string[] genres = null, int? score = null, int? year = null, double playtimeHours = 0,
+            string[] devs = null, string[] pubs = null, bool hidden = false, DateTime? added = null)
+        {
+            var g = B.Game(name, genres, hidden: hidden, added: added);
+            g.Score = score;
+            g.ReleaseYear = year;
+            g.Playtime = TimeSpan.FromHours(playtimeHours);
+            g.Developers = devs ?? new string[0];
+            g.Publishers = pubs ?? new string[0];
+            return g;
+        }
+
+        [Fact]
+        public void Backlog_is_visible_games_never_launched_and_owned_by_period_end()
+        {
+            var played = G("played");
+            var never = G("never");
+            var hidden = G("hidden", hidden: true);
+            var playnite = G("playnite time", playtimeHours: 2);
+            var later = G("later", added: new DateTime(2026, 5, 1));
+            var r = B.Calc(March, B.Lib(played, never, hidden, playnite, later), B.S(played, "2026-03-02 20:00", 60));
+            Assert.Equal(new[] { never.Id }, r.Backlog);
+        }
+
+        [Fact]
+        public void Recommendation_sums_genre_shares_then_breaks_ties_by_score()
+        {
+            var shooter = G("S", new[] { "Shooter" });
+            var rpg = G("R", new[] { "RPG" });
+            var both = G("Both", new[] { "Shooter", "RPG" });
+            var low = G("Low", new[] { "Shooter" }, score: 50);
+            var high = G("High", new[] { "Shooter" }, score: 80);
+            var sessions = new[] { B.S(shooter, "2026-03-02 20:00", 60), B.S(rpg, "2026-03-03 20:00", 30) };
+
+            var r = B.Calc(March, B.Lib(shooter, rpg, both, low, high), sessions);
+            Assert.Equal(both.Id, r.Recommendation);
+            Assert.Equal("Shooter", r.RecommendationGenre.Name);
+
+            r = B.Calc(March, B.Lib(shooter, rpg, low, high), sessions);
+            Assert.Equal(high.Id, r.Recommendation);
+        }
+
+        [Fact]
+        public void Recommendation_skips_games_with_an_hour_or_more()
+        {
+            var shooter = G("S", new[] { "Shooter" });
+            var veteran = G("V", new[] { "Shooter" }, playtimeHours: 1);
+            var r = B.Calc(March, B.Lib(shooter, veteran), B.S(shooter, "2026-03-02 20:00", 60));
+            Assert.Null(r.Recommendation);
+        }
+
+        [Fact]
+        public void Studios_split_a_game_time_equally()
+        {
+            var a = G("A", devs: new[] { "X", "Y" }, pubs: new[] { "P" });
+            var b = G("B", devs: new[] { "X" });
+            var r = B.Calc(March, B.Lib(a, b), B.S(a, "2026-03-02 20:00", 60), B.S(b, "2026-03-03 20:00", 30));
+            Assert.Equal(new[] { "X", "Y" }, r.Developers.Select(d => d.Name));
+            Assert.Equal(TimeSpan.FromMinutes(60), r.Developers[0].Time);
+            Assert.Equal("P", Assert.Single(r.Publishers).Name);
+        }
+
+        [Fact]
+        public void Milestones_count_the_highest_threshold_crossed_in_the_period()
+        {
+            var a = G("A"); var b = G("B"); var c = G("C"); var d = G("D");
+            var r = B.Calc(March, B.Lib(a, b, c, d),
+                B.S(a, "2026-02-10 20:00", 9 * 60), B.S(a, "2026-03-02 20:00", 120),      // 9 h -> 11 h
+                B.S(b, "2026-01-10 20:00", 45 * 60), B.S(b, "2026-03-03 20:00", 60 * 60), // 45 h -> 105 h
+                B.S(c, "2026-03-04 20:00", 5 * 60),                                       // 5 h: none
+                B.S(d, "2026-02-04 20:00", 12 * 60));                                     // crossed 10 h in February
+            Assert.Equal(new[] { 100, 10 }, r.Milestones.Select(m => m.Hours));
+            Assert.Equal(new[] { b.Id }, r.Milestones[0].Games);
+            Assert.Equal(new[] { a.Id }, r.Milestones[1].Games);
+            Assert.Equal(1, r.PreviousMilestoneCount);
+        }
+
+        [Fact]
+        public void Comebacks_need_180_days_away_for_a_year_and_90_otherwise()
+        {
+            var a = G("A"); var b = G("B"); var c = G("C");
+            var s = new[]
+            {
+                B.S(a, "2025-03-01 20:00", 60), B.S(a, "2026-02-01 20:00", 60),
+                B.S(b, "2025-10-01 20:00", 60), B.S(b, "2026-01-10 20:00", 60),
+                B.S(c, "2026-01-12 20:00", 60),
+            };
+            var year = B.Calc(B.Year(2026), B.Lib(a, b, c), s);
+            var only = Assert.Single(year.Comebacks);
+            Assert.Equal(a.Id, only.GameId);
+            Assert.Equal(337, only.DaysAway);
+
+            var jan = B.Calc(B.Month(2026, 1), B.Lib(a, b, c), s);
+            Assert.Equal(new[] { b.Id }, jan.Comebacks.Select(x => x.GameId));
+        }
+
+        [Fact]
+        public void Generation_uses_time_weighted_median_and_oldest_fifteen_percent()
+        {
+            var a = G("A", year: 2016); var b = G("B", year: 2004); var c = G("C", year: 2020); var d = G("D");
+            var r = B.Calc(March, B.Lib(a, b, c, d),
+                B.S(a, "2026-03-02 20:00", 60), B.S(b, "2026-03-03 20:00", 20),
+                B.S(c, "2026-03-04 20:00", 30), B.S(d, "2026-03-05 20:00", 100));
+            Assert.Equal(2016, r.HeartYear);
+            Assert.Equal(2004, r.OldYear);
+            Assert.Equal(34, r.GuessedAge);
+        }
+
+        [Fact]
+        public void Generation_is_null_without_release_years()
+        {
+            var a = G("A");
+            Assert.Null(B.Calc(March, B.Lib(a), B.S(a, "2026-03-02 20:00", 60)).HeartYear);
+        }
+
+        [Fact]
+        public void Timeline_lists_each_game_at_its_first_play_in_the_period()
+        {
+            var a = G("A"); var b = G("B");
+            var r = B.Calc(March, B.Lib(a, b),
+                B.S(a, "2026-02-20 20:00", 60), B.S(b, "2026-03-05 20:00", 60),
+                B.S(a, "2026-03-10 20:00", 60), B.S(a, "2026-03-02 20:00", 60));
+            Assert.Equal(new[] { a.Id, b.Id }, r.Timeline.Select(t => t.GameId));
+            Assert.Equal(new DateTime(2026, 3, 2, 20, 0, 0), r.Timeline[0].FirstLocal);
+        }
+
+        [Fact]
+        public void Rarest_unlocks_are_the_five_lowest_percentages_in_the_period()
+        {
+            var a = G("A");
+            var unlocks = new[] { 9.0, 1.0, 50.0, 3.0, 0.5, 7.0 }
+                .Select((p, i) => new Unlock { GameId = a.Id, Name = "u" + i, GlobalPercent = p, UnlockLocal = new DateTime(2026, 3, 2 + i) })
+                .Concat(new[] { new Unlock { GameId = a.Id, Name = "none", UnlockLocal = new DateTime(2026, 3, 9) } })
+                .ToList();
+            var r = WrappedCalculator.Calculate(March, new Session[0], new AchievementData(unlocks, new Dictionary<Guid, int>()), B.Lib(a), B.Opts);
+            Assert.Equal(new[] { 0.5, 1.0, 3.0, 7.0, 9.0 }, r.RarestUnlocks.Select(u => u.GlobalPercent.Value));
+        }
+
+        [Fact]
+        public void Previous_rhythm_counts_sessions_days_and_average()
+        {
+            var a = G("A");
+            var r = B.Calc(March, B.Lib(a),
+                B.S(a, "2026-02-02 20:00", 40), B.S(a, "2026-02-03 20:00", 0.5), B.S(a, "2026-02-04 20:00", 80),
+                B.S(a, "2026-03-02 20:00", 60));
+            Assert.Equal(2, r.PreviousSessionCount);
+            Assert.Equal(3, r.PreviousActiveDays);
+            Assert.Equal(TimeSpan.FromMinutes(60), r.PreviousAverageSession);
+
+            Assert.Null(B.Calc(March, B.Lib(a), B.S(a, "2026-03-02 20:00", 60)).PreviousSessionCount);
+        }
+    }
+}

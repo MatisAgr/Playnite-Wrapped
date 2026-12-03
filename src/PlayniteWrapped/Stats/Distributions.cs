@@ -81,7 +81,7 @@ namespace PlayniteWrapped.Stats
             r.Profile = Profile(r.Genres, known == 0 ? 0 : emulated / known);
         }
 
-        private static void Split(Dictionary<string, double> into, IEnumerable<string> names, double seconds)
+        internal static void Split(Dictionary<string, double> into, IEnumerable<string> names, double seconds)
         {
             var list = (names ?? Enumerable.Empty<string>()).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
             foreach (var n in list)

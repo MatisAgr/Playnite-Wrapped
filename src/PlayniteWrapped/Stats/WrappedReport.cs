@@ -19,6 +19,24 @@ namespace PlayniteWrapped.Stats
         public TimeSpan Duration { get; set; }
     }
 
+    public sealed class Milestone
+    {
+        public int Hours { get; set; }
+        public IReadOnlyList<Guid> Games { get; set; } = Array.Empty<Guid>();
+    }
+
+    public sealed class Comeback
+    {
+        public Guid GameId { get; set; }
+        public int DaysAway { get; set; }
+    }
+
+    public sealed class TimelineEntry
+    {
+        public Guid GameId { get; set; }
+        public DateTime FirstLocal { get; set; }
+    }
+
     public sealed class WrappedReport
     {
         public Period Period { get; set; }
@@ -54,6 +72,26 @@ namespace PlayniteWrapped.Stats
         public IReadOnlyList<ShareItem> Platforms { get; set; } = Array.Empty<ShareItem>();
         public IReadOnlyList<ShareItem> Sources { get; set; } = Array.Empty<ShareItem>();
         public PlayerProfile Profile { get; set; } = PlayerProfile.Eclectic;
+        public int? PreviousSessionCount { get; set; }
+        public int? PreviousActiveDays { get; set; }
+        public TimeSpan? PreviousAverageSession { get; set; }
+        /// <summary>Owned by the period end, visible, never launched (no session, no Playnite playtime).</summary>
+        public IReadOnlyList<Guid> Backlog { get; set; } = Array.Empty<Guid>();
+        public Guid? Recommendation { get; set; }
+        /// <summary>The user's genre that best explains the recommendation.</summary>
+        public ShareItem RecommendationGenre { get; set; }
+        public IReadOnlyList<ShareItem> Developers { get; set; } = Array.Empty<ShareItem>();
+        public IReadOnlyList<ShareItem> Publishers { get; set; } = Array.Empty<ShareItem>();
+        /// <summary>Highest threshold first.</summary>
+        public IReadOnlyList<Milestone> Milestones { get; set; } = Array.Empty<Milestone>();
+        public int PreviousMilestoneCount { get; set; }
+        /// <summary>Longest absence first.</summary>
+        public IReadOnlyList<Comeback> Comebacks { get; set; } = Array.Empty<Comeback>();
+        public int? HeartYear { get; set; }
+        public int? OldYear { get; set; }
+        public int? GuessedAge { get; set; }
+        public IReadOnlyList<TimelineEntry> Timeline { get; set; } = Array.Empty<TimelineEntry>();
+        public IReadOnlyList<Unlock> RarestUnlocks { get; set; } = Array.Empty<Unlock>();
         public bool IsEmpty => TotalTime == TimeSpan.Zero && UnlockCount == 0;
     }
 }

@@ -21,7 +21,9 @@ namespace PlayniteWrapped.Stats
         {
             var prev = p.Previous();
             long totalSec = 0, prevSec = 0, countedSec = 0;
-            int sessionCount = 0;
+            int sessionCount = 0, prevCount = 0;
+            long prevCountedSec = 0;
+            var prevDays = new HashSet<DateTime>();
             var days = new HashSet<DateTime>();
             var perGame = new Dictionary<Guid, GameStat>();
             var playedBefore = new HashSet<Guid>();
@@ -33,7 +35,13 @@ namespace PlayniteWrapped.Stats
                 var game = lib.Find(s.GameId);
                 if (o.ExcludeHidden && game != null && game.Hidden) continue;
                 if (s.StartLocal < p.Start) playedBefore.Add(s.GameId);
-                if (prev.Contains(s.StartLocal)) { prevSec += s.Seconds; continue; }
+                if (prev.Contains(s.StartLocal))
+                {
+                    prevSec += s.Seconds;
+                    prevDays.Add(s.StartLocal.Date);
+                    if (s.Seconds >= MinSessionSeconds) { prevCount++; prevCountedSec += s.Seconds; }
+                    continue;
+                }
                 if (!p.Contains(s.StartLocal)) continue;
 
                 totalSec += s.Seconds;
@@ -60,6 +68,9 @@ namespace PlayniteWrapped.Stats
                 PreviousTotalTime = prevSec == 0 ? (TimeSpan?)null : TimeSpan.FromSeconds(prevSec),
                 SessionCount = sessionCount,
                 ActiveDays = days.Count,
+                PreviousSessionCount = prevDays.Count == 0 ? (int?)null : prevCount,
+                PreviousActiveDays = prevDays.Count == 0 ? (int?)null : prevDays.Count,
+                PreviousAverageSession = prevCount == 0 ? (TimeSpan?)null : TimeSpan.FromSeconds(prevCountedSec / (double)prevCount),
                 AverageSession = sessionCount == 0 ? TimeSpan.Zero : TimeSpan.FromSeconds(countedSec / (double)sessionCount),
                 LongestSession = longest == null ? null : new SessionHighlight
                 {
@@ -74,6 +85,7 @@ namespace PlayniteWrapped.Stats
             Distributions.Fill(report, inPeriod, lib, o);
             Stats.Awards.FillAchievements(report, ach ?? AchievementData.Empty, id => Visible(id, lib, o), lib);
             report.Awards = Stats.Awards.Compute(report, inPeriod, lib);
+            Extras.Fill(report, all, inPeriod, lib, id => Visible(id, lib, o));
             return report;
         }
 
