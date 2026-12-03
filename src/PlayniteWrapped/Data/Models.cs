@@ -11,6 +11,29 @@ namespace PlayniteWrapped.Data
         public int Seconds { get; set; }
     }
 
+    public sealed class Unlock
+    {
+        public Guid GameId { get; set; }
+        public string Name { get; set; }
+        public DateTime UnlockLocal { get; set; }
+        public double? GlobalPercent { get; set; }
+        public string IconPath { get; set; }
+    }
+
+    public sealed class AchievementData
+    {
+        public static readonly AchievementData Empty = new AchievementData(new Unlock[0], new Dictionary<Guid, int>());
+
+        public IReadOnlyList<Unlock> Unlocks { get; }
+        public IReadOnlyDictionary<Guid, int> TotalByGame { get; }
+
+        public AchievementData(IReadOnlyList<Unlock> unlocks, IReadOnlyDictionary<Guid, int> totalByGame)
+        {
+            Unlocks = unlocks;
+            TotalByGame = totalByGame;
+        }
+    }
+
     public sealed class GameInfo
     {
         public Guid Id { get; set; }
