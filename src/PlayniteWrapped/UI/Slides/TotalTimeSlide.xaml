@@ -1,0 +1,20 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.TotalTimeSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080">
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="140,0,0,0" MaxWidth="1400">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="44" Margin="8,0,0,0" />
+                <StackPanel x:Name="HeroRow" Orientation="Horizontal">
+                    <TextBlock x:Name="Hours" Style="{DynamicResource Hero}" FontSize="400" LineHeight="360" />
+                    <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="88" VerticalAlignment="Bottom" Margin="28,0,0,58" />
+                </StackPanel>
+                <TextBlock x:Name="Films" Style="{DynamicResource Lead}" FontSize="40" Margin="8,6,0,0" />
+                <Border x:Name="Trend" CornerRadius="30" Padding="26,12" HorizontalAlignment="Left" Margin="8,44,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="TrendText" FontFamily="{DynamicResource TextFont}" FontSize="28" FontWeight="SemiBold" />
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

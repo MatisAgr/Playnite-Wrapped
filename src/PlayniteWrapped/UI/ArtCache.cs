@@ -1,0 +1,36 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using PlayniteWrapped.Data;
+
+namespace PlayniteWrapped.UI
+{
+    /// <summary>Per-game decoded artwork, computed once per window session.</summary>
+    public static class ArtCache
+    {
+        private static readonly Dictionary<Guid, BitmapSource> covers = new Dictionary<Guid, BitmapSource>();
+        private static readonly Dictionary<Guid, BitmapSource> backdrops = new Dictionary<Guid, BitmapSource>();
+        private static readonly Dictionary<Guid, Color> accents = new Dictionary<Guid, Color>();
+
+        public static void Clear() { covers.Clear(); backdrops.Clear(); accents.Clear(); }
+
+        public static BitmapSource Cover(GameInfo g) => Memo(covers, g, () => Images.Load(g.CoverPath, 600));
+
+        private static BitmapSource Art(GameInfo g) => Images.Load(g.BackgroundPath, 320) ?? Images.Load(g.CoverPath, 320);
+
+        public static BitmapSource Backdrop(GameInfo g) => Memo(backdrops, g, () => Images.Blur(Art(g)));
+
+        public static Color Accent(GameInfo g) => g == null ? ColorExtractor.Fallback : Memo(accents, g, () => ColorExtractor.Dominant(Art(g)));
+
+        private static T Memo<T>(Dictionary<Guid, T> d, GameInfo g, Func<T> make)
+        {
+            if (g == null) return default(T);
+            if (!d.TryGetValue(g.Id, out var v)) d[g.Id] = v = make();
+            return v;
+        }
+
+        public static Color Mix(Color a, Color b, double t, byte alpha = 255) => Color.FromArgb(alpha,
+            (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+    }
+}

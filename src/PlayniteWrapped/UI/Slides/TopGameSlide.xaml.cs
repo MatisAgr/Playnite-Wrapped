@@ -1,0 +1,43 @@
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using PlayniteWrapped.Data;
+using PlayniteWrapped.Localization;
+using PlayniteWrapped.Stats;
+
+namespace PlayniteWrapped.UI.Slides
+{
+    public partial class TopGameSlide : SlideBase
+    {
+        private double hours;
+
+        public TopGameSlide() { InitializeComponent(); }
+
+        public override bool HasData(WrappedReport r) => r.TopGames.Count > 0;
+
+        public override void Bind(WrappedReport r, LibraryView lib)
+        {
+            var top = r.TopGames.First();
+            Featured = lib.Find(top.GameId);
+            hours = Format.Hours(top.Time);
+            Lead.Text = Format.ByKind("LOCWrapped_TopGame_Lead", r.Period.Kind);
+            GameName.Text = Featured?.Name;
+            Detail.Text = Loc.Format("LOCWrapped_TopGame_Detail", Format.Percent(top.Share), top.Sessions);
+            var cover = ArtCache.Cover(Featured);
+            var accent = ArtCache.Accent(Featured);
+            Cover.Background = cover != null
+                ? (Brush)new ImageBrush(cover) { Stretch = Stretch.UniformToFill }
+                : new LinearGradientBrush(accent, ArtCache.Mix(accent, Colors.Black, 0.7), 60);
+        }
+
+        public override void PlayIn()
+        {
+            Anim.Reveal(Cover, 100, 0.88, 1300);
+            Anim.FadeUp(Lead, 500);
+            Anim.FadeUp(GameName, 650);
+            Anim.FadeUp(Hours, 900, 60);
+            Anim.CountUp(Hours, hours, Loc.Get("LOCWrapped_Hours_Short").Replace("{0}", "{0:N0}"), 1500, 900);
+            Anim.FadeUp(Detail, 1700);
+        }
+    }
+}

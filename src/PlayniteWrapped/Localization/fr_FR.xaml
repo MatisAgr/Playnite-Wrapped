@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="LOCWrapped_Intro_Title_Week">Ta semaine en jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Intro_Title_Month">Ton mois en jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Intro_Title_Year">Ton année en jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_TotalTime_Lead">Tu as joué</sys:String>
+    <sys:String x:Key="LOCWrapped_TotalTime_Unit">heures</sys:String>
+    <sys:String x:Key="LOCWrapped_TotalTime_Films">Soit {0} films à la suite.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trend_Up">{0} de plus qu'en {1}</sys:String>
+    <sys:String x:Key="LOCWrapped_Trend_Down">{0} de moins qu'en {1}</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Lead_Week">Ton jeu de la semaine</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Lead_Month">Ton jeu du mois</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Lead_Year">Ton jeu de l'année</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Detail">{0} de ton temps de jeu, en {1} sessions.</sys:String>
+    <sys:String x:Key="LOCWrapped_Hours_Short">{0} h</sys:String>
+    <sys:String x:Key="LOCWrapped_SkipToSummary">Passer au résumé</sys:String>
+</ResourceDictionary>

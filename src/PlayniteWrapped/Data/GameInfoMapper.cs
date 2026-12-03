@@ -1,0 +1,23 @@
+using System.Linq;
+using Playnite.SDK;
+using Playnite.SDK.Models;
+
+namespace PlayniteWrapped.Data
+{
+    public static class GameInfoMapper
+    {
+        public static GameInfo From(Game g, IPlayniteAPI api) => new GameInfo
+        {
+            Id = g.Id,
+            Name = g.Name,
+            CoverPath = string.IsNullOrEmpty(g.CoverImage) ? null : api.Database.GetFullFilePath(g.CoverImage),
+            BackgroundPath = string.IsNullOrEmpty(g.BackgroundImage) ? null : api.Database.GetFullFilePath(g.BackgroundImage),
+            Genres = g.Genres?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
+            Platforms = g.Platforms?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
+            Source = g.Source?.Name,
+            AddedLocal = g.Added?.ToLocalTime(),
+            Hidden = g.Hidden,
+            IsEmulated = g.GameActions?.Any(a => a.Type == GameActionType.Emulator) == true
+        };
+    }
+}

@@ -1,0 +1,28 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.IntroSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080">
+            <Canvas>
+                <Grid x:Name="Wall" Canvas.Left="930" Canvas.Top="-330" CacheMode="BitmapCache">
+                    <Grid.LayoutTransform>
+                        <RotateTransform Angle="-11" />
+                    </Grid.LayoutTransform>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="Col0" Grid.Column="0" />
+                    <StackPanel x:Name="Col1" Grid.Column="1" />
+                    <StackPanel x:Name="Col2" Grid.Column="2" />
+                </Grid>
+            </Canvas>
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="140,0,0,150" Width="860">
+                <Viewbox x:Name="LabelBox" StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="860">
+                    <TextBlock x:Name="Label" Style="{DynamicResource Hero}" />
+                </Viewbox>
+                <WrapPanel x:Name="TitleWords" Margin="6,10,0,0" />
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

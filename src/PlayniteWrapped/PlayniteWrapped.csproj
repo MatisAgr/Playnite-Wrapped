@@ -6,6 +6,7 @@
     <AssemblyName>PlayniteWrapped</AssemblyName>
     <RootNamespace>PlayniteWrapped</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="PlayniteSDK" Version="6.19.0" />

@@ -1,0 +1,27 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace PlayniteWrapped.Data
+{
+    public sealed class GameInfo
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string CoverPath { get; set; }
+        public string BackgroundPath { get; set; }
+        public IReadOnlyList<string> Genres { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> Platforms { get; set; } = Array.Empty<string>();
+        public string Source { get; set; }
+        public DateTime? AddedLocal { get; set; }
+        public bool Hidden { get; set; }
+        public bool IsEmulated { get; set; }
+    }
+
+    public sealed class LibraryView : ReadOnlyDictionary<Guid, GameInfo>
+    {
+        public LibraryView(IDictionary<Guid, GameInfo> games) : base(games) { }
+
+        public GameInfo Find(Guid id) => TryGetValue(id, out var g) ? g : null;
+    }
+}

@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using Playnite.SDK;
 using Playnite.SDK.Plugins;
+using PlayniteWrapped.Localization;
 using PlayniteWrapped.UI;
 
 namespace PlayniteWrapped
@@ -18,11 +19,13 @@ namespace PlayniteWrapped
         public WrappedPlugin(IPlayniteAPI api) : base(api)
         {
             Instance = this;
+            Loc.Load(api.ApplicationSettings.Language);
         }
 
         public void OpenWrapped()
         {
-            var window = new WrappedWindow { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
+            var report = SampleReport.Create(PlayniteApi, out var lib);
+            var window = new WrappedWindow(report, lib) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
             window.Show();
             window.Activate();
         }
