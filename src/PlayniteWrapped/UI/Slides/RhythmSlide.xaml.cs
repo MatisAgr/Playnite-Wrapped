@@ -1,0 +1,58 @@
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using PlayniteWrapped.Data;
+using PlayniteWrapped.Localization;
+using PlayniteWrapped.Stats;
+
+namespace PlayniteWrapped.UI.Slides
+{
+    public partial class RhythmSlide : SlideBase
+    {
+        public RhythmSlide() { InitializeComponent(); }
+
+        public override bool HasData(WrappedReport r) => r.SessionCount > 0;
+
+        public override void Bind(WrappedReport r, LibraryView lib)
+        {
+            Title.Text = Loc.Get("LOCWrapped_Rhythm_Title");
+            AddStat(r.SessionCount.ToString("N0"), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"));
+            AddStat(r.ActiveDays.ToString("N0"), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days));
+            AddStat(Format.Duration(r.AverageSession), Loc.Get("LOCWrapped_Rhythm_Average"));
+
+            var l = r.LongestSession;
+            Featured = l == null ? null : lib.Find(l.GameId);
+            Longest.Visibility = l == null ? Visibility.Collapsed : Visibility.Visible;
+            if (l == null) return;
+            LongestCover.Background = ArtCache.CoverBrush(Featured);
+            LongestLead.Text = Loc.Get("LOCWrapped_Rhythm_Longest");
+            LongestValue.Text = Format.Duration(l.Duration);
+            LongestDetail.Text = Loc.Format("LOCWrapped_Rhythm_LongestDetail", Featured?.Name, Format.Day(l.StartLocal));
+        }
+
+        private void AddStat(string value, string label)
+        {
+            var panel = new StackPanel();
+            var v = new TextBlock { Text = value, FontSize = 170, LineHeight = 160 };
+            v.SetResourceReference(StyleProperty, "Hero");
+            var t = new TextBlock { Text = label, Margin = new Thickness(4, 10, 40, 0) };
+            t.SetResourceReference(StyleProperty, "Lead");
+            panel.Children.Add(v);
+            panel.Children.Add(t);
+            Stats.Children.Add(panel);
+        }
+
+        public override void PlayIn()
+        {
+            Anim.FadeUp(Title, 0);
+            Anim.Stagger(Stats.Children.Cast<UIElement>(), 220, 350, 60);
+            if (Longest.Visibility == Visibility.Visible)
+            {
+                Anim.Reveal(LongestCover, 1300, 0.85, 900);
+                Anim.FadeUp(LongestLead, 1450);
+                Anim.FadeUp(LongestValue, 1550);
+                Anim.FadeUp(LongestDetail, 1650);
+            }
+        }
+    }
+}

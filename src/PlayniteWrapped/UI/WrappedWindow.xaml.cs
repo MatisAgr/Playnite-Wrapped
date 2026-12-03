@@ -117,7 +117,11 @@ namespace PlayniteWrapped.UI
 
         private void StartStory(WrappedReport report)
         {
-            slides = new ISlide[] { new IntroSlide(), new TotalTimeSlide(), new TopGameSlide() };
+            slides = new ISlide[]
+            {
+                new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new TopGameSlide(), new Top5Slide(),
+                new DiscoveriesSlide(), new GenresProfileSlide(),
+            };
             foreach (var s in slides) s.Bind(report, snap.Library);
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();

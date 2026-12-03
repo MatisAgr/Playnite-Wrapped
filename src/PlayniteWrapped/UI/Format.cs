@@ -30,10 +30,22 @@ namespace PlayniteWrapped.UI
                 : PeriodLabel(prev);
         }
 
-        public static double Hours(TimeSpan t) => Math.Round(t.TotalHours);
+        public static double Hours(TimeSpan t) => t.TotalHours < 10 ? Math.Round(t.TotalHours, 1) : Math.Round(t.TotalHours);
 
-        public static string HoursShort(TimeSpan t) => Loc.Format("LOCWrapped_Hours_Short",
-            t.TotalHours < 10 ? Math.Round(t.TotalHours, 1).ToString("0.#", C) : Hours(t).ToString("N0", C));
+        /// <summary>Count-up format matching <see cref="Hours"/>: one decimal under 10 h.</summary>
+        public static string HoursFormat(TimeSpan t) => t.TotalHours < 10 ? "{0:0.#}" : "{0:N0}";
+
+        /// <summary>"3 h 05" or "42 min".</summary>
+        public static string Duration(TimeSpan t) => t.TotalMinutes < 60
+            ? Loc.Format("LOCWrapped_Duration_M", Math.Max(1, (int)Math.Round(t.TotalMinutes)))
+            : Loc.Format("LOCWrapped_Duration_HM", (int)t.TotalHours, t.Minutes.ToString("00"));
+
+        public static string Day(DateTime d) => d.ToString("dddd d MMMM", C);
+
+        /// <summary>Share-item names are either real names or a localization key (the "Other" bucket).</summary>
+        public static string ShareName(string name) => name.StartsWith("LOCWrapped_") ? Loc.Get(name) : name;
+
+        public static string HoursShort(TimeSpan t) => t.TotalHours < 1 ? Duration(t) : Loc.Format("LOCWrapped_Hours_Short", string.Format(C, HoursFormat(t), Hours(t)));
 
         /// <summary>"1 session" / "12 sessions" from keys KEY_One and KEY_Many.</summary>
         public static string Count(string key, int n) => Loc.Format(n == 1 ? key + "_One" : key + "_Many", n.ToString("N0", C));

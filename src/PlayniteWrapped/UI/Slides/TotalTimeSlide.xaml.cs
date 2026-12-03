@@ -13,6 +13,7 @@ namespace PlayniteWrapped.UI.Slides
     {
         private static readonly Random random = new Random();
         private double hours;
+        private string hoursFormat;
         private List<string> facts = new List<string>();
         private int factIndex;
 
@@ -24,6 +25,7 @@ namespace PlayniteWrapped.UI.Slides
         {
             Featured = lib.Find((r.TopGames.ElementAtOrDefault(1) ?? r.TopGames.FirstOrDefault())?.GameId ?? Guid.Empty);
             hours = Format.Hours(r.TotalTime);
+            hoursFormat = Format.HoursFormat(r.TotalTime);
             Lead.Text = Loc.Get("LOCWrapped_TotalTime_Lead");
             Unit.Text = Loc.Get("LOCWrapped_TotalTime_Unit");
             facts = FunFacts.For(r.TotalTime, r.Period).OrderBy(_ => random.Next()).Select(f => Describe(f, r.Period.Kind)).ToList();
@@ -62,7 +64,7 @@ namespace PlayniteWrapped.UI.Slides
         {
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(HeroRow, 150, 60, 1000);
-            Anim.CountUp(Hours, hours, "{0:N0}", 1900, 150);
+            Anim.CountUp(Hours, hours, hoursFormat, 1900, 150);
             Anim.FadeUp(FactRow, 1500);
             if (Trend.Visibility == Visibility.Visible) Anim.Reveal(Trend, 2100, 0.8, 700);
         }

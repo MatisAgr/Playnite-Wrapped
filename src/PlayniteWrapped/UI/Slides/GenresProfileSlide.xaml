@@ -1,0 +1,31 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.GenresProfileSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="600" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="Ring" Grid.Column="1" Width="600" Height="600" VerticalAlignment="Center">
+                <Canvas x:Name="Arcs" Width="600" Height="600" />
+                <StackPanel x:Name="RingCenter" VerticalAlignment="Center" HorizontalAlignment="Center" Width="340">
+                    <TextBlock x:Name="TopShare" Style="{DynamicResource Hero}" FontSize="150" LineHeight="140" TextAlignment="Center" />
+                    <TextBlock x:Name="TopGenre" Style="{DynamicResource Lead}" Foreground="{DynamicResource Paper}" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+            <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,150,0">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
+                <StackPanel x:Name="Legend" Margin="0,30,0,0" />
+                <StackPanel x:Name="ProfileBox" Margin="0,70,0,0">
+                    <TextBlock x:Name="ProfileLead" Style="{DynamicResource Lead}" />
+                    <TextBlock x:Name="ProfileName" Style="{DynamicResource Hero}" FontSize="140" LineHeight="136" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ProfileDesc" Style="{DynamicResource Lead}" Foreground="{DynamicResource Paper}" Margin="0,12,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

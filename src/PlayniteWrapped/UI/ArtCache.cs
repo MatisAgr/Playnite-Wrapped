@@ -30,6 +30,15 @@ namespace PlayniteWrapped.UI
             return v;
         }
 
+        /// <summary>The cover, or a gradient from the game's colour to near-black when it has none (deleted or no art).</summary>
+        public static Brush CoverBrush(GameInfo g)
+        {
+            var cover = g == null ? null : Cover(g);
+            if (cover != null) return new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
+            var accent = Accent(g);
+            return new LinearGradientBrush(accent, Color.FromRgb(0x0B, 0x0B, 0x12), 60);
+        }
+
         public static Color Mix(Color a, Color b, double t, byte alpha = 255) => Color.FromArgb(alpha,
             (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
     }

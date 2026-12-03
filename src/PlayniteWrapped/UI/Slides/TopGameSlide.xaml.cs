@@ -10,6 +10,7 @@ namespace PlayniteWrapped.UI.Slides
     public partial class TopGameSlide : SlideBase
     {
         private double hours;
+        private string hoursFormat;
 
         public TopGameSlide() { InitializeComponent(); }
 
@@ -20,6 +21,7 @@ namespace PlayniteWrapped.UI.Slides
             var top = r.TopGames.First();
             Featured = lib.Find(top.GameId);
             hours = Format.Hours(top.Time);
+            hoursFormat = Format.HoursFormat(top.Time);
             Lead.Text = Format.ByKind("LOCWrapped_TopGame_Lead", r.Period.Kind);
             GameName.Text = Featured?.Name;
             Detail.Text = Loc.Format("LOCWrapped_TopGame_Detail", Format.Percent(top.Share), Format.Count("LOCWrapped_Sessions", top.Sessions));
@@ -36,7 +38,7 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Lead, 500);
             Anim.FadeUp(GameName, 650);
             Anim.FadeUp(Hours, 900, 60);
-            Anim.CountUp(Hours, hours, Loc.Get("LOCWrapped_Hours_Short").Replace("{0}", "{0:N0}"), 1500, 900);
+            Anim.CountUp(Hours, hours, Loc.Get("LOCWrapped_Hours_Short").Replace("{0}", hoursFormat), 1500, 900);
             Anim.FadeUp(Detail, 1700);
         }
     }
