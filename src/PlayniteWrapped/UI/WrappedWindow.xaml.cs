@@ -32,7 +32,7 @@ namespace PlayniteWrapped.UI
         private UIElement current;
         private Storyboard progress;
         private Rectangle progressTarget;
-        private bool heldPaused;
+        private bool heldPaused, userPaused, hoverPaused;
         private Guid? backdropGame;
         private bool artAOnTop;
 
@@ -44,7 +44,11 @@ namespace PlayniteWrapped.UI
             this.settings = settings;
             SkipButton.Content = Loc.Get("LOCWrapped_SkipToSummary");
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
-            holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; progress?.Pause(progressTarget); };
+            holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
+            PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
+            // Hovering anything that explains itself (a tooltip) holds the story while it is read.
+            SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
+            SlideHost.AddHandler(ToolTipClosingEvent, new ToolTipEventHandler((_, __) => { hoverPaused = false; UpdateClock(); }));
             // Safety net: an exception thrown by Wrapped's own code while this window is open shows a message
             // here instead of reaching Playnite's crash handler.
             Dispatcher.UnhandledException += OnWrappedException;
@@ -131,17 +135,23 @@ namespace PlayniteWrapped.UI
         {
             slides = new ISlide[]
             {
-                new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new TopGameSlide(), new Top5Slide(),
+                new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(),
                 new TimelineSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
                 new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
                 new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
             };
-            foreach (var s in slides) if (s.HasData(report)) s.Bind(report, snap.Library); // Bind may assume data
+            foreach (var s in slides)
+            {
+                if (s.HasData(report)) s.Bind(report, snap.Library); // Bind may assume data
+                var slide = s;
+                s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
+                s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
+            }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();
             current = null;
             BuildProgress();
-            Progress.Visibility = SkipButton.Visibility = Visibility.Visible;
+            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Visible;
             var leaving = picker;
             leaving.IsHitTestVisible = false;
             Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
@@ -155,7 +165,7 @@ namespace PlayniteWrapped.UI
             deck = null;
             current = null;
             SlideHost.Children.Clear();
-            Progress.Visibility = SkipButton.Visibility = Visibility.Collapsed;
+            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
             picker.BeginAnimation(OpacityProperty, null);
             picker.RenderTransform = null; // drop the slide-out offset
             picker.Visibility = Visibility.Visible;
@@ -171,10 +181,22 @@ namespace PlayniteWrapped.UI
             for (var i = 0; i < slides.Count; i++)
             {
                 if (!deck.IsVisible(i)) continue;
-                var fill = new Rectangle { Fill = (Brush)FindResource("Paper"), RadiusX = 2, RadiusY = 2, RenderTransform = new ScaleTransform(0, 1), RenderTransformOrigin = new Point(0, 0.5) };
-                var track = new Grid { Margin = new Thickness(3, 0, 3, 0) };
-                track.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(0x40, 255, 255, 255)), RadiusX = 2, RadiusY = 2 });
+                var fill = new Rectangle { Fill = (Brush)FindResource("Paper"), RadiusX = 2, RadiusY = 2, Height = 4, RenderTransform = new ScaleTransform(0, 1), RenderTransformOrigin = new Point(0, 0.5) };
+                var bg = new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(0x40, 255, 255, 255)), RadiusX = 2, RadiusY = 2, Height = 4 };
+                var track = new Grid
+                {
+                    Margin = new Thickness(3, 0, 3, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand,
+                    ToolTip = Loc.Get("LOCWrapped_Part_" + slides[i].GetType().Name)
+                };
+                ToolTipService.SetInitialShowDelay(track, 80);
+                ToolTipService.SetPlacement(track, System.Windows.Controls.Primitives.PlacementMode.Bottom);
+                track.Children.Add(bg);
                 track.Children.Add(fill);
+                track.MouseEnter += (_, __) => { bg.Height = fill.Height = 8; bg.RadiusX = bg.RadiusY = fill.RadiusX = fill.RadiusY = 4; };
+                track.MouseLeave += (_, __) => { bg.Height = fill.Height = 4; bg.RadiusX = bg.RadiusY = fill.RadiusX = fill.RadiusY = 2; };
+                var target = i;
+                track.MouseLeftButtonDown += (_, e) => e.Handled = true;
+                track.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (InStory && deck.JumpTo(target)) Show(target); };
                 Progress.Children.Add(track);
                 progressFills[i] = fill;
             }
@@ -197,6 +219,7 @@ namespace PlayniteWrapped.UI
             el.IsHitTestVisible = true;
             if (!SlideHost.Children.Contains(el)) SlideHost.Children.Add(el);
             current = el;
+            userPaused = hoverPaused = false;
 
             if (slide.Featured != null) SetBackdrop(slide.Featured);
             slide.PlayIn();
@@ -219,8 +242,26 @@ namespace PlayniteWrapped.UI
             if (settings.AutoAdvance) board.Completed += (_, __) => { if (progress == board) Next(); };
             progress = board;
             board.Begin(progressTarget, true);
-            if (!settings.AutoAdvance) board.Pause(progressTarget);
+            UpdateClock();
         }
+
+        /// <summary>The story clock runs only when nothing holds it: user pause, hover, press-and-hold or a slide waiting for an answer.</summary>
+        private void UpdateClock()
+        {
+            PauseButton.Content = userPaused ? "\uE768" : "\uE769";
+            if (progress == null || !InStory) return;
+            var run = settings.AutoAdvance && !userPaused && !hoverPaused && !heldPaused && !slides[deck.Current].Blocking;
+            if (run) progress.Resume(progressTarget); else progress.Pause(progressTarget);
+        }
+
+        private void TogglePause()
+        {
+            if (!InStory) return;
+            userPaused = !userPaused;
+            UpdateClock();
+        }
+
+        private void Pause_Click(object sender, RoutedEventArgs e) => TogglePause();
 
         private void SetBackdrop(GameInfo game)
         {
@@ -274,7 +315,8 @@ namespace PlayniteWrapped.UI
             }
             switch (e.Key)
             {
-                case Key.Right: case Key.Space: case Key.Enter: Next(); break;
+                case Key.Right: case Key.Enter: Next(); break;
+                case Key.Space: TogglePause(); break;
                 case Key.Left: case Key.Back: Previous(); break;
                 case Key.S: Skip_Click(this, null); break;
                 default: base.OnPreviewKeyDown(e); return;
@@ -296,9 +338,10 @@ namespace PlayniteWrapped.UI
             if (heldPaused)
             {
                 heldPaused = false;
-                if (settings.AutoAdvance) progress?.Resume(progressTarget);
+                UpdateClock();
                 return;
             }
+            if (slides[deck.Current].Blocking) return; // a waiting slide is answered by its own buttons
             if (e.GetPosition(Root).X < Root.ActualWidth / 3) Previous(); else Next();
         }
     }

@@ -46,24 +46,28 @@ namespace PlayniteWrapped.UI.Slides
                 if (Images.Load(rare.IconPath, 256) == null)
                     RareIcon.Child = new Path { Data = AwardIcons.Parse(AwardIcons.Trophy), Stroke = Brushes.White, StrokeThickness = 1.6, Stretch = Stretch.Uniform, Margin = new Thickness(40), StrokeLineJoin = PenLineJoin.Round };
                 RareName.Text = rare.Name;
+                RareCard.ToolTip = UnlockTip(rare, lib);
                 RareGame.Text = lib.Find(rare.GameId)?.Name;
                 RarePercent.Text = rare.GlobalPercent.Value.ToString(rare.GlobalPercent < 1 ? "0.0#" : "0.#") + " %";
                 RarePercentText.Text = Loc.Get("LOCWrapped_Ach_RarePercent");
             }
 
             // shortcut: rain uses the period's first icons, not a random sample; fine until users ask.
-            var icons = r.UnlocksInPeriod.Select(u => u.IconPath).Where(p => !string.IsNullOrEmpty(p)).Distinct().Take(RainIcons).ToList();
+            var icons = r.UnlocksInPeriod.Where(u => !string.IsNullOrEmpty(u.IconPath)).GroupBy(u => u.IconPath).Select(g => g.First()).Take(RainIcons).ToList();
             for (var i = 0; i < icons.Count; i++)
             {
-                var brush = IconBrush(icons[i], 96);
+                var brush = IconBrush(icons[i].IconPath, 96);
                 if (brush == null) continue;
                 var size = 70 + random.Next(50);
-                var icon = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(12), Background = brush, Tag = i };
+                var icon = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(12), Background = brush, Tag = i, ToolTip = UnlockTip(icons[i], lib) };
                 Canvas.SetLeft(icon, 820 + random.Next(1000));
                 Canvas.SetTop(icon, 60 + random.Next(900));
                 Rain.Children.Add(icon);
             }
         }
+
+        internal static string UnlockTip(Unlock u, LibraryView lib) =>
+            string.Join("\n", new[] { u.Name, u.Description?.Trim(), lib.Find(u.GameId)?.Name }.Where(s => !string.IsNullOrEmpty(s)));
 
         internal static Brush IconBrush(string path, int width)
         {

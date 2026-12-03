@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -22,13 +23,16 @@ namespace PlayniteWrapped.UI
         private static readonly double[] FanY = { 34, 20, 0 };
 
         public event Action<WrappedReport> Launch;
+        public event Action QuizRequested;
 
         private readonly LibrarySnapshot snap;
         private readonly CalcOptions opts;
+        private readonly DayOfWeek firstDay;
         private readonly Action<GameInfo> setBackdrop;
         private readonly Dictionary<PeriodKind, IReadOnlyList<Period>> available = new Dictionary<PeriodKind, IReadOnlyList<Period>>();
         private readonly Dictionary<Period, WrappedReport> reports = new Dictionary<Period, WrappedReport>();
         private readonly Dictionary<PeriodKind, Button> tabs = new Dictionary<PeriodKind, Button>();
+        private IReadOnlyList<Period> page = new Period[0];
         private PeriodKind kind = PeriodKind.Month;
         private int index; // 0 = newest period of the kind
 
@@ -37,6 +41,7 @@ namespace PlayniteWrapped.UI
             InitializeComponent();
             this.snap = snap;
             this.opts = opts;
+            this.firstDay = firstDay;
             this.setBackdrop = setBackdrop;
             foreach (var k in Kinds)
             {
@@ -49,6 +54,8 @@ namespace PlayniteWrapped.UI
                 Tabs.Children.Add(tab);
             }
             LaunchButton.Content = Loc.Get("LOCWrapped_Picker_Launch");
+            QuizButton.Content = Loc.Get("LOCWrapped_Picker_Quiz");
+            QuizButton.Visibility = available[PeriodKind.Year].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Keys.Text = Loc.Get("LOCWrapped_Picker_Keys");
             Hint.Text = snap.HasAchievements ? "" : Loc.Get("LOCWrapped_AchievementsHint");
             Hint.Visibility = snap.HasAchievements ? Visibility.Collapsed : Visibility.Visible;
@@ -86,6 +93,14 @@ namespace PlayniteWrapped.UI
             Refresh(true);
         }
 
+        private void Select(Period p)
+        {
+            var i = available[kind].ToList().IndexOf(p);
+            if (i < 0 || i == index) return;
+            index = i;
+            Refresh(true);
+        }
+
         private void Step(int delta)
         {
             var next = index + delta;
@@ -106,10 +121,9 @@ namespace PlayniteWrapped.UI
             }
 
             var p = Selected;
-            OlderButton.IsEnabled = p.HasValue && index < available[kind].Count - 1;
-            NewerButton.IsEnabled = p.HasValue && index > 0;
             LaunchButton.Visibility = p.HasValue ? Visibility.Visible : Visibility.Collapsed;
             Fan.Children.Clear();
+            BuildTiles(p);
 
             if (!p.HasValue)
             {
@@ -138,6 +152,62 @@ namespace PlayniteWrapped.UI
             Anim.FadeUp(PeriodBox, 0, 24, 520);
             var step = 0;
             foreach (UIElement card in Fan.Children) Anim.Reveal(card, 60 * step++, 0.92, 700);
+        }
+
+        private void BuildTiles(Period? selected)
+        {
+            Tiles.Children.Clear();
+            var list = available[kind];
+            if (!selected.HasValue) { page = new Period[0]; PagePrev.Visibility = PageNext.Visibility = Visibility.Hidden; PageLabel.Text = ""; return; }
+
+            var oldest = list.Count == 0 ? selected.Value.Start.Year : list.Last().Start.Year;
+            page = PickerPages.Page(selected.Value, oldest, firstDay, opts.NowLocal.Year);
+            var c = CultureInfo.CurrentCulture;
+            PageLabel.Text = kind == PeriodKind.Year ? Loc.Get("LOCWrapped_Picker_Years")
+                : kind == PeriodKind.Month ? selected.Value.Start.Year.ToString(c)
+                : c.TextInfo.ToTitleCase(PickerPages.Month(selected.Value).ToString("MMMM yyyy", c));
+            var paged = kind != PeriodKind.Year;
+            PagePrev.Visibility = PageNext.Visibility = paged ? Visibility.Visible : Visibility.Collapsed;
+            PagePrev.IsEnabled = list.Any(x => x.Start < page[0].Start);
+            PageNext.IsEnabled = list.Any(x => x.Start >= page[page.Count - 1].End);
+
+            var has = new HashSet<Period>(list);
+            var max = page.Where(has.Contains).Select(x => Report(x).TotalTime.TotalHours).DefaultIfEmpty(0).Max();
+            Tiles.Columns = Math.Min(6, Math.Max(1, page.Count));
+            var paper = ((SolidColorBrush)FindResource("Paper")).Color;
+            var ink = (Brush)FindResource("Ink");
+            foreach (var t in page)
+            {
+                var data = has.Contains(t);
+                var on = t.Equals(selected.Value);
+                var label = kind == PeriodKind.Year ? t.Start.Year.ToString(c)
+                    : kind == PeriodKind.Month ? c.TextInfo.ToTitleCase(t.Start.ToString("MMM", c))
+                    : t.Start.ToString("d MMM", c);
+                var hours = data ? Format.HoursShort(Report(t).TotalTime) : "–";
+                var intensity = data && max > 0 ? Report(t).TotalTime.TotalHours / max : 0;
+
+                var head = new TextBlock { Text = label, FontSize = 24, FontWeight = FontWeights.SemiBold };
+                var sub = new TextBlock { Text = hours, FontSize = 18, Opacity = 0.8, Margin = new Thickness(0, 2, 0, 0) };
+                head.SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
+                sub.SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
+                var tile = new Button
+                {
+                    Content = new StackPanel { Children = { head, sub } },
+                    Width = kind == PeriodKind.Week ? 166 : 160, Height = 84, Margin = new Thickness(6), Padding = new Thickness(18, 10, 18, 10),
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    IsEnabled = data,
+                    // Heat tint: brighter tiles are periods you played more.
+                    Background = on ? (Brush)FindResource("Paper")
+                        : new SolidColorBrush(data ? Color.FromArgb((byte)(0x18 + 0x70 * intensity), paper.R, paper.G, paper.B) : Color.FromArgb(0x0C, 255, 255, 255)),
+                    Foreground = on ? ink : (Brush)FindResource("Paper"),
+                    ToolTip = Format.PeriodLabel(t) + (data ? "" : "\n" + Loc.Get("LOCWrapped_Picker_NoData")),
+                };
+                tile.SetResourceReference(StyleProperty, "Tile");
+                ToolTipService.SetShowOnDisabled(tile, true);
+                var captured = t;
+                tile.Click += (_, __) => Select(captured);
+                Tiles.Children.Add(tile);
+            }
         }
 
         /// <summary>Fan slots drawn back to front: 0 and 1 are behind, 2 (the period's top game) is in front.</summary>
@@ -171,14 +241,41 @@ namespace PlayniteWrapped.UI
             }
         }
 
+        /// <summary>Moves by a whole row of the grid, onto a tile that has data.</summary>
+        private void MoveRow(int direction)
+        {
+            var p = Selected;
+            if (!p.HasValue) return;
+            var i = page.ToList().IndexOf(p.Value) + direction * Tiles.Columns;
+            if (i >= 0 && i < page.Count) Select(page[i]);
+        }
+
+        private void JumpPage(int direction)
+        {
+            var list = available[kind];
+            if (page.Count == 0) return;
+            // Newest period of the previous page, or oldest of the next one (the list is newest first).
+            var target = direction < 0
+                ? list.Where(x => x.Start < page[0].Start).Cast<Period?>().FirstOrDefault()
+                : list.Where(x => x.Start >= page[page.Count - 1].End).Cast<Period?>().LastOrDefault();
+            if (target.HasValue) Select(target.Value);
+        }
+
         public bool HandleKey(Key key)
         {
             switch (key)
             {
                 case Key.Left: Step(1); return true;
                 case Key.Right: Step(-1); return true;
-                case Key.Up: SelectKind(Kinds[(Array.IndexOf(Kinds, kind) + 2) % 3]); return true;
-                case Key.Down: SelectKind(Kinds[(Array.IndexOf(Kinds, kind) + 1) % 3]); return true;
+                case Key.Up: MoveRow(-1); return true;
+                case Key.Down: MoveRow(1); return true;
+                case Key.PageUp: JumpPage(-1); return true;
+                case Key.PageDown: JumpPage(1); return true;
+                case Key.Tab:
+                    var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+                    SelectKind(Kinds[(Array.IndexOf(Kinds, kind) + (shift ? 2 : 1)) % 3]);
+                    return true;
+                case Key.Q: Quiz_Click(this, null); return true;
                 case Key.Enter: case Key.Space: Launch_Click(this, null); return true;
                 default: return false;
             }
@@ -190,7 +287,8 @@ namespace PlayniteWrapped.UI
             if (p.HasValue) Launch?.Invoke(Report(p.Value));
         }
 
-        private void Older_Click(object sender, RoutedEventArgs e) => Step(1);
-        private void Newer_Click(object sender, RoutedEventArgs e) => Step(-1);
+        private void Quiz_Click(object sender, RoutedEventArgs e) { if (QuizButton.Visibility == Visibility.Visible) QuizRequested?.Invoke(); }
+        private void PagePrev_Click(object sender, RoutedEventArgs e) => JumpPage(-1);
+        private void PageNext_Click(object sender, RoutedEventArgs e) => JumpPage(1);
     }
 }

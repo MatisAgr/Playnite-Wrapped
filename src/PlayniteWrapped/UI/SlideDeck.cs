@@ -19,6 +19,13 @@ namespace PlayniteWrapped.UI
         public bool Next() => Move(+1);
         public bool Previous() => Move(-1);
 
+        public bool JumpTo(int index)
+        {
+            if (index < 0 || index >= Count || !hasContent[index] || index == Current) return false;
+            Current = index;
+            return true;
+        }
+
         public void JumpToLast() => Current = Find(Count - 1, -1) ?? Current;
 
         public bool IsVisible(int index) => hasContent[index];

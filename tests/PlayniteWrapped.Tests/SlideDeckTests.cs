@@ -37,5 +37,15 @@ namespace PlayniteWrapped.Tests
             Assert.True(d.Previous());
             Assert.Equal(0, d.Current);
         }
+    
+        [Fact]
+        public void JumpTo_moves_only_to_a_visible_other_slide()
+        {
+            var d = new SlideDeck(new[] { true, false, true });
+            Assert.False(d.JumpTo(1));
+            Assert.False(d.JumpTo(0));
+            Assert.True(d.JumpTo(2));
+            Assert.Equal(2, d.Current);
+        }
     }
 }

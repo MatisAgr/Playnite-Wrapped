@@ -28,7 +28,8 @@ namespace PlayniteWrapped.UI.Slides
             {
                 var stat = r.TopGames[i];
                 var game = lib.Find(stat.GameId);
-                var row = new Grid { Margin = new Thickness(0, 0, 0, 22), Height = 128 };
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 22), Height = 128, Background = Brushes.Transparent };
+                row.ToolTip = GameTip(game?.Name, stat);
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(96) });
                 row.ColumnDefinitions.Add(new ColumnDefinition());
@@ -73,6 +74,14 @@ namespace PlayniteWrapped.UI.Slides
                 row.Children.Add(right);
                 Rows.Children.Add(row);
             }
+        }
+
+        internal static string GameTip(string name, GameStat stat)
+        {
+            var avg = stat.Sessions == 0 ? TimeSpan.Zero : TimeSpan.FromSeconds(stat.Time.TotalSeconds / stat.Sessions);
+            return name + "\n" + Format.Count("LOCWrapped_SessionsCount", stat.Sessions)
+                + (stat.Sessions == 0 ? "" : " · " + Loc.Format("LOCWrapped_Tip_Average", Format.Duration(avg)))
+                + " · " + Format.Percent(stat.Share);
         }
 
         public override void PlayIn()

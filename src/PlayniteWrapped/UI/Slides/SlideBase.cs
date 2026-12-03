@@ -13,6 +13,12 @@ namespace PlayniteWrapped.UI.Slides
         public GameInfo Featured { get; protected set; }
         public virtual void PlayIn() { }
         public virtual TimeSpan Duration => TimeSpan.FromSeconds(7);
+        public bool Blocking { get; protected set; }
+        public event Action Unblocked;
+        public event Action PauseRequested;
+
+        protected void Unblock() { Blocking = false; Unblocked?.Invoke(); }
+        protected void RequestPause() => PauseRequested?.Invoke();
 
         protected static TextBlock Text(string text, string style, double size = 0)
         {

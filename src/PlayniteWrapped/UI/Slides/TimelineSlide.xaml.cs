@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using PlayniteWrapped.Data;
@@ -19,7 +20,10 @@ namespace PlayniteWrapped.UI.Slides
         private static readonly double[] Lanes = { Axis - 24 - CoverW * 4 / 3, Axis + 60, Axis - 174 - CoverW * 4 / 3, Axis + 210 };
 
         private readonly List<KeyValuePair<UIElement, double>> pops = new List<KeyValuePair<UIElement, double>>();
-        private double width;
+        private readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
+        private readonly TranslateTransform track = new TranslateTransform(), head = new TranslateTransform();
+        private double width, shift, targetX, dragFromMouse, dragFromX;
+        private bool exploring, dragging, dragged;
 
         public TimelineSlide() { InitializeComponent(); }
 
@@ -31,6 +35,9 @@ namespace PlayniteWrapped.UI.Slides
         {
             var p = r.Period;
             Lead.Text = Loc.Get("LOCWrapped_Timeline_Lead");
+            Hint.Text = Loc.Get("LOCWrapped_Timeline_Hint");
+            Track.RenderTransform = track;
+            Playhead.RenderTransform = head;
             Title.Text = Format.ByKind("LOCWrapped_Timeline_Title", p.Kind);
             width = p.Kind == PeriodKind.Week ? View : p.Kind == PeriodKind.Month ? p.Days * 110 : p.Days * 14;
             Func<DateTime, double> x = t => X0 + (t - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds * width;
@@ -79,16 +86,83 @@ namespace PlayniteWrapped.UI.Slides
 
         public override void PlayIn()
         {
+            exploring = dragging = false;
+            clock.Restart();
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(Title, 100);
-            var shift = Math.Max(0, width - View);
-            var track = new TranslateTransform();
-            Track.RenderTransform = track;
+            shift = Math.Max(0, width - View);
+            Cursor = shift > 0 ? Cursors.ScrollWE : null;
             track.Restart(TranslateTransform.XProperty, Anim.To(0, -shift, ScrollMs, StartMs, Anim.Linear));
-            var head = new TranslateTransform();
-            Playhead.RenderTransform = head;
             head.Restart(TranslateTransform.XProperty, Anim.To(X0, X0 + Math.Min(width, View), ScrollMs, StartMs, Anim.Linear));
+            Playhead.Restart(OpacityProperty, Anim.To(0.85, 0.85, 1));
             foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
+            Hint.Opacity = 0;
+            if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + ScrollMs, Anim.Soft));
+        }
+
+        /// <summary>First wheel or drag: the automatic scroll stops, every game shows, and the story pauses.</summary>
+        private void Explore()
+        {
+            if (exploring) return;
+            exploring = true;
+            var x = track.X;
+            track.BeginAnimation(TranslateTransform.XProperty, null);
+            track.X = targetX = x;
+            Playhead.Restart(OpacityProperty, Anim.To(Playhead.Opacity, 0, 400, 0, Anim.Soft));
+            var now = clock.Elapsed.TotalMilliseconds;
+            foreach (var kv in pops) if (kv.Value > now) Anim.Reveal(kv.Key, 0, 0.8, 400);
+            Hint.Restart(OpacityProperty, Anim.To(Hint.Opacity, 0, 300, 0, Anim.Soft));
+            RequestPause();
+        }
+
+        private double Clamp(double x) => Math.Max(-shift, Math.Min(0, x));
+
+        protected override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            if (shift <= 0) return;
+            Explore();
+            targetX = Clamp(targetX + e.Delta * 2.5);
+            track.Restart(TranslateTransform.XProperty, Anim.To(track.X, targetX, 350));
+            e.Handled = true;
+        }
+
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+        {
+            base.OnMouseLeftButtonDown(e);
+            if (shift <= 0) return;
+            dragging = true;
+            dragged = false;
+            dragFromMouse = e.GetPosition(Stage).X;
+            dragFromX = track.X;
+            CaptureMouse();
+            e.Handled = true; // no press-and-hold pause here; a plain click still navigates on release
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (dragging) DragTo(e.GetPosition(Stage).X);
+        }
+
+        private void DragTo(double mouseX)
+        {
+            var dx = mouseX - dragFromMouse;
+            if (!dragged && Math.Abs(dx) < 6) return;
+            if (!dragged) { Explore(); dragFromX = track.X; }
+            dragged = true;
+            track.BeginAnimation(TranslateTransform.XProperty, null);
+            track.X = targetX = Clamp(dragFromX + dx);
+        }
+
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            base.OnMouseLeftButtonUp(e);
+            if (!dragging) return;
+            DragTo(e.GetPosition(Stage).X); // a fast drag can arrive with no move event in between
+            dragging = false;
+            ReleaseMouseCapture();
+            if (dragged) e.Handled = true;
         }
     }
 }

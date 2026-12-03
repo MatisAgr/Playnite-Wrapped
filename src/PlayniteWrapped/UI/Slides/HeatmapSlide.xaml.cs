@@ -41,6 +41,7 @@ namespace PlayniteWrapped.UI.Slides
             }
 
             var max = r.Heatmap.Max();
+            var dayNames = CultureInfo.CurrentCulture.DateTimeFormat.DayNames;
             for (var d = 0; d < 7; d++)
                 for (var h = 0; h < 24; h++)
                 {
@@ -49,7 +50,9 @@ namespace PlayniteWrapped.UI.Slides
                     {
                         Margin = new Thickness(3), RadiusX = 6, RadiusY = 6,
                         Fill = v <= 0 ? new SolidColorBrush(Color.FromArgb(0x14, 255, 255, 255)) : new SolidColorBrush(color) { Opacity = 0.15 + 0.85 * v },
-                        Tag = h
+                        Tag = h,
+                        ToolTip = Loc.Format("LOCWrapped_Tip_HeatCell", dayNames[(first + d) % 7], h,
+                            Format.Duration(TimeSpan.FromSeconds(r.Heatmap[d * 24 + h])))
                     });
                 }
 
