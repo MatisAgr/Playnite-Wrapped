@@ -1,0 +1,19 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.StreaksSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080">
+            <StackPanel Margin="150,0,150,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
+                <StackPanel Orientation="Horizontal" Margin="0,30,0,0">
+                    <TextBlock x:Name="Days" Style="{DynamicResource Hero}" FontSize="300" LineHeight="270" />
+                    <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="80" VerticalAlignment="Bottom" Margin="28,0,0,36" />
+                </StackPanel>
+                <TextBlock x:Name="Range" Style="{DynamicResource Lead}" Foreground="{DynamicResource Paper}" />
+                <Canvas x:Name="Strip" Height="200" Margin="0,70,0,0" ClipToBounds="False" />
+                <TextBlock x:Name="Break" Style="{DynamicResource Lead}" Margin="0,40,0,0" />
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

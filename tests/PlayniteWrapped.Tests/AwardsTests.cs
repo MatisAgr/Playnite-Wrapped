@@ -109,6 +109,7 @@ namespace PlayniteWrapped.Tests
             var unlocks = new[] { U(a, "2026-03-03 20:00", 12), U(a, "2026-03-04 20:00", 3.5, "Rare"), U(b, "2026-03-05 20:00", 60), U(a, "2026-02-01 20:00", 1) };
             var r = WithAch(B.Lib(a, b), unlocks, new Dictionary<Guid, int>());
             Assert.Equal(3, r.UnlockCount);
+            Assert.Equal(3, r.UnlocksInPeriod.Count);
             Assert.Equal("Rare", r.RarestUnlock.Name);
             Assert.Equal(a.Id, r.MostUnlocksGame);
             Assert.Equal(2, r.MostUnlocksCount);

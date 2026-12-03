@@ -42,6 +42,9 @@ namespace PlayniteWrapped.Tests
             var r = B.Calc(March, B.Lib(a), B.S(a, "2026-03-02 20:00", 30), B.S(a, "2026-03-03 20:00", 30), B.S(a, "2026-03-04 20:00", 30), B.S(a, "2026-03-06 20:00", 30));
             Assert.Equal(3, r.LongestStreakDays);
             Assert.Equal(1, r.LongestBreakDays);
+            Assert.Equal(new DateTime(2026, 3, 2), r.LongestStreakStart);
+            Assert.Equal(4, r.SecondsByDay.Count);
+            Assert.Equal(30 * 60, r.SecondsByDay[new DateTime(2026, 3, 6)]);
         }
 
         [Fact]

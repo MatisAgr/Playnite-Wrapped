@@ -45,6 +45,10 @@ namespace PlayniteWrapped.Stats
         public DateTime? BusiestDay { get; set; }
         public int? BusiestMonth { get; set; }
         public int LongestStreakDays { get; set; }
+        public DateTime? LongestStreakStart { get; set; }
+        /// <summary>Seconds played per active day (local date).</summary>
+        public IReadOnlyDictionary<DateTime, double> SecondsByDay { get; set; } = new Dictionary<DateTime, double>();
+        public IReadOnlyList<Unlock> UnlocksInPeriod { get; set; } = Array.Empty<Unlock>();
         public int LongestBreakDays { get; set; }
         public IReadOnlyList<ShareItem> Genres { get; set; } = Array.Empty<ShareItem>();
         public IReadOnlyList<ShareItem> Platforms { get; set; } = Array.Empty<ShareItem>();

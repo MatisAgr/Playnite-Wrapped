@@ -48,6 +48,7 @@ namespace PlayniteWrapped.Stats
             var mine = ach.Unlocks.Where(u => visible(u.GameId)).ToList();
             var inPeriod = mine.Where(u => r.Period.Contains(u.UnlockLocal)).ToList();
             r.UnlockCount = inPeriod.Count;
+            r.UnlocksInPeriod = inPeriod;
             r.RarestUnlock = inPeriod.Where(u => u.GlobalPercent.HasValue)
                 .OrderBy(u => u.GlobalPercent.Value).ThenBy(u => u.UnlockLocal).FirstOrDefault();
             var best = inPeriod.Where(u => lib.Find(u.GameId) != null).GroupBy(u => u.GameId)

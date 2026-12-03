@@ -70,8 +70,10 @@ namespace PlayniteWrapped.Stats
             r.BusiestDay = byDay.Count == 0 ? (DateTime?)null : byDay.OrderByDescending(kv => kv.Value).First().Key;
             r.BusiestMonth = r.Period.Kind != PeriodKind.Year || total == 0 ? (int?)null
                 : Enumerable.Range(1, 12).OrderByDescending(m => byMonth[m]).First();
-            Streaks(byDay.Keys, out var streak, out var gap);
+            Streaks(byDay.Keys, out var streak, out var streakStart, out var gap);
             r.LongestStreakDays = streak;
+            r.LongestStreakStart = streakStart;
+            r.SecondsByDay = byDay;
             r.LongestBreakDays = gap;
             r.Genres = Top(genres);
             r.Platforms = Top(platforms);
@@ -103,9 +105,9 @@ namespace PlayniteWrapped.Stats
             return items;
         }
 
-        private static void Streaks(IEnumerable<DateTime> activeDays, out int streak, out int gap)
+        private static void Streaks(IEnumerable<DateTime> activeDays, out int streak, out DateTime? streakStart, out int gap)
         {
-            streak = 0; gap = 0;
+            streak = 0; gap = 0; streakStart = null;
             var run = 0;
             DateTime? last = null;
             foreach (var day in activeDays.OrderBy(d => d))
@@ -113,7 +115,7 @@ namespace PlayniteWrapped.Stats
                 var diff = last.HasValue ? (int)(day - last.Value).TotalDays : 0;
                 run = diff == 1 ? run + 1 : 1;
                 if (diff > 1) gap = Math.Max(gap, diff - 1);
-                streak = Math.Max(streak, run);
+                if (run > streak) { streak = run; streakStart = day.AddDays(1 - run); }
                 last = day;
             }
         }
