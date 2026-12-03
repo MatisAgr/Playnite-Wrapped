@@ -1,0 +1,9 @@
+<UserControl x:Class="PlayniteWrapped.WrappedSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="20">
+        <CheckBox IsChecked="{Binding ExcludeHidden}" Content="{DynamicResource LOCWrapped_Settings_ExcludeHidden}" Margin="0,0,0,12" />
+        <CheckBox IsChecked="{Binding NotifyNewPeriod}" Content="{DynamicResource LOCWrapped_Settings_NotifyNewPeriod}" Margin="0,0,0,12" />
+        <CheckBox IsChecked="{Binding AutoAdvance}" Content="{DynamicResource LOCWrapped_Settings_AutoAdvance}" />
+    </StackPanel>
+</UserControl>

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using PlayniteWrapped.Data;
 using Playnite.SDK;
 using Playnite.SDK.Plugins;
 using PlayniteWrapped.Localization;
@@ -15,12 +17,19 @@ namespace PlayniteWrapped
         public static WrappedPlugin Instance { get; private set; }
 
         public override Guid Id => PluginId;
+        public WrappedSettings Settings { get; }
 
         public WrappedPlugin(IPlayniteAPI api) : base(api)
         {
             Instance = this;
             Loc.Load(api.ApplicationSettings.Language);
+            Settings = LoadPluginSettings<WrappedSettings>() ?? new WrappedSettings();
+            Settings.Plugin = this;
+            Properties = new GenericPluginProperties { HasSettings = true };
         }
+
+        public override ISettings GetSettings(bool firstRunSettings) => Settings;
+        public override UserControl GetSettingsView(bool firstRunSettings) => new WrappedSettingsView();
 
         private static readonly ILogger logger = LogManager.GetLogger();
 
@@ -28,8 +37,7 @@ namespace PlayniteWrapped
         {
             try
             {
-                var report = SampleReport.Create(PlayniteApi, out var lib);
-                var window = new WrappedWindow(report, lib) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
+                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
                 window.Show();
                 window.Activate();
             }

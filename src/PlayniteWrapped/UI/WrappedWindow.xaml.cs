@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -17,13 +19,16 @@ namespace PlayniteWrapped.UI
 {
     public partial class WrappedWindow : Window
     {
+        public const string GameActivityUrl = "https://playnite.link/addons.html#playnite-gameactivity-plugin";
         private static readonly TimeSpan HoldToPause = TimeSpan.FromMilliseconds(250);
 
-        private readonly IReadOnlyList<ISlide> slides;
-        private readonly SlideDeck deck;
-        private readonly Dictionary<int, Rectangle> progressFills = new Dictionary<int, Rectangle>();
+        private readonly WrappedSettings settings;
         private readonly DispatcherTimer holdTimer;
-        private readonly bool autoAdvance;
+        private readonly Dictionary<int, Rectangle> progressFills = new Dictionary<int, Rectangle>();
+        private LibrarySnapshot snap;
+        private PeriodPickerView picker;
+        private IReadOnlyList<ISlide> slides;
+        private SlideDeck deck;
         private UIElement current;
         private Storyboard progress;
         private Rectangle progressTarget;
@@ -31,24 +36,120 @@ namespace PlayniteWrapped.UI
         private Guid? backdropGame;
         private bool artAOnTop;
 
-        public WrappedWindow(WrappedReport report, LibraryView lib, bool autoAdvance = true)
+        private bool InStory => deck != null;
+
+        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings)
         {
             InitializeComponent();
-            this.autoAdvance = autoAdvance;
+            this.settings = settings;
             SkipButton.Content = Loc.Get("LOCWrapped_SkipToSummary");
-            slides = new ISlide[] { new IntroSlide(), new TotalTimeSlide(), new TopGameSlide() };
-            foreach (var s in slides) s.Bind(report, lib);
-            deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
-            BuildProgress();
-
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; progress?.Pause(progressTarget); };
-            Loaded += (_, __) => Show(deck.Current);
             Closed += (_, __) => ArtCache.Clear();
+            Loaded += async (_, __) =>
+            {
+                try { await Open(load); }
+                catch (Exception e)
+                {
+                    // An exception escaping an async void handler would take Playnite down with it.
+                    Playnite.SDK.LogManager.GetLogger().Error(e, "Wrapped failed");
+                    ShowScreen(Message(Loc.Format("LOCWrapped_LoadError", e.Message), null, Loc.Get("LOCWrapped_Close"), Close));
+                }
+            };
+        }
+
+        private async Task Open(Func<LibrarySnapshot> load)
+        {
+                ShowScreen(Message(Loc.Get("LOCWrapped_Loading"), null, null, null, pulse: true));
+                try { snap = await Task.Run(load); }
+                catch (Exception e)
+                {
+                    ShowScreen(Message(Loc.Format("LOCWrapped_LoadError", e.Message), null, Loc.Get("LOCWrapped_Close"), Close));
+                    return;
+                }
+                if (!snap.HasGameActivity)
+                {
+                    ShowScreen(Message(Loc.Get("LOCWrapped_NeedGameActivity_Title"), Loc.Get("LOCWrapped_NeedGameActivity"),
+                        Loc.Get("LOCWrapped_NeedGameActivity_Button"), () => Process.Start(GameActivityUrl)));
+                    return;
+                }
+                var opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek };
+                picker = new PeriodPickerView(snap, opts, FirstDayOfWeek, SetBackdrop);
+                picker.Launch += StartStory;
+                ShowScreen(picker);
+        }
+
+        public static DayOfWeek FirstDayOfWeek => System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+
+        private void ShowScreen(UIElement screen)
+        {
+            ScreenHost.Children.Clear();
+            ScreenHost.Children.Add(screen);
+            Anim.FadeUp(screen, 0, 24, 600);
+        }
+
+        private static UIElement Message(string title, string body, string button, Action click, bool pulse = false)
+        {
+            var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(150, 0, 0, 0), Width = 1100 };
+            var head = new TextBlock { Text = title };
+            head.SetResourceReference(StyleProperty, "Headline");
+            panel.Children.Add(head);
+            if (body != null)
+            {
+                var tb = new TextBlock { Text = body, Margin = new Thickness(0, 28, 0, 0) };
+                tb.SetResourceReference(StyleProperty, "Lead");
+                panel.Children.Add(tb);
+            }
+            if (button != null)
+            {
+                var b = new Button { Content = button, Margin = new Thickness(0, 56, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, FontSize = 28, Padding = new Thickness(44, 20, 44, 20) };
+                b.SetResourceReference(StyleProperty, "Pill");
+                b.SetResourceReference(BackgroundProperty, "Paper");
+                b.SetResourceReference(ForegroundProperty, "Ink");
+                b.Click += (_, __) => click();
+                panel.Children.Add(b);
+            }
+            if (pulse)
+                head.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(900))
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = Anim.Soft });
+            return new Viewbox { Child = new Grid { Width = 1920, Height = 1080, Children = { panel } } };
+        }
+
+        private void StartStory(WrappedReport report)
+        {
+            slides = new ISlide[] { new IntroSlide(), new TotalTimeSlide(), new TopGameSlide() };
+            foreach (var s in slides) s.Bind(report, snap.Library);
+            deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
+            SlideHost.Children.Clear();
+            current = null;
+            BuildProgress();
+            Progress.Visibility = SkipButton.Visibility = Visibility.Visible;
+            var leaving = picker;
+            leaving.IsHitTestVisible = false;
+            Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
+            Show(deck.Current);
+        }
+
+        private void StopStory()
+        {
+            progress?.Stop(progressTarget);
+            progress = null;
+            deck = null;
+            current = null;
+            SlideHost.Children.Clear();
+            Progress.Visibility = SkipButton.Visibility = Visibility.Collapsed;
+            picker.BeginAnimation(OpacityProperty, null);
+            picker.RenderTransform = null; // drop the slide-out offset
+            picker.Visibility = Visibility.Visible;
+            picker.IsHitTestVisible = true;
+            picker.Refresh(true);
+            Anim.FadeUp(picker, 0, 24, 500);
         }
 
         private void BuildProgress()
         {
+            Progress.Children.Clear();
+            progressFills.Clear();
             for (var i = 0; i < slides.Count; i++)
             {
                 if (!deck.IsVisible(i)) continue;
@@ -91,20 +192,21 @@ namespace PlayniteWrapped.UI
                 ((ScaleTransform)kv.Value.RenderTransform).ScaleX = kv.Key < index ? 1 : 0;
 
             progressTarget = progressFills[index];
-            // shortcut-free: a progress bar is a clock, so it fills linearly on purpose.
+            // A progress bar is a clock, so it fills linearly on purpose.
             var fill = new DoubleAnimation(0, 1, duration);
             Storyboard.SetTarget(fill, progressTarget);
             Storyboard.SetTargetProperty(fill, new PropertyPath("RenderTransform.ScaleX"));
-            progress = new Storyboard();
-            progress.Children.Add(fill);
-            if (autoAdvance) progress.Completed += (_, __) => { if (progressTarget == progressFills[index]) Next(); };
-            progress.Begin(progressTarget, true);
-            if (!autoAdvance) progress.Pause(progressTarget);
+            var board = new Storyboard();
+            board.Children.Add(fill);
+            if (settings.AutoAdvance) board.Completed += (_, __) => { if (progress == board) Next(); };
+            progress = board;
+            board.Begin(progressTarget, true);
+            if (!settings.AutoAdvance) board.Pause(progressTarget);
         }
 
         private void SetBackdrop(GameInfo game)
         {
-            if (backdropGame == game.Id) return;
+            if (game == null || backdropGame == game.Id) return;
             backdropGame = game.Id;
             var incoming = artAOnTop ? ArtB : ArtA;
             var outgoing = artAOnTop ? ArtA : ArtB;
@@ -113,7 +215,7 @@ namespace PlayniteWrapped.UI
             var art = ArtCache.Backdrop(game);
             incoming.Source = art;
             Panel.SetZIndex(incoming, 1); Panel.SetZIndex(outgoing, 0);
-            incoming.BeginAnimation(OpacityProperty, Anim.To(outgoing.Opacity * 0, art == null ? 0 : 1, 900, 0, Anim.Soft));
+            incoming.BeginAnimation(OpacityProperty, Anim.To(0, art == null ? 0 : 1, 900, 0, Anim.Soft));
             outgoing.BeginAnimation(OpacityProperty, Anim.To(outgoing.Opacity, 0, 900, 0, Anim.Soft));
             if (art != null) Anim.KenBurns(incoming, 14);
 
@@ -127,11 +229,12 @@ namespace PlayniteWrapped.UI
         private static void Tint(GradientStop stop, Color to) =>
             stop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(to, TimeSpan.FromMilliseconds(900)) { EasingFunction = Anim.Soft });
 
-        private void Next() { if (deck.Next()) Show(deck.Current); }
-        private void Previous() { if (deck.Previous()) Show(deck.Current); }
+        private void Next() { if (InStory && deck.Next()) Show(deck.Current); }
+        private void Previous() { if (InStory && deck.Previous()) Show(deck.Current); }
 
         private void Skip_Click(object sender, RoutedEventArgs e)
         {
+            if (!InStory) return;
             var before = deck.Current;
             deck.JumpToLast();
             if (deck.Current != before) Show(deck.Current);
@@ -139,9 +242,20 @@ namespace PlayniteWrapped.UI
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
+            if (e.Key == Key.Escape)
+            {
+                if (InStory && picker != null) StopStory(); else Close();
+                e.Handled = true;
+                return;
+            }
+            if (!InStory)
+            {
+                e.Handled = picker != null && picker.IsVisible && picker.HandleKey(e.Key);
+                if (!e.Handled) base.OnPreviewKeyDown(e);
+                return;
+            }
             switch (e.Key)
             {
-                case Key.Escape: Close(); break;
                 case Key.Right: case Key.Space: case Key.Enter: Next(); break;
                 case Key.Left: case Key.Back: Previous(); break;
                 case Key.S: Skip_Click(this, null); break;
@@ -152,17 +266,19 @@ namespace PlayniteWrapped.UI
 
         private void Root_MouseDown(object sender, MouseButtonEventArgs e)
         {
+            if (!InStory) return;
             heldPaused = false;
             holdTimer.Start();
         }
 
         private void Root_MouseUp(object sender, MouseButtonEventArgs e)
         {
+            if (!InStory) return;
             holdTimer.Stop();
             if (heldPaused)
             {
                 heldPaused = false;
-                if (autoAdvance) progress?.Resume(progressTarget);
+                if (settings.AutoAdvance) progress?.Resume(progressTarget);
                 return;
             }
             if (e.GetPosition(Root).X < Root.ActualWidth / 3) Previous(); else Next();

@@ -31,4 +31,27 @@
     <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Week">That's {0} of your week, nights included.</sys:String>
     <sys:String x:Key="LOCWrapped_Fact_WalkAroundEarth">On foot, you would have walked {0} of the way around the Earth.</sys:String>
     <sys:String x:Key="LOCWrapped_FunFact_Next">Another comparison</sys:String>
+    <sys:String x:Key="LOCWrapped_Kind_Week">Week</sys:String>
+    <sys:String x:Key="LOCWrapped_Kind_Month">Month</sys:String>
+    <sys:String x:Key="LOCWrapped_Kind_Year">Year</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Launch">Play my Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Preview">{0} played across {1}.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_PreviewUnlocks">{0} played across {1}, and {2}.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Empty">No sessions recorded yet.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← →  period      ↑ ↓  week, month or year      Enter  play</sys:String>
+    <sys:String x:Key="LOCWrapped_Games_One">{0} game</sys:String>
+    <sys:String x:Key="LOCWrapped_Games_Many">{0} games</sys:String>
+    <sys:String x:Key="LOCWrapped_Unlocks_One">{0} achievement unlocked</sys:String>
+    <sys:String x:Key="LOCWrapped_Unlocks_Many">{0} achievements unlocked</sys:String>
+    <sys:String x:Key="LOCWrapped_Loading">Reading your play history…</sys:String>
+    <sys:String x:Key="LOCWrapped_NeedGameActivity_Title">GameActivity is missing</sys:String>
+    <sys:String x:Key="LOCWrapped_NeedGameActivity">Wrapped tells the story of your play sessions, and the GameActivity extension is what records them. Install it, play a little, then come back.</sys:String>
+    <sys:String x:Key="LOCWrapped_NeedGameActivity_Button">Open the GameActivity page</sys:String>
+    <sys:String x:Key="LOCWrapped_AchievementsHint">Install PlayniteAchievements or SuccessStory to add your achievements to your Wrapped.</sys:String>
+    <sys:String x:Key="LOCWrapped_LoadError">Couldn't read your play data: {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Close">Close</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_ExcludeHidden">Ignore hidden games</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_NotifyNewPeriod">Let me know when a new Wrapped is ready</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_AutoAdvance">Advance to the next slide automatically</sys:String>
+    <sys:String x:Key="LOCWrapped_Other">Other</sys:String>
 </ResourceDictionary>

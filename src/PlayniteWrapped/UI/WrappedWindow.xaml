@@ -35,9 +35,11 @@
         </Rectangle>
 
         <Grid x:Name="SlideHost" />
+        <!-- Loader, missing-addon message and period picker. -->
+        <Grid x:Name="ScreenHost" />
 
-        <UniformGrid x:Name="Progress" Rows="1" VerticalAlignment="Top" Margin="44,26,44,0" Height="4" />
+        <UniformGrid x:Name="Progress" Rows="1" VerticalAlignment="Top" Margin="44,26,44,0" Height="4" Visibility="Collapsed" />
         <Button x:Name="SkipButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                Margin="0,0,44,36" Click="Skip_Click" />
+                Margin="0,0,44,36" Click="Skip_Click" Visibility="Collapsed" />
     </Grid>
 </Window>
