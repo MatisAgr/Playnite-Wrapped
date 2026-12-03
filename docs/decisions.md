@@ -1,0 +1,50 @@
+# Décisions prises pendant la réalisation
+
+Copiées du journal d'exécution. Chaque ligne indique ce qui a été décidé, pourquoi, et ce que ça coûte si c'était le mauvais choix.
+
+- Setup: Ruling: fresh git repo on main in the session folder, no worktree — brand-new repo with nothing to protect — cost if wrong: none (history is linear and new)
+- Task 1: Ruling: in-Playnite verification (step 7) deferred to the Task 3 visual checkpoint — Playnite is running and closing it is the user's call — cost if wrong: entry-point bug found later, cheap to fix
+- Task 3: Ruling: ISlide.HasContent renamed HasData — clashes with ContentControl.HasContent on UserControl — cost if wrong: none (name only)
+- Task 3: Ruling: ISlide gains `GameInfo Featured` — window owns one cross-fading backdrop tinted by the featured game, smoother than per-slide backdrops — cost if wrong: small refactor
+- Task 3: Ruling: WrappedReport gains `PlayedGames` (all played games, most played first) — intro cover mosaic needs more than top 5 — cost if wrong: Task 6 must fill it
+- Task 3: Ruling: Loc + en_US/fr_FR created now (Task 9 planned) and loaded as compiled pack-URI dictionaries instead of copied files — avoids hard-coded prototype copy — cost if wrong: none
+- Task 3: Ruling: GameInfoMapper (Playnite Game → GameInfo) created now for SampleReport; Task 9 LibrarySnapshot reuses it — cost if wrong: none
+- Task 3: Ruling: progress bars fill linearly — they are a clock, not motion design (spec bans linear easing for motion) — cost if wrong: none
+- Task 3: Ruling: csproj sets IncludePackageReferencesDuringMarkupCompilation=true — .NET 5 SDK WPF temp project otherwise misses net462 reference assemblies — cost if wrong: none
+- Task 3: Ruling: SampleReport returns report with `out LibraryView` — ValueTuple not available on net462 without a package — cost if wrong: none
+- Task 3: user approved the visual direction (2026-12-03) and asked for random rotating fun facts on the playtime slide — added FunFacts (tested) + rotate button; spec §4 row 2 updated. Ruling: WrappedReport.FilmEquivalent removed — superseded by FunFacts — cost if wrong: none
+- Task 4: Ruling: test fixtures are copied to a short %TEMP% path (\?\ prefix) — this repo's path exceeds .NET Framework's 260-char limit; Playnite's real paths are short — cost if wrong: none
+- Task 5: Ruling: PlayniteAchievements icon paths are relative to its data folder (icon_cache\...) — reader resolves them against the DB folder — cost if wrong: missing icon, trophy fallback shown
+- Task 7: Ruling: heatmap weekday needs a first day of week for month/year periods — added CalcOptions.FirstDayOfWeek (default Monday; Task 9 feeds Playnite's setting) — if wrong, heatmap rows shift by a day.
+- Task 7: Ruling: LongestBreak only counts gaps between two active days, so the NowLocal bound in the brief never changes the result; not coded — cost: none unless the rule changes to count the trailing gap.
+- Task 7: Ruling: Sources skip games with no Source; genre/platform fractions are relative to categorized time, not TotalTime — so shares sum to 100 % on the slide — cost: a game with no genre is invisible on the genre slide.
+- Task 8: Ruling: Completionist counts distinct unlock names against the game's total (duplicates across sources would otherwise over-count) — cost: a game with two achievements of the same name never counts as completed.
+- Task 8: Ruling: MostUnlocksGame only considers games still in the library (the slide needs a cover/name) — cost: a deleted game's unlocks still count in UnlockCount but can't be the top game.
+- Task 9: Ruling: kept the existing Loc (XAML compiled into the DLL, pack URIs) instead of loose files copied to output — same behaviour, nothing to forget when packaging — cost: translators must rebuild instead of dropping a file.
+- Task 9: Ruling: HasGameActivity = at least one session (not 'folder exists') — an installed GameActivity with no sessions gets the same 'install/play then come back' message — cost: wording slightly off for that case.
+- Task 9: Ruling: first day of week from the current culture (Playnite has no such setting) — cost: a user whose OS locale differs from their habits sees weeks starting on the other day.
+- Task 9: Ruling: switching kind keeps the selected moment (newest overlapping period, else the next older one) instead of resetting to the newest — the brief was silent; this is what someone browsing expects — cost: none known.
+- Task 9: Ruling: Escape in the story returns to the picker; Escape in the picker closes — cost: one more key press to quit from a story.
+- Task 9: Ruling: did NOT rename the user's real GameActivity folder to test the missing-addon screen (touches user data while Playnite runs); covered by the reader returning empty for a missing folder (tested) + HasGameActivity rule — cost: the message screen's look is unverified on screen.
+- Task 9: Ruling: preview numbers not compared against GameActivity's own monthly view (its dashboard shows a rolling window, not a calendar month) — cost: a systematic offset (e.g. timezone) would go unnoticed until users compare.
+- Task 10: Ruling: hours show one decimal under 10 h and minutes under 1 h (was rounded to whole hours: 4.9 h read '5 heures', 2 min read '0 h') — cost: none.
+- Task 10: Ruling: the genre ring 'draws' by swinging each segment in (opacity + rotation) instead of animating the stroke dash, to stay within the Opacity/RenderTransform-only rule — cost: reads as a cascade rather than a pen stroke.
+- Task 10: Ruling: Discoveries shows first-time games when any, else games added; bulk library imports (115 added in a week here) are shown as-is — cost: an import week claims 'ta bibliothèque s'agrandit' with a big number.
+- Task 10: Ruling: verified on a busy month (Nov 2026) and a quiet week; 'last year' and a cover-less game not checked on screen (CoverBrush fallback is the same code path as TopGameSlide's) — cost: an unseen layout glitch on those.
+- Task 11: Ruling: award icons are a C# class of stroke path strings (AwardIcons.cs), not AwardIcons.xaml — slides are bound before they join the visual tree, so resource lookup would fail at Bind time — cost: none.
+- Task 11: Ruling: added SecondsByDay, LongestStreakStart and UnlocksInPeriod to WrappedReport (tested) — the streak timeline and icon rain need them — cost: none.
+- Task 11: Ruling: badges pop with BackEase (amplitude 0.45), the one non-Quintic/Cubic easing — the spec asks for 'un léger rebond' — cost: none.
+- Task 11: Ruling: did NOT rename the user's PlayniteAchievements DB / SuccessStory folder to test the no-achievement case; covered by HasData (UnlockCount > 0) and the No_achievement_data_gives_no_achievement_awards test — cost: that layout unverified on screen.
+- Task 11: Ruling: the busy day in the heatmap facts comes from SecondsByDay; achievement icons from http URLs load asynchronously on the UI thread (no cache) — cost: first open of the slide may show icons popping in late.
+- Task 12: Ruling: export uses WPF's SaveFileDialog instead of api.Dialogs.SaveFile — the SDK call can't pre-fill the default name Wrapped-<period>.png the brief asks for — cost: the dialog follows Windows' look, not Playnite's.
+- Task 12: Ruling: the card is built in code (SummaryCard.Build) and built twice — once on screen, once off-screen for export — an element can only live in one visual tree — cost: none.
+- Task 12: Ruling: Copy verified only by code path (Clipboard.SetImage on the same render the PNG export proved); clipboard content not read back — cost: a clipboard failure is logged, not shown.
+- Task 13: Ruling: Mark() sets all three LastNotified* at once — on 1 January only the year is announced, not also December and the last week — cost: the December Wrapped never gets its own notification.
+- Task 13: Ruling: the first start after install announces the last finished period (LastNotified* empty) — verified live: 'Ton Wrapped 2025 est prêt.' opened the picker on 2025 — cost: one notification right after install.
+- Task 13: Ruling: gamepad/fullscreen pass NOT done — no gamepad available to drive here and switching the user's Playnite to fullscreen mode is intrusive; keyboard paths (arrows, Enter, Backspace, Esc) are verified, and Playnite fullscreen maps the pad to those keys only inside its own windows — cost: on a pad, the story may not respond (biggest open risk).
+- Task 13: Ruling: .pext built and inspected (3 files, 73 KB) but not installed into a clean portable Playnite profile — the same file set is what deploy.ps1 installs and was used all session — cost: a packaging-only issue would surface on first user install.
+- Final review: self-review (no subagent tool used — user did not ask for agents)
+- Final: minor (deferred): a period with achievements but no play time shows an empty top-game block on the summary card
+- Final: minor (deferred): one arrow-key press was lost once during on-screen navigation (not reproduced)
+- Final: minor (deferred): a bulk library import inflates the Discoveries 'added' count
+- Final: minor (deferred): http achievement icons load without cache and may pop in late
