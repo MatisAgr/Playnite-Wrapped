@@ -19,6 +19,7 @@ namespace PlayniteWrapped.Tests
             var d = SuccessStoryReader.Read(Fixture.Path("SuccessStory"));
             var u = Assert.Single(d.Unlocks);
             Assert.Equal("Rare one", u.Name);
+            Assert.Equal("Do the rare thing", u.Description);
             Assert.Equal(3.2, u.GlobalPercent);
             Assert.Equal(new DateTime(2025, 1, 26, 8, 29, 0, DateTimeKind.Utc).ToLocalTime(), u.UnlockLocal);
             Assert.Equal(3, d.TotalByGame[A]);
@@ -42,13 +43,14 @@ namespace PlayniteWrapped.Tests
                     "CREATE TABLE Users (Id INTEGER PRIMARY KEY, IsCurrentUser INTEGER)",
                     "CREATE TABLE Games (Id INTEGER PRIMARY KEY, PlayniteGameId TEXT)",
                     "CREATE TABLE UserGameProgress (Id INTEGER PRIMARY KEY, UserId INTEGER, GameId INTEGER, HasAchievements INTEGER, TotalAchievements INTEGER)",
-                    "CREATE TABLE PlatformDefinitions (Id INTEGER PRIMARY KEY, DisplayName TEXT, GlobalPercentUnlocked REAL, UnlockedIconPath TEXT)",
-                    "CREATE TABLE AchievementMetadataLayer (AchievementDefinitionId INTEGER PRIMARY KEY, DisplayName TEXT, GlobalPercentUnlocked REAL, Cleared INTEGER)",
+                    "CREATE TABLE PlatformDefinitions (Id INTEGER PRIMARY KEY, DisplayName TEXT, GlobalPercentUnlocked REAL, UnlockedIconPath TEXT, Description TEXT)",
+                    "CREATE TABLE AchievementMetadataLayer (AchievementDefinitionId INTEGER PRIMARY KEY, DisplayName TEXT, GlobalPercentUnlocked REAL, Cleared INTEGER, Description TEXT)",
                     "CREATE TABLE UserAchievements (Id INTEGER PRIMARY KEY, UserGameProgressId INTEGER, AchievementDefinitionId INTEGER, Unlocked INTEGER, UnlockTimeUtc TEXT)",
                     "INSERT INTO Users VALUES (1, 1), (2, 0)",
                     $"INSERT INTO Games VALUES (10, '{B}')",
                     "INSERT INTO UserGameProgress VALUES (100, 1, 10, 1, 40), (200, 2, 10, 1, 40)",
-                    @"INSERT INTO PlatformDefinitions VALUES (1000, 'Mine', 1.5, 'icon_cache\x.jpg'), (2000, 'Friend', 9.0, NULL)",
+                    @"INSERT INTO PlatformDefinitions VALUES (1000, 'Mine', 1.5, 'icon_cache\x.jpg', 'Base text'), (2000, 'Friend', 9.0, NULL, NULL)",
+                    "INSERT INTO AchievementMetadataLayer VALUES (1000, NULL, NULL, 0, 'Override text')",
                     "INSERT INTO UserAchievements VALUES (1, 100, 1000, 1, '2026-08-29T15:04:19.0000000Z'), (2, 200, 2000, 1, '2026-08-29T15:04:19.0000000Z'), (3, 100, 2000, 0, NULL)",
                 })
                     db.ExecuteNonQuery(sql);
@@ -64,6 +66,7 @@ namespace PlayniteWrapped.Tests
             var u = Assert.Single(d.Unlocks);
             Assert.Equal(B, u.GameId);
             Assert.Equal("Mine", u.Name);
+            Assert.Equal("Override text", u.Description);
             Assert.Equal(1.5, u.GlobalPercent);
             Assert.Equal(Path.Combine(Path.GetDirectoryName(path), @"icon_cache\x.jpg"), u.IconPath);
             Assert.Equal(new DateTime(2026, 8, 29, 15, 4, 19, DateTimeKind.Utc).ToLocalTime(), u.UnlockLocal);

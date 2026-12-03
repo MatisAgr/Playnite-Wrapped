@@ -17,6 +17,7 @@ namespace PlayniteWrapped.Data
         private sealed class ItemDto
         {
             public string Name { get; set; }
+            public string Description { get; set; }
             public string UrlUnlocked { get; set; }
             public double? Percent { get; set; }
             public DateTime? DateUnlocked { get; set; }
@@ -40,7 +41,7 @@ namespace PlayniteWrapped.Data
                     {
                         // SuccessStory writes 0001-01-01 for locked achievements.
                         if (item.DateUnlocked is DateTime d && d.Year > 1)
-                            unlocks.Add(new Unlock { GameId = gameId, Name = item.Name, UnlockLocal = d.ToLocalTime(), GlobalPercent = item.Percent, IconPath = item.UrlUnlocked });
+                            unlocks.Add(new Unlock { GameId = gameId, Name = item.Name, UnlockLocal = d.ToLocalTime(), GlobalPercent = item.Percent, IconPath = item.UrlUnlocked, Description = item.Description });
                     }
                 }
                 catch (Exception e)

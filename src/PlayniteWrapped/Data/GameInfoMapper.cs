@@ -17,7 +17,12 @@ namespace PlayniteWrapped.Data
             Source = g.Source?.Name,
             AddedLocal = g.Added?.ToLocalTime(),
             Hidden = g.Hidden,
-            IsEmulated = g.GameActions?.Any(a => a.Type == GameActionType.Emulator) == true
+            IsEmulated = g.GameActions?.Any(a => a.Type == GameActionType.Emulator) == true,
+            Playtime = System.TimeSpan.FromSeconds(g.Playtime),
+            ReleaseYear = g.ReleaseDate?.Year,
+            Developers = g.Developers?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
+            Publishers = g.Publishers?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
+            Score = g.CriticScore ?? g.CommunityScore
         };
     }
 }

@@ -18,6 +18,7 @@ namespace PlayniteWrapped.Data
         public DateTime UnlockLocal { get; set; }
         public double? GlobalPercent { get; set; }
         public string IconPath { get; set; }
+        public string Description { get; set; }
     }
 
     public sealed class AchievementData
@@ -46,6 +47,13 @@ namespace PlayniteWrapped.Data
         public DateTime? AddedLocal { get; set; }
         public bool Hidden { get; set; }
         public bool IsEmulated { get; set; }
+        /// <summary>Playnite's own lifetime playtime (may predate GameActivity).</summary>
+        public TimeSpan Playtime { get; set; }
+        public int? ReleaseYear { get; set; }
+        public IReadOnlyList<string> Developers { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> Publishers { get; set; } = Array.Empty<string>();
+        /// <summary>Critic score, else community score (0-100).</summary>
+        public int? Score { get; set; }
     }
 
     public sealed class LibraryView : ReadOnlyDictionary<Guid, GameInfo>

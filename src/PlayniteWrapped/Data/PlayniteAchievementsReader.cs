@@ -16,7 +16,8 @@ namespace PlayniteWrapped.Data
 
         private const string UnlocksSql = @"
 SELECT g.PlayniteGameId, COALESCE(m.DisplayName, d.DisplayName), ua.UnlockTimeUtc,
-       COALESCE(m.GlobalPercentUnlocked, d.GlobalPercentUnlocked), d.UnlockedIconPath
+       COALESCE(m.GlobalPercentUnlocked, d.GlobalPercentUnlocked), d.UnlockedIconPath,
+       COALESCE(m.Description, d.Description)
 FROM UserAchievements ua
 JOIN UserGameProgress p ON p.Id = ua.UserGameProgressId
 JOIN Users u ON u.Id = p.UserId AND u.IsCurrentUser = 1
@@ -55,6 +56,7 @@ WHERE p.HasAchievements = 1 AND g.PlayniteGameId IS NOT NULL";
                             GameId = id,
                             Name = row.Values[1] as string,
                             UnlockLocal = utc.ToLocalTime(),
+                            Description = row.Values[5] as string,
                             GlobalPercent = row.Values[3] == null ? (double?)null : Convert.ToDouble(row.Values[3]),
                             IconPath = string.IsNullOrEmpty(icon) || Path.IsPathRooted(icon) || icon.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                                 ? icon : Path.Combine(baseDir, icon)
