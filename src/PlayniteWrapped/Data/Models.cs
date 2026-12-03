@@ -4,6 +4,13 @@ using System.Collections.ObjectModel;
 
 namespace PlayniteWrapped.Data
 {
+    public sealed class Session
+    {
+        public Guid GameId { get; set; }
+        public DateTime StartLocal { get; set; }
+        public int Seconds { get; set; }
+    }
+
     public sealed class GameInfo
     {
         public Guid Id { get; set; }
