@@ -153,4 +153,5 @@
     <sys:String x:Key="LOCWrapped_Notify_Year">Your {0} Wrapped is ready.</sys:String>
     <sys:String x:Key="LOCWrapped_Notify_Month">Your {0} Wrapped is ready.</sys:String>
     <sys:String x:Key="LOCWrapped_Notify_Week">Your Wrapped for the week ({0}) is ready.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_PreviewUnlocksOnly">No sessions recorded, but {0}.</sys:String>
 </ResourceDictionary>

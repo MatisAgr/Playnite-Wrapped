@@ -124,7 +124,9 @@ namespace PlayniteWrapped.UI
             PeriodText.Text = Format.PeriodLabel(p.Value);
             var hours = Format.HoursShort(r.TotalTime);
             var games = Format.Count("LOCWrapped_Games", r.DistinctGames);
-            Preview.Text = r.UnlockCount > 0
+            Preview.Text = r.TotalTime == TimeSpan.Zero
+                ? Loc.Format("LOCWrapped_Picker_PreviewUnlocksOnly", Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
+                : r.UnlockCount > 0
                 ? Loc.Format("LOCWrapped_Picker_PreviewUnlocks", hours, games, Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
                 : Loc.Format("LOCWrapped_Picker_Preview", hours, games);
 
@@ -138,10 +140,13 @@ namespace PlayniteWrapped.UI
             foreach (UIElement card in Fan.Children) Anim.Reveal(card, 60 * step++, 0.92, 700);
         }
 
+        /// <summary>Fan slots drawn back to front: 0 and 1 are behind, 2 (the period's top game) is in front.</summary>
+        public static int[] FanSlots(int covers) =>
+            covers <= 0 ? new int[0] : covers == 1 ? new[] { 2 } : covers == 2 ? new[] { 1, 2 } : new[] { 0, 1, 2 };
+
         private void BuildFan(IReadOnlyList<GameInfo> covers)
         {
-            // Draw back to front: slots 0 and 1 are behind, slot 2 is the period's top game.
-            var slots = covers.Count == 1 ? new[] { 2 } : covers.Count == 2 ? new[] { 1, 2 } : new[] { 0, 1, 2 };
+            var slots = FanSlots(covers.Count);
             for (var i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];

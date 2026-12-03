@@ -64,12 +64,12 @@ namespace PlayniteWrapped.UI.Slides
                 var delay = 400 + 170 * i++;
                 var medal = badge.Children[0];
                 medal.Opacity = 0;
-                medal.BeginAnimation(OpacityProperty, Anim.To(0, 1, 300, delay, Anim.Soft));
+                medal.Restart(OpacityProperty, Anim.To(0, 1, 300, delay, Anim.Soft));
                 var s = new ScaleTransform();
                 medal.RenderTransform = s;
                 medal.RenderTransformOrigin = new Point(0.5, 0.5);
-                s.BeginAnimation(ScaleTransform.ScaleXProperty, Anim.To(0.3, 1, 750, delay, Bounce));
-                s.BeginAnimation(ScaleTransform.ScaleYProperty, Anim.To(0.3, 1, 750, delay, Bounce));
+                s.Restart(ScaleTransform.ScaleXProperty, Anim.To(0.3, 1, 750, delay, Bounce));
+                s.Restart(ScaleTransform.ScaleYProperty, Anim.To(0.3, 1, 750, delay, Bounce));
                 Anim.FadeUp(badge.Children[1], delay + 200, 20, 600);
                 Anim.FadeUp(badge.Children[2], delay + 280, 20, 600);
             }

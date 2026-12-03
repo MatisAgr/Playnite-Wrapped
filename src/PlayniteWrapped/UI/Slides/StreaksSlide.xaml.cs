@@ -66,7 +66,7 @@ namespace PlayniteWrapped.UI.Slides
             {
                 var s = new ScaleTransform(1, 0);
                 bar.RenderTransform = s;
-                s.BeginAnimation(ScaleTransform.ScaleYProperty, Anim.To(0, 1, 700, 600 + step * i++));
+                s.Restart(ScaleTransform.ScaleYProperty, Anim.To(0, 1, 700, 600 + step * i++));
             }
             Anim.FadeUp(Break, 2000);
         }

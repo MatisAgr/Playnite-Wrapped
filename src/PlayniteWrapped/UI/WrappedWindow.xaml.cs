@@ -45,7 +45,10 @@ namespace PlayniteWrapped.UI
             SkipButton.Content = Loc.Get("LOCWrapped_SkipToSummary");
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; progress?.Pause(progressTarget); };
-            Closed += (_, __) => ArtCache.Clear();
+            // Safety net: an exception thrown by Wrapped's own code while this window is open shows a message
+            // here instead of reaching Playnite's crash handler.
+            Dispatcher.UnhandledException += OnWrappedException;
+            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); };
             Loaded += async (_, __) =>
             {
                 try { await Open(load, initial); }
@@ -79,6 +82,15 @@ namespace PlayniteWrapped.UI
                 ShowScreen(picker);
         }
 
+        private void OnWrappedException(object sender, DispatcherUnhandledExceptionEventArgs e)
+        {
+            if (e.Exception.StackTrace?.Contains("PlayniteWrapped.") != true) return;
+            e.Handled = true;
+            Playnite.SDK.LogManager.GetLogger().Error(e.Exception, "Wrapped failed");
+            if (InStory && picker != null) StopStory();
+            ShowScreen(Message(Loc.Format("LOCWrapped_LoadError", e.Exception.Message), null, Loc.Get("LOCWrapped_Close"), Close));
+        }
+
         public static DayOfWeek FirstDayOfWeek => System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
 
         private void ShowScreen(UIElement screen)
@@ -110,7 +122,7 @@ namespace PlayniteWrapped.UI
                 panel.Children.Add(b);
             }
             if (pulse)
-                head.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(900))
+                head.Restart(OpacityProperty, new DoubleAnimation(1, 0.45, TimeSpan.FromMilliseconds(900))
                     { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = Anim.Soft });
             return new Viewbox { Child = new Grid { Width = 1920, Height = 1080, Children = { panel } } };
         }
@@ -220,8 +232,8 @@ namespace PlayniteWrapped.UI
             var art = ArtCache.Backdrop(game);
             incoming.Source = art;
             Panel.SetZIndex(incoming, 1); Panel.SetZIndex(outgoing, 0);
-            incoming.BeginAnimation(OpacityProperty, Anim.To(0, art == null ? 0 : 1, 900, 0, Anim.Soft));
-            outgoing.BeginAnimation(OpacityProperty, Anim.To(outgoing.Opacity, 0, 900, 0, Anim.Soft));
+            incoming.Restart(OpacityProperty, Anim.To(0, art == null ? 0 : 1, 900, 0, Anim.Soft));
+            outgoing.Restart(OpacityProperty, Anim.To(outgoing.Opacity, 0, 900, 0, Anim.Soft));
             if (art != null) Anim.KenBurns(incoming, 14);
 
             var ink = (Color)FindResource("InkColor");

@@ -15,6 +15,16 @@ namespace PlayniteWrapped.UI
 
         private static IEasingFunction Frozen(EasingFunctionBase e) { e.Freeze(); return e; }
 
+        /// <summary>
+        /// Starts an animation from scratch. A plain BeginAnimation keeps showing the previous animation's
+        /// last value during the new one's delay, so a replayed slide would start fully visible.
+        /// </summary>
+        public static void Restart(this IAnimatable target, DependencyProperty property, AnimationTimeline animation)
+        {
+            target.BeginAnimation(property, null);
+            target.BeginAnimation(property, animation);
+        }
+
         public static DoubleAnimation To(double from, double to, double ms, double delayMs = 0, IEasingFunction ease = null) =>
             new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms))
             {
@@ -40,17 +50,17 @@ namespace PlayniteWrapped.UI
         public static void FadeUp(UIElement e, double delayMs, double distance = 40, double ms = 800)
         {
             e.Opacity = 0;
-            e.BeginAnimation(UIElement.OpacityProperty, To(0, 1, ms * 0.8, delayMs, Soft));
-            Transform<TranslateTransform>(e).BeginAnimation(TranslateTransform.YProperty, To(distance, 0, ms, delayMs));
+            e.Restart(UIElement.OpacityProperty, To(0, 1, ms * 0.8, delayMs, Soft));
+            Transform<TranslateTransform>(e).Restart(TranslateTransform.YProperty, To(distance, 0, ms, delayMs));
         }
 
         public static void Reveal(UIElement e, double delayMs, double fromScale = 0.9, double ms = 1000)
         {
             e.Opacity = 0;
-            e.BeginAnimation(UIElement.OpacityProperty, To(0, 1, ms * 0.6, delayMs, Soft));
+            e.Restart(UIElement.OpacityProperty, To(0, 1, ms * 0.6, delayMs, Soft));
             var s = Transform<ScaleTransform>(e);
-            s.BeginAnimation(ScaleTransform.ScaleXProperty, To(fromScale, 1, ms, delayMs));
-            s.BeginAnimation(ScaleTransform.ScaleYProperty, To(fromScale, 1, ms, delayMs));
+            s.Restart(ScaleTransform.ScaleXProperty, To(fromScale, 1, ms, delayMs));
+            s.Restart(ScaleTransform.ScaleYProperty, To(fromScale, 1, ms, delayMs));
         }
 
         public static void Stagger(IEnumerable<UIElement> items, double stepMs, double delayMs = 0, double distance = 40)
@@ -64,7 +74,7 @@ namespace PlayniteWrapped.UI
             var fade = To(e.Opacity, 0, ms, 0, Soft);
             fade.Completed += (_, __) => done();
             e.BeginAnimation(UIElement.OpacityProperty, fade);
-            Transform<TranslateTransform>(e).BeginAnimation(TranslateTransform.XProperty, To(0, -60, ms, 0, Soft));
+            Transform<TranslateTransform>(e).Restart(TranslateTransform.XProperty, To(0, -60, ms, 0, Soft));
         }
 
         public static void KenBurns(FrameworkElement e, double seconds, double toScale = 1.12)
@@ -77,7 +87,7 @@ namespace PlayniteWrapped.UI
 
         public static void Drift(UIElement e, double fromY, double toY, double seconds)
         {
-            Transform<TranslateTransform>(e).BeginAnimation(TranslateTransform.YProperty, To(fromY, toY, seconds * 1000, 0, Soft));
+            Transform<TranslateTransform>(e).Restart(TranslateTransform.YProperty, To(fromY, toY, seconds * 1000, 0, Soft));
         }
 
         public static void CountUp(TextBlock t, double to, string format, double ms, double delayMs = 0)
@@ -85,7 +95,7 @@ namespace PlayniteWrapped.UI
             var counter = new Counter { Target = t, Format = format };
             t.Tag = counter; // keeps the animated object alive
             t.Text = string.Format(format, 0);
-            counter.BeginAnimation(Counter.ValueProperty, To(0, to, ms, delayMs));
+            counter.Restart(Counter.ValueProperty, To(0, to, ms, delayMs));
         }
 
         private sealed class Counter : Animatable

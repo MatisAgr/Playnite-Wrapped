@@ -82,8 +82,8 @@ namespace PlayniteWrapped.UI.Slides
                 arc.RenderTransform = rot;
                 arc.Opacity = 0;
                 var delay = 150 + 130 * i++;
-                arc.BeginAnimation(OpacityProperty, Anim.To(0, 1, 500, delay, Anim.Soft));
-                rot.BeginAnimation(RotateTransform.AngleProperty, Anim.To(-24, 0, 1100, delay));
+                arc.Restart(OpacityProperty, Anim.To(0, 1, 500, delay, Anim.Soft));
+                rot.Restart(RotateTransform.AngleProperty, Anim.To(-24, 0, 1100, delay));
             }
             Anim.Reveal(RingCenter, 600, 0.85, 900);
             Anim.FadeUp(Lead, 100);

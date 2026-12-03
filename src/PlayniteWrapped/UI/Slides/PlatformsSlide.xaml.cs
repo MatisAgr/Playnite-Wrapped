@@ -84,7 +84,7 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(TopShare, 450);
             Anim.Stagger(Rows.Children.Cast<UIElement>(), 120, 400, 30);
             for (var i = 0; i < bars.Count; i++)
-                ((ScaleTransform)bars[i].RenderTransform).BeginAnimation(ScaleTransform.ScaleXProperty, Anim.To(0, 1, 1000, 600 + 120 * i));
+                ((ScaleTransform)bars[i].RenderTransform).Restart(ScaleTransform.ScaleXProperty, Anim.To(0, 1, 1000, 600 + 120 * i));
             Anim.FadeUp(SourcesLead, 1200);
             var j = 0;
             foreach (UIElement chip in Sources.Children) Anim.Reveal(chip, 1300 + 90 * j++, 0.7, 700);

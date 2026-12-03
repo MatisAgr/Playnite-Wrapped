@@ -153,4 +153,5 @@
     <sys:String x:Key="LOCWrapped_Notify_Year">Ton Wrapped {0} est prêt.</sys:String>
     <sys:String x:Key="LOCWrapped_Notify_Month">Ton Wrapped de {0} est prêt.</sys:String>
     <sys:String x:Key="LOCWrapped_Notify_Week">Ton Wrapped de la semaine ({0}) est prêt.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_PreviewUnlocksOnly">Pas de session enregistrée, mais {0}.</sys:String>
 </ResourceDictionary>

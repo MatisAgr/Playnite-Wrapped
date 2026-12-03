@@ -72,10 +72,10 @@ namespace PlayniteWrapped.UI.Slides
             {
                 var delay = 60 * (int)icon.Tag;
                 icon.Opacity = 0;
-                icon.BeginAnimation(OpacityProperty, Anim.To(0, 1, 600, delay, Anim.Soft));
+                icon.Restart(OpacityProperty, Anim.To(0, 1, 600, delay, Anim.Soft));
                 var t = new TranslateTransform();
                 icon.RenderTransform = t;
-                t.BeginAnimation(TranslateTransform.YProperty, Anim.To(-260, 0, 1400, delay));
+                t.Restart(TranslateTransform.YProperty, Anim.To(-260, 0, 1400, delay));
             }
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(Count, 150, 60, 1000);

@@ -80,7 +80,7 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Title, 0);
             Anim.Stagger(Rows.Children.Cast<UIElement>(), 140, 250, 50);
             for (var i = 0; i < bars.Count; i++)
-                ((ScaleTransform)bars[i].RenderTransform).BeginAnimation(ScaleTransform.ScaleXProperty, Anim.To(0, 1, 1100, 650 + 160 * i));
+                ((ScaleTransform)bars[i].RenderTransform).Restart(ScaleTransform.ScaleXProperty, Anim.To(0, 1, 1100, 650 + 160 * i));
         }
     }
 }
