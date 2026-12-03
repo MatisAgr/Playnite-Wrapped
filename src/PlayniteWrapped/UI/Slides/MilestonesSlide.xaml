@@ -1,0 +1,19 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.MilestonesSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080" ClipToBounds="True">
+            <WrapPanel x:Name="Wall" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-60,0" MaxWidth="1100">
+                <WrapPanel.LayoutTransform><RotateTransform Angle="-6" /></WrapPanel.LayoutTransform>
+            </WrapPanel>
+            <StackPanel Margin="150,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" Width="1150">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
+                <TextBlock x:Name="Count" Style="{DynamicResource Hero}" FontSize="300" LineHeight="270" Margin="0,44,0,0" />
+                <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="58" LineHeight="64" />
+                <StackPanel x:Name="Rows" Margin="0,40,0,0" />
+                <TextBlock x:Name="Vs" Style="{DynamicResource Lead}" Margin="0,30,0,0" />
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

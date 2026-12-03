@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Controls;
 using PlayniteWrapped.Data;
 using PlayniteWrapped.Stats;
@@ -12,5 +13,19 @@ namespace PlayniteWrapped.UI.Slides
         public GameInfo Featured { get; protected set; }
         public virtual void PlayIn() { }
         public virtual TimeSpan Duration => TimeSpan.FromSeconds(7);
+
+        protected static TextBlock Text(string text, string style, double size = 0)
+        {
+            var t = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis };
+            t.SetResourceReference(StyleProperty, style);
+            if (size > 0) { t.FontSize = size; t.LineHeight = size * 1.1; }
+            return t;
+        }
+
+        protected static Border CoverTile(GameInfo g, double width, double radius = 10) => new Border
+        {
+            Width = width, Height = width * 4 / 3, CornerRadius = new CornerRadius(radius),
+            Background = UI.ArtCache.CoverBrush(g), ToolTip = g?.Name
+        };
     }
 }

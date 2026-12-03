@@ -132,10 +132,11 @@ namespace PlayniteWrapped.UI
             slides = new ISlide[]
             {
                 new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new TopGameSlide(), new Top5Slide(),
-                new DiscoveriesSlide(), new GenresProfileSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
-                new AchievementsSlide(), new AwardsSlide(), new SummarySlide(),
+                new TimelineSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
+                new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
+                new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
             };
-            foreach (var s in slides) s.Bind(report, snap.Library);
+            foreach (var s in slides) if (s.HasData(report)) s.Bind(report, snap.Library); // Bind may assume data
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();
             current = null;

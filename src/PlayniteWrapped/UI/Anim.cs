@@ -11,6 +11,7 @@ namespace PlayniteWrapped.UI
     public static class Anim
     {
         public static readonly IEasingFunction Out = Frozen(new QuinticEase { EasingMode = EasingMode.EaseOut });
+        public static readonly IEasingFunction Linear = Frozen(new PowerEase { Power = 1, EasingMode = EasingMode.EaseIn });
         public static readonly IEasingFunction Soft = Frozen(new CubicEase { EasingMode = EasingMode.EaseOut });
 
         private static IEasingFunction Frozen(EasingFunctionBase e) { e.Freeze(); return e; }

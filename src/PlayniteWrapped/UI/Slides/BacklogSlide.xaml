@@ -1,0 +1,39 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.BacklogSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080" ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="860" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <WrapPanel x:Name="Pile" Grid.ColumnSpan="2" Width="2600" Margin="-340,-300,-340,-300" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.14">
+                <WrapPanel.LayoutTransform><RotateTransform Angle="-8" /></WrapPanel.LayoutTransform>
+            </WrapPanel>
+            <StackPanel x:Name="Left" Margin="150,0,40,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
+                <TextBlock x:Name="Count" Style="{DynamicResource Hero}" FontSize="300" LineHeight="270" Margin="0,44,0,0" />
+                <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="58" LineHeight="64" />
+                <TextBlock x:Name="Share" Style="{DynamicResource Lead}" Margin="0,40,0,0" />
+            </StackPanel>
+            <Border x:Name="Card" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,150,0"
+                    CornerRadius="28" Padding="56" Background="#E6140F2E" MaxWidth="900">
+                <StackPanel>
+                    <TextBlock x:Name="TryLead" Style="{DynamicResource Lead}" FontSize="30" />
+                    <Grid Margin="0,32,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="TryCover" Width="240" Height="320" CornerRadius="16" />
+                        <StackPanel Grid.Column="1" Margin="44,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TryName" Style="{DynamicResource Headline}" FontSize="58" LineHeight="62" TextWrapping="Wrap" MaxHeight="190" />
+                            <TextBlock x:Name="TryWhy" Style="{DynamicResource Lead}" FontSize="30" Margin="0,20,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using PlayniteWrapped.Data;
 using PlayniteWrapped.Localization;
 using PlayniteWrapped.Stats;
@@ -16,9 +17,13 @@ namespace PlayniteWrapped.UI.Slides
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             Title.Text = Loc.Get("LOCWrapped_Rhythm_Title");
-            AddStat(r.SessionCount.ToString("N0"), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"));
-            AddStat(r.ActiveDays.ToString("N0"), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days));
-            AddStat(Format.Duration(r.AverageSession), Loc.Get("LOCWrapped_Rhythm_Average"));
+            var vs = Loc.Format("LOCWrapped_Rhythm_Vs", Format.PreviousLabel(r.Period));
+            AddStat(r.SessionCount.ToString("N0"), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"),
+                Format.Delta(r.SessionCount, r.PreviousSessionCount), vs);
+            AddStat(r.ActiveDays.ToString("N0"), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days),
+                Format.Delta(r.ActiveDays, r.PreviousActiveDays), vs);
+            AddStat(Format.Duration(r.AverageSession), Loc.Get("LOCWrapped_Rhythm_Average"),
+                Format.Delta(r.AverageSession.TotalSeconds, r.PreviousAverageSession?.TotalSeconds), vs);
 
             var l = r.LongestSession;
             Featured = l == null ? null : lib.Find(l.GameId);
@@ -30,7 +35,7 @@ namespace PlayniteWrapped.UI.Slides
             LongestDetail.Text = Loc.Format("LOCWrapped_Rhythm_LongestDetail", Featured?.Name, Format.Day(l.StartLocal));
         }
 
-        private void AddStat(string value, string label)
+        private void AddStat(string value, string label, string delta, string vs)
         {
             var panel = new StackPanel();
             var v = new TextBlock { Text = value, FontSize = 170, LineHeight = 160 };
@@ -39,6 +44,17 @@ namespace PlayniteWrapped.UI.Slides
             t.SetResourceReference(StyleProperty, "Lead");
             panel.Children.Add(v);
             panel.Children.Add(t);
+            if (delta != null)
+            {
+                var chip = new Border
+                {
+                    CornerRadius = new CornerRadius(22), Padding = new Thickness(20, 6, 20, 8), Margin = new Thickness(4, 18, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(Color.FromArgb(0x33, 255, 255, 255)), ToolTip = vs,
+                    Child = new TextBlock { Text = delta, FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White }
+                };
+                ((TextBlock)chip.Child).SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
+                panel.Children.Add(chip);
+            }
             Stats.Children.Add(panel);
         }
 

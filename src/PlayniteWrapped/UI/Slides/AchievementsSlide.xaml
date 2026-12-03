@@ -15,6 +15,7 @@
                 <TextBlock x:Name="Count" Style="{DynamicResource Hero}" FontSize="300" LineHeight="270" Margin="0,44,0,0" />
                 <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="58" LineHeight="64" />
                 <TextBlock x:Name="Extra" Style="{DynamicResource Lead}" Margin="0,40,0,0" />
+                <WrapPanel x:Name="Completed" Margin="-8,24,0,0" />
             </StackPanel>
             <Border x:Name="RareCard" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,150,0"
                     CornerRadius="28" Padding="56" Background="#E6140F2E" MaxWidth="860">

@@ -50,6 +50,22 @@ namespace PlayniteWrapped.UI
         /// <summary>"1 session" / "12 sessions" from keys KEY_One and KEY_Many.</summary>
         public static string Count(string key, int n) => Loc.Format(n == 1 ? key + "_One" : key + "_Many", n.ToString("N0", C));
 
+        /// <summary>"2 ans", "8 mois", "95 jours".</summary>
+        public static string Away(int days) =>
+            days >= 365 ? Count("LOCWrapped_Unit_Years", days / 365)
+            : days >= 60 ? Count("LOCWrapped_Unit_Months", days / 30)
+            : Count("LOCWrapped_Unit_Days", days);
+
+        /// <summary>"▲ 12 %" against a previous value, or null when there is nothing to compare.</summary>
+        public static string Delta(double current, double? previous)
+        {
+            if (!(previous > 0)) return null;
+            var d = (current - previous.Value) / previous.Value;
+            // A percentage like "+14 129 %" reads as noise; a ratio stays readable.
+            if (d >= 3) return "▲ ×" + (current / previous.Value).ToString("N0", C);
+            return (d >= 0 ? "▲ " : "▼ ") + Percent(Math.Abs(d));
+        }
+
         public static string Percent(double fraction) => fraction.ToString("P0", C);
     }
 }

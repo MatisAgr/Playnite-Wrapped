@@ -1,0 +1,21 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.ComebacksSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080" ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="150,0,60,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
+                <TextBlock x:Name="GameName" Style="{DynamicResource Headline}" FontSize="80" LineHeight="86" Margin="0,30,0,0" TextWrapping="Wrap" MaxHeight="180" />
+                <TextBlock x:Name="After" Style="{DynamicResource Lead}" Margin="0,24,0,0" />
+                <TextBlock x:Name="Away" Style="{DynamicResource Hero}" FontSize="220" LineHeight="200" />
+                <StackPanel x:Name="Others" Margin="0,40,0,0" />
+            </StackPanel>
+            <Border x:Name="BigCover" Grid.Column="1" Width="420" Height="560" CornerRadius="18" Margin="0,0,150,0" VerticalAlignment="Center" />
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

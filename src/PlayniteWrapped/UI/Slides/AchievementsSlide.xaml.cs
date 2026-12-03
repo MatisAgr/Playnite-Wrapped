@@ -30,6 +30,11 @@ namespace PlayniteWrapped.UI.Slides
             if (most != null && r.UnlockCount > 1) extra.Add(Loc.Format("LOCWrapped_Ach_MostGame", r.MostUnlocksCount, most.Name));
             if (r.CompletedGames.Count > 0) extra.Add(Format.Count("LOCWrapped_Ach_Completed", r.CompletedGames.Count));
             Extra.Text = string.Join("\n", extra);
+            foreach (var g in r.CompletedGames.Select(lib.Find).Where(g => g != null).Take(6))
+            {
+                var c = new Border { Width = 90, Height = 120, CornerRadius = new CornerRadius(8), Margin = new Thickness(8), Background = ArtCache.CoverBrush(g), ToolTip = g.Name };
+                Completed.Children.Add(c);
+            }
 
             var rare = r.RarestUnlock;
             Featured = rare != null ? lib.Find(rare.GameId) : most;
@@ -60,7 +65,7 @@ namespace PlayniteWrapped.UI.Slides
             }
         }
 
-        private static Brush IconBrush(string path, int width)
+        internal static Brush IconBrush(string path, int width)
         {
             var img = Images.Load(path, width);
             return img == null ? null : new ImageBrush(img) { Stretch = Stretch.UniformToFill };
@@ -81,6 +86,8 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Count, 150, 60, 1000);
             Anim.FadeUp(Unit, 350);
             Anim.FadeUp(Extra, 600);
+            var k = 0;
+            foreach (UIElement c in Completed.Children) Anim.Reveal(c, 800 + 90 * k++, 0.7, 800);
             if (RareCard.Visibility != Visibility.Visible) return;
             Anim.Reveal(RareCard, 1300, 0.9, 900);
             Anim.Reveal(RareIcon, 1600, 0.6, 900);
