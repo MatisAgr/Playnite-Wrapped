@@ -38,7 +38,7 @@ namespace PlayniteWrapped.UI
 
         private bool InStory => deck != null;
 
-        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings)
+        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null)
         {
             InitializeComponent();
             this.settings = settings;
@@ -48,7 +48,7 @@ namespace PlayniteWrapped.UI
             Closed += (_, __) => ArtCache.Clear();
             Loaded += async (_, __) =>
             {
-                try { await Open(load); }
+                try { await Open(load, initial); }
                 catch (Exception e)
                 {
                     // An exception escaping an async void handler would take Playnite down with it.
@@ -58,7 +58,7 @@ namespace PlayniteWrapped.UI
             };
         }
 
-        private async Task Open(Func<LibrarySnapshot> load)
+        private async Task Open(Func<LibrarySnapshot> load, Period? initial)
         {
                 ShowScreen(Message(Loc.Get("LOCWrapped_Loading"), null, null, null, pulse: true));
                 try { snap = await Task.Run(load); }
@@ -74,7 +74,7 @@ namespace PlayniteWrapped.UI
                     return;
                 }
                 var opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek };
-                picker = new PeriodPickerView(snap, opts, FirstDayOfWeek, SetBackdrop);
+                picker = new PeriodPickerView(snap, opts, FirstDayOfWeek, SetBackdrop, initial);
                 picker.Launch += StartStory;
                 ShowScreen(picker);
         }

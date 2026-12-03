@@ -150,4 +150,7 @@
     <sys:String x:Key="LOCWrapped_Summary_Game_One">game</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Game_Many">games</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_TopGenre">top genre</sys:String>
+    <sys:String x:Key="LOCWrapped_Notify_Year">Your {0} Wrapped is ready.</sys:String>
+    <sys:String x:Key="LOCWrapped_Notify_Month">Your {0} Wrapped is ready.</sys:String>
+    <sys:String x:Key="LOCWrapped_Notify_Week">Your Wrapped for the week ({0}) is ready.</sys:String>
 </ResourceDictionary>

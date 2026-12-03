@@ -150,4 +150,7 @@
     <sys:String x:Key="LOCWrapped_Summary_Game_One">jeu</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Game_Many">jeux</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_TopGenre">genre favori</sys:String>
+    <sys:String x:Key="LOCWrapped_Notify_Year">Ton Wrapped {0} est prêt.</sys:String>
+    <sys:String x:Key="LOCWrapped_Notify_Month">Ton Wrapped de {0} est prêt.</sys:String>
+    <sys:String x:Key="LOCWrapped_Notify_Week">Ton Wrapped de la semaine ({0}) est prêt.</sys:String>
 </ResourceDictionary>

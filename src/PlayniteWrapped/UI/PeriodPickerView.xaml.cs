@@ -32,7 +32,7 @@ namespace PlayniteWrapped.UI
         private PeriodKind kind = PeriodKind.Month;
         private int index; // 0 = newest period of the kind
 
-        public PeriodPickerView(LibrarySnapshot snap, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo> setBackdrop)
+        public PeriodPickerView(LibrarySnapshot snap, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo> setBackdrop, Period? initial = null)
         {
             InitializeComponent();
             this.snap = snap;
@@ -52,6 +52,11 @@ namespace PlayniteWrapped.UI
             Keys.Text = Loc.Get("LOCWrapped_Picker_Keys");
             Hint.Text = snap.HasAchievements ? "" : Loc.Get("LOCWrapped_AchievementsHint");
             Hint.Visibility = snap.HasAchievements ? Visibility.Collapsed : Visibility.Visible;
+            if (initial.HasValue && available[initial.Value.Kind].Contains(initial.Value))
+            {
+                kind = initial.Value.Kind;
+                index = available[kind].ToList().IndexOf(initial.Value);
+            }
             Loaded += (_, __) => Refresh(true);
         }
 

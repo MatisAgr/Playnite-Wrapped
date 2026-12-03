@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using PlayniteWrapped.Stats;
 using System.Windows;
 using System.Windows.Controls;
 using PlayniteWrapped.Data;
 using Playnite.SDK;
+using Playnite.SDK.Events;
 using Playnite.SDK.Plugins;
 using PlayniteWrapped.Localization;
 using PlayniteWrapped.UI;
@@ -33,11 +37,36 @@ namespace PlayniteWrapped
 
         private static readonly ILogger logger = LogManager.GetLogger();
 
-        public void OpenWrapped()
+        public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+        {
+            if (!Settings.NotifyNewPeriod) return;
+            Task.Run(() =>
+            {
+                try
+                {
+                    var now = DateTime.Now;
+                    var firstDay = WrappedWindow.FirstDayOfWeek;
+                    var snap = LibrarySnapshot.Load(PlayniteApi);
+                    bool HasData(Period p) => snap.Sessions.Any(x => p.Contains(x.StartLocal)) || snap.Achievements.Unlocks.Any(u => p.Contains(u.UnlockLocal));
+                    var due = NotificationRule.Due(now, Settings, HasData, firstDay);
+                    if (due == null) return;
+                    var finished = Period.Containing(due.Value, now, firstDay).Previous();
+                    PlayniteApi.Notifications.Add(new NotificationMessage("wrapped-ready",
+                        Loc.Format("LOCWrapped_Notify_" + due.Value, Format.PeriodLabel(finished)), NotificationType.Info, () => OpenWrapped(finished)));
+                    NotificationRule.Mark(now, Settings, firstDay);
+                    SavePluginSettings(Settings);
+                }
+                catch (Exception e) { logger.Error(e, "Wrapped notification check failed"); }
+            });
+        }
+
+        public void OpenWrapped() => OpenWrapped(null);
+
+        public void OpenWrapped(Period? initial)
         {
             try
             {
-                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
+                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings, initial) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
                 window.Show();
                 window.Activate();
             }
