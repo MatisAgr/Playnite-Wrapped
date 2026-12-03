@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PlayniteWrapped.Data;
+
+namespace PlayniteWrapped.Stats
+{
+    public sealed class CalcOptions
+    {
+        public bool ExcludeHidden { get; set; } = true;
+        public DateTime NowLocal { get; set; } = DateTime.Now;
+    }
+
+    public static class WrappedCalculator
+    {
+        /// <summary>Sessions shorter than this add time but are not counted as sessions (launch crashes, quick checks).</summary>
+        public const int MinSessionSeconds = 60;
+
+        public static WrappedReport Calculate(Period p, IReadOnlyList<Session> all, AchievementData ach, LibraryView lib, CalcOptions o)
+        {
+            var prev = p.Previous();
+            long totalSec = 0, prevSec = 0, countedSec = 0;
+            int sessionCount = 0;
+            var days = new HashSet<DateTime>();
+            var perGame = new Dictionary<Guid, GameStat>();
+            var playedBefore = new HashSet<Guid>();
+            Session longest = null;
+
+            foreach (var s in all)
+            {
+                var game = lib.Find(s.GameId);
+                if (o.ExcludeHidden && game != null && game.Hidden) continue;
+                if (s.StartLocal < p.Start) playedBefore.Add(s.GameId);
+                if (prev.Contains(s.StartLocal)) { prevSec += s.Seconds; continue; }
+                if (!p.Contains(s.StartLocal)) continue;
+
+                totalSec += s.Seconds;
+                days.Add(s.StartLocal.Date);
+                var counted = s.Seconds >= MinSessionSeconds;
+                if (counted) { sessionCount++; countedSec += s.Seconds; }
+                if (game == null) continue; // deleted game: counts in the total only
+
+                if (!perGame.TryGetValue(s.GameId, out var gs)) perGame[s.GameId] = gs = new GameStat { GameId = s.GameId };
+                gs.Time += TimeSpan.FromSeconds(s.Seconds);
+                if (counted) gs.Sessions++;
+                if (longest == null || s.Seconds > longest.Seconds) longest = s;
+            }
+
+            var total = TimeSpan.FromSeconds(totalSec);
+            var played = perGame.Values.OrderByDescending(g => g.Time).ToList();
+            foreach (var g in played) g.Share = totalSec == 0 ? 0 : g.Time.TotalSeconds / totalSec;
+
+            return new WrappedReport
+            {
+                Period = p,
+                TotalTime = total,
+                PreviousTotalTime = prevSec == 0 ? (TimeSpan?)null : TimeSpan.FromSeconds(prevSec),
+                SessionCount = sessionCount,
+                ActiveDays = days.Count,
+                AverageSession = sessionCount == 0 ? TimeSpan.Zero : TimeSpan.FromSeconds(countedSec / (double)sessionCount),
+                LongestSession = longest == null ? null : new SessionHighlight
+                {
+                    GameId = longest.GameId, StartLocal = longest.StartLocal, Duration = TimeSpan.FromSeconds(longest.Seconds)
+                },
+                TopGames = played.Take(5).ToList(),
+                PlayedGames = played.Select(g => g.GameId).ToList(),
+                FirstTimeGames = played.Where(g => !playedBefore.Contains(g.GameId)).Select(g => g.GameId).ToList(),
+                AddedGames = lib.Values.Where(g => g.AddedLocal.HasValue && p.Contains(g.AddedLocal.Value) && !(o.ExcludeHidden && g.Hidden))
+                    .Select(g => g.Id).ToList(),
+                UnlockCount = ach.Unlocks.Count(u => p.Contains(u.UnlockLocal) && Visible(u.GameId, lib, o)),
+            };
+        }
+
+        private static bool Visible(Guid id, LibraryView lib, CalcOptions o)
+        {
+            var g = lib.Find(id);
+            return !(o.ExcludeHidden && g != null && g.Hidden);
+        }
+    }
+}
