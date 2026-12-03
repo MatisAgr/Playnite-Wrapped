@@ -6,7 +6,6 @@
     <sys:String x:Key="LOCWrapped_Intro_Title_Year">Ton année en jeu</sys:String>
     <sys:String x:Key="LOCWrapped_TotalTime_Lead">Tu as joué</sys:String>
     <sys:String x:Key="LOCWrapped_TotalTime_Unit">heures</sys:String>
-    <sys:String x:Key="LOCWrapped_TotalTime_Films">Soit {0} films à la suite.</sys:String>
     <sys:String x:Key="LOCWrapped_Trend_Up">{0} de plus qu'en {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Trend_Down">{0} de moins qu'en {1}</sys:String>
     <sys:String x:Key="LOCWrapped_TopGame_Lead_Week">Ton jeu de la semaine</sys:String>
@@ -17,4 +16,19 @@
     <sys:String x:Key="LOCWrapped_SkipToSummary">Passer au résumé</sys:String>
     <sys:String x:Key="LOCWrapped_Sessions_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_Sessions_Many">{0} sessions</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Films">Soit {0} films à la suite.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Moon">De quoi faire {0} fois le voyage jusqu'à la Lune à bord d'Apollo 11.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_ParisNewYork">L'équivalent de {0} vols Paris – New York.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Marathons">Le temps de courir {0} marathons.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Football">Soit {0} matchs de foot, sans les prolongations.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Songs">Assez pour écouter {0} chansons.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_LordOfTheRings">Ou {0} fois la trilogie du Seigneur des anneaux en version longue.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_IssOrbits">Pendant ce temps, l'ISS a fait {0} fois le tour de la Terre.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Sunlight">La lumière du Soleil aurait fait {0} fois le trajet jusqu'à la Terre.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_WorkDays">Soit {0} journées de travail de 7 heures.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Year">Soit {0} de ton année, nuits comprises.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Month">Soit {0} de ton mois, nuits comprises.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Week">Soit {0} de ta semaine, nuits comprises.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_WalkAroundEarth">À pied, tu aurais fait {0} du tour de la Terre.</sys:String>
+    <sys:String x:Key="LOCWrapped_FunFact_Next">Autre comparaison</sys:String>
 </ResourceDictionary>

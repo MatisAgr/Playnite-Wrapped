@@ -10,7 +10,12 @@
                     <TextBlock x:Name="Hours" Style="{DynamicResource Hero}" FontSize="400" LineHeight="380" />
                     <TextBlock x:Name="Unit" Style="{DynamicResource Headline}" FontSize="88" VerticalAlignment="Bottom" Margin="28,0,0,58" />
                 </StackPanel>
-                <TextBlock x:Name="Films" Style="{DynamicResource Lead}" FontSize="40" Margin="8,6,0,0" />
+                <StackPanel x:Name="FactRow" Orientation="Horizontal" Margin="8,6,0,0">
+                    <!-- Left of the sentence so it never moves when the sentence length changes. -->
+                    <Button x:Name="NextFact" Style="{DynamicResource QuietButton}" FontSize="26" Width="56" Height="56" Padding="0"
+                            Margin="0,0,22,0" VerticalAlignment="Center" Click="NextFact_Click" Content="↻" />
+                    <TextBlock x:Name="Fact" Style="{DynamicResource Lead}" FontSize="40" MaxWidth="1150" VerticalAlignment="Center" />
+                </StackPanel>
                 <Border x:Name="Trend" CornerRadius="30" Padding="26,12" HorizontalAlignment="Left" Margin="8,44,0,0" Visibility="Collapsed">
                     <TextBlock x:Name="TrendText" FontFamily="{DynamicResource TextFont}" FontSize="28" FontWeight="SemiBold" />
                 </Border>

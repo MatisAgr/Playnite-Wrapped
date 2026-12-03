@@ -68,7 +68,7 @@ Le format est celui des « stories » : barres de progression en haut, avance au
 | # | Diapo | Contenu | Animation prévue |
 |---|---|---|---|
 | 1 | Ouverture | « Ta semaine / ton mois de novembre / ton année 2026 en jeu » et une mosaïque des couvertures | Les couvertures défilent en parallaxe, le titre apparaît mot par mot |
-| 2 | Temps de jeu | Total en heures, équivalence ludique (« = 14 films »), évolution par rapport à la période précédente | Compteur qui monte, flèche de tendance |
+| 2 | Temps de jeu | Total en heures, **fun fact tirée au hasard** (films, voyages vers la Lune, vols Paris – New York, part de l'année, tour de la Terre à pied…) avec un bouton « Autre comparaison », évolution par rapport à la période précédente | Compteur qui monte, fondu à chaque nouvelle comparaison, pastille de tendance |
 | 3 | Rythme | Sessions, jours actifs, durée moyenne, **plus longue session** (jeu et date) | Cartes qui entrent l'une après l'autre |
 | 4 | Ton jeu n°1 | Fond plein écran du jeu, heures, part du temps total, sessions | Zoom lent sur le fond, révélation de la couverture |
 | 5 | Ton top 5 | Classement avec barres proportionnelles | Barres qui se remplissent en cascade |
@@ -143,7 +143,7 @@ WrappedPlugin (GenericPlugin)
 
 - Le point d'entrée exact en mode plein écran, selon ce que permet le SDK 6.19. S'il n'y a rien de propre, on documente le manque plutôt que de bricoler.
 - La bibliothèque de lecture SQLite : réutiliser `SQLNado`/`sqlite3.x86.dll` déjà livrés avec Playnite si c'est fiable, sinon embarquer `System.Data.SQLite` (x86).
-- Les seuils exacts des trophées et les équivalences ludiques (« = X films »).
+- Les seuils exacts des trophées.
 - Les durées et les courbes précises des animations, à condition de tenir 60 i/s.
 - L'algorithme d'extraction de la couleur dominante.
 

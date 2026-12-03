@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
@@ -10,7 +11,10 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class TotalTimeSlide : SlideBase
     {
+        private static readonly Random random = new Random();
         private double hours;
+        private List<string> facts = new List<string>();
+        private int factIndex;
 
         public TotalTimeSlide() { InitializeComponent(); }
 
@@ -22,7 +26,10 @@ namespace PlayniteWrapped.UI.Slides
             hours = Format.Hours(r.TotalTime);
             Lead.Text = Loc.Get("LOCWrapped_TotalTime_Lead");
             Unit.Text = Loc.Get("LOCWrapped_TotalTime_Unit");
-            Films.Text = Loc.Format("LOCWrapped_TotalTime_Films", Math.Round(r.FilmEquivalent).ToString("N0"));
+            facts = FunFacts.For(r.TotalTime, r.Period).OrderBy(_ => random.Next()).Select(f => Describe(f, r.Period.Kind)).ToList();
+            Fact.Text = facts.FirstOrDefault();
+            NextFact.ToolTip = Loc.Get("LOCWrapped_FunFact_Next");
+            NextFact.Visibility = facts.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
 
             if (r.PreviousTotalTime is TimeSpan prev && prev > TimeSpan.Zero)
             {
@@ -36,12 +43,27 @@ namespace PlayniteWrapped.UI.Slides
             }
         }
 
+        private static string Describe(FunFact f, PeriodKind kind)
+        {
+            var key = "LOCWrapped_Fact_" + f.Key + (f.Key == "PeriodShare" ? "_" + kind : "");
+            var value = f.IsFraction ? f.Value.ToString(f.Value < 0.1 ? "P1" : "P0")
+                : f.Value >= 10 ? Math.Round(f.Value).ToString("N0") : f.Value.ToString("0.#");
+            return Loc.Format(key, value);
+        }
+
+        private void NextFact_Click(object sender, RoutedEventArgs e)
+        {
+            factIndex = (factIndex + 1) % facts.Count;
+            Fact.Text = facts[factIndex];
+            Anim.FadeUp(Fact, 0, 16, 450);
+        }
+
         public override void PlayIn()
         {
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(HeroRow, 150, 60, 1000);
             Anim.CountUp(Hours, hours, "{0:N0}", 1900, 150);
-            Anim.FadeUp(Films, 1500);
+            Anim.FadeUp(FactRow, 1500);
             if (Trend.Visibility == Visibility.Visible) Anim.Reveal(Trend, 2100, 0.8, 700);
         }
     }

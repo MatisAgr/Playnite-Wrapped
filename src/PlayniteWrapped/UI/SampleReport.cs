@@ -20,7 +20,6 @@ namespace PlayniteWrapped.UI
                 Period = Period.Containing(PeriodKind.Year, DateTime.Now, CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek),
                 TotalTime = total,
                 PreviousTotalTime = TimeSpan.FromTicks((long)(total.Ticks * 0.82)),
-                FilmEquivalent = total.TotalHours / 2,
                 TopGames = games.Take(5).Select(g => new GameStat
                 {
                     GameId = g.Id,

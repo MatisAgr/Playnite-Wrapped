@@ -6,7 +6,6 @@
     <sys:String x:Key="LOCWrapped_Intro_Title_Year">Your year in games</sys:String>
     <sys:String x:Key="LOCWrapped_TotalTime_Lead">You played for</sys:String>
     <sys:String x:Key="LOCWrapped_TotalTime_Unit">hours</sys:String>
-    <sys:String x:Key="LOCWrapped_TotalTime_Films">That's {0} movies back to back.</sys:String>
     <sys:String x:Key="LOCWrapped_Trend_Up">{0} more than {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Trend_Down">{0} less than {1}</sys:String>
     <sys:String x:Key="LOCWrapped_TopGame_Lead_Week">Your game of the week</sys:String>
@@ -17,4 +16,19 @@
     <sys:String x:Key="LOCWrapped_SkipToSummary">Skip to summary</sys:String>
     <sys:String x:Key="LOCWrapped_Sessions_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_Sessions_Many">{0} sessions</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Films">That's {0} movies back to back.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Moon">Enough to fly to the Moon {0} times aboard Apollo 11.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_ParisNewYork">The same as {0} flights from Paris to New York.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Marathons">Time enough to run {0} marathons.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Football">That's {0} football matches, without extra time.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Songs">Enough to listen to {0} songs.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_LordOfTheRings">Or the extended Lord of the Rings trilogy {0} times.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_IssOrbits">Meanwhile, the ISS circled the Earth {0} times.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Sunlight">Sunlight could have reached the Earth {0} times.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_WorkDays">That's {0} seven-hour work days.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Year">That's {0} of your year, nights included.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Month">That's {0} of your month, nights included.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_Week">That's {0} of your week, nights included.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_WalkAroundEarth">On foot, you would have walked {0} of the way around the Earth.</sys:String>
+    <sys:String x:Key="LOCWrapped_FunFact_Next">Another comparison</sys:String>
 </ResourceDictionary>
