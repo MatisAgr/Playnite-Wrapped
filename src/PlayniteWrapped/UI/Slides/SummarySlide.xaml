@@ -1,0 +1,32 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.SummarySlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1920" Height="1080">
+            <StackPanel x:Name="Side" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="150,0,0,0" Width="760">
+                <TextBlock x:Name="Title" Style="{DynamicResource Headline}" FontSize="96" LineHeight="100" />
+                <TextBlock x:Name="Sub" Style="{DynamicResource Lead}" Margin="0,20,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,56,0,0">
+                    <Button x:Name="ExportButton" Style="{DynamicResource Pill}" Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
+                            FontSize="28" FontWeight="SemiBold" Padding="44,20" Click="Export_Click" />
+                    <Button x:Name="CopyButton" Style="{DynamicResource Pill}" FontSize="28" Padding="40,20" Margin="16,0,0,0" Click="Copy_Click" />
+                </StackPanel>
+            </StackPanel>
+            <Border x:Name="CardHost" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,220,0" Width="540" Height="960"
+                    CornerRadius="28" ClipToBounds="True">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="80" ShadowDepth="20" Direction="270" Opacity="0.55" />
+                </Border.Effect>
+                <Border.OpacityMask>
+                    <VisualBrush>
+                        <VisualBrush.Visual>
+                            <Border Width="540" Height="960" CornerRadius="28" Background="Black" />
+                        </VisualBrush.Visual>
+                    </VisualBrush>
+                </Border.OpacityMask>
+                <Viewbox x:Name="CardBox" Stretch="Uniform" />
+            </Border>
+        </Grid>
+    </Viewbox>
+</local:SlideBase>

@@ -1,0 +1,90 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using PlayniteWrapped.Data;
+using PlayniteWrapped.Localization;
+using PlayniteWrapped.Stats;
+
+namespace PlayniteWrapped.UI.Slides
+{
+    public partial class SummarySlide : SlideBase
+    {
+        private WrappedReport report;
+        private LibraryView lib;
+
+        public SummarySlide() { InitializeComponent(); }
+
+        public override bool HasData(WrappedReport r) => !r.IsEmpty;
+
+        public override void Bind(WrappedReport r, LibraryView lib)
+        {
+            report = r;
+            this.lib = lib;
+            Featured = r.TopGames.Select(t => lib.Find(t.GameId)).FirstOrDefault(g => g != null);
+            Title.Text = Loc.Get("LOCWrapped_Summary_Title");
+            Sub.Text = Loc.Get("LOCWrapped_Summary_Sub");
+            ExportButton.Content = Loc.Get("LOCWrapped_Summary_Export");
+            CopyButton.Content = Loc.Get("LOCWrapped_Summary_Copy");
+            CardBox.Child = SummaryCard.Build(r, lib);
+        }
+
+        // A fresh card each time: an element can only live in one visual tree.
+        private System.Windows.Media.Imaging.BitmapSource RenderCard() => ShareCardExporter.Render(SummaryCard.Build(report, lib));
+
+        private void Export_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = "PNG|*.png",
+                FileName = "Wrapped-" + string.Concat(Format.PeriodLabel(report.Period).Split(Path.GetInvalidFileNameChars())).Replace(' ', '-') + ".png"
+            };
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            try
+            {
+                ShareCardExporter.SavePng(RenderCard(), dialog.FileName);
+                Flash(ExportButton, "LOCWrapped_Summary_Exported", "LOCWrapped_Summary_Export");
+            }
+            catch (Exception ex)
+            {
+                Playnite.SDK.LogManager.GetLogger().Error(ex, "PNG export failed");
+                MessageBox.Show(Window.GetWindow(this), ex.Message, "Playnite Wrapped");
+            }
+        }
+
+        private void Copy_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Clipboard.SetImage(RenderCard());
+                Flash(CopyButton, "LOCWrapped_Summary_Copied", "LOCWrapped_Summary_Copy");
+            }
+            catch (Exception ex)
+            {
+                // The clipboard can be locked by another app for a moment.
+                Playnite.SDK.LogManager.GetLogger().Warn(ex, "Clipboard copy failed");
+            }
+        }
+
+        private static void Flash(Button b, string doneKey, string backKey)
+        {
+            b.Content = Loc.Get(doneKey);
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.2) };
+            t.Tick += (_, __) => { t.Stop(); b.Content = Loc.Get(backKey); };
+            t.Start();
+        }
+
+        public override void PlayIn()
+        {
+            Anim.FadeUp(Title, 0);
+            Anim.FadeUp(Sub, 150);
+            Anim.Reveal(CardHost, 200, 0.86, 1300);
+            Anim.FadeUp((UIElement)ExportButton.Parent, 900);
+        }
+
+        public override TimeSpan Duration => TimeSpan.FromSeconds(15);
+    }
+}

@@ -140,4 +140,14 @@
     <sys:String x:Key="LOCWrapped_Award_Completionist_Desc">Un jeu terminé à 100 %.</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile">Touche-à-tout</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile_Desc">Au moins 3 plateformes différentes.</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Title">Ton Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Sub">Ta carte est prête à être partagée.</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Export">Exporter en PNG</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Copy">Copier</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Exported">Enregistrée</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Copied">Copiée</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Played">de jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Game_One">jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Game_Many">jeux</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_TopGenre">genre favori</sys:String>
 </ResourceDictionary>

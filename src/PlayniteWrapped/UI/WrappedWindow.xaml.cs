@@ -121,7 +121,7 @@ namespace PlayniteWrapped.UI
             {
                 new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new TopGameSlide(), new Top5Slide(),
                 new DiscoveriesSlide(), new GenresProfileSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
-                new AchievementsSlide(), new AwardsSlide(),
+                new AchievementsSlide(), new AwardsSlide(), new SummarySlide(),
             };
             foreach (var s in slides) s.Bind(report, snap.Library);
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
