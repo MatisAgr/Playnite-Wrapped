@@ -37,6 +37,12 @@ namespace PlayniteWrapped.Stats
         public DateTime FirstLocal { get; set; }
     }
 
+    public sealed class RecommendationItem
+    {
+        public Guid GameId { get; set; }
+        public IReadOnlyList<Guid> Because { get; set; } = Array.Empty<Guid>();
+    }
+
     public sealed class WrappedReport
     {
         public Period Period { get; set; }
@@ -83,6 +89,8 @@ namespace PlayniteWrapped.Stats
         /// <summary>The user's genre that best explains the recommendation.</summary>
         /// <summary>Played games the recommendation is most like, strongest first (up to two).</summary>
         public IReadOnlyList<Guid> RecommendationBecause { get; set; } = Array.Empty<Guid>();
+        /// <summary>The next ideas after <see cref="Recommendation"/> (which is the first), for the "another idea" button.</summary>
+        public IReadOnlyList<RecommendationItem> Recommendations { get; set; } = Array.Empty<RecommendationItem>();
         public IReadOnlyList<ShareItem> Developers { get; set; } = Array.Empty<ShareItem>();
         /// <summary>Highest threshold first.</summary>
         public IReadOnlyList<Milestone> Milestones { get; set; } = Array.Empty<Milestone>();

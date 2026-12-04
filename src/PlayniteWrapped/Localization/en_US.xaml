@@ -221,7 +221,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} on average</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choose · Tab week, month or year · G grid · Enter start · Q quiz · H help · M sound</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choose · Tab week, month or year · G grid · Enter start · Q quiz · H help · M music · E effects</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Your years</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">No data</sys:String>
@@ -339,7 +339,12 @@
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Sound effects</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Music</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Your games' music comes from the UniPlaySong extension when it is installed; otherwise Wrapped plays its own generated music.</sys:String>
-    <sys:String x:Key="LOCWrapped_Mute_Tip">Mute or unmute (M)</sys:String>
+    <sys:String x:Key="LOCWrapped_Effects_Tip">Turn sound effects on or off (E)</sys:String>
+    <sys:String x:Key="LOCWrapped_Music_Tip">Turn music on or off (M)</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Wide">Landscape</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Tall">Portrait</sys:String>
+    <sys:String x:Key="LOCWrapped_LaterTag">Wrapped: for later</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_Next">Another idea</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_Later">Set aside</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_SetAside">Set aside ✓</sys:String>
 </ResourceDictionary>

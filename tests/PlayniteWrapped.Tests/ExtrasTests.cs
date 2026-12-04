@@ -50,6 +50,31 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Recommendations_list_the_next_ideas_best_first()
+        {
+            var rpg = G("R", new[] { "RPG", "Open World" });
+            var close = G("Close", new[] { "RPG", "Open World" });
+            var half = G("Half", new[] { "RPG" });
+            var other = G("Other", new[] { "Racing" });
+            var r = B.Calc(March, B.Lib(rpg, close, half, other), B.S(rpg, "2026-03-02 20:00", 600));
+            Assert.Equal(new[] { close.Id, half.Id }, r.Recommendations.Select(x => x.GameId));
+            Assert.Equal(new[] { rpg.Id }, r.Recommendations[1].Because);
+        }
+
+        [Fact]
+        public void Games_set_aside_with_the_later_tag_are_not_recommended()
+        {
+            var rpg = G("R", new[] { "RPG", "Open World" });
+            var close = G("Close", new[] { "RPG", "Open World" });
+            close.Tags = new[] { "Later" };
+            var half = G("Half", new[] { "RPG" });
+            var opts = B.Opts;
+            opts.LaterTag = "Later";
+            var r = WrappedCalculator.Calculate(March, new[] { B.S(rpg, "2026-03-02 20:00", 600) }, AchievementData.Empty, B.Lib(rpg, close, half), opts);
+            Assert.Equal(half.Id, r.Recommendation);
+        }
+
+        [Fact]
         public void Recommendation_weighs_first_tags_more()
         {
             var souls = G("Souls", new[] { "Action" });

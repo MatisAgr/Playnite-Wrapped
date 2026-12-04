@@ -1,5 +1,8 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Threading;
 using PlayniteWrapped.Data;
 using PlayniteWrapped.Localization;
 using PlayniteWrapped.Stats;
@@ -31,15 +34,72 @@ namespace PlayniteWrapped.UI.Slides
                 Pile.Children.Add(c);
             }
 
-            var pick = r.Recommendation.HasValue ? lib.Find(r.Recommendation.Value) : null;
+            this.lib = lib;
+            ideas = r.Recommendations.Where(i => lib.Find(i.GameId) != null).ToList();
+            var pick = ideas.Count > 0 ? lib.Find(ideas[0].GameId) : null;
             Card.Visibility = pick != null ? Visibility.Visible : Visibility.Collapsed;
             Featured = pick ?? r.Backlog.Select(lib.Find).FirstOrDefault();
             if (pick == null) return;
             TryLead.Text = Loc.Get("LOCWrapped_Backlog_TryLead");
+            NextButton.Content = Loc.Get("LOCWrapped_Backlog_Next");
+            LaterButton.Content = Loc.Get("LOCWrapped_Backlog_Later");
+            ShowIdea(0);
+        }
+
+        private LibraryView lib;
+        private List<RecommendationItem> ideas = new List<RecommendationItem>();
+        private int current;
+
+        private void ShowIdea(int index)
+        {
+            current = index;
+            var idea = ideas[index];
+            var pick = lib.Find(idea.GameId);
             TryCover.Background = ArtCache.CoverBrush(pick);
             TryName.Text = pick.Name;
-            var because = r.RecommendationBecause.Select(id => lib.Find(id)?.Name).Where(n => n != null).ToList();
+            var because = idea.Because.Select(id => lib.Find(id)?.Name).Where(n => n != null).ToList();
             TryWhy.Text = because.Count == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Because", string.Join(" " + Loc.Get("LOCWrapped_And") + " ", because));
+            NextButton.Visibility = ideas.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Next_Click(object sender, RoutedEventArgs e)
+        {
+            ShowIdea((current + 1) % ideas.Count);
+            Anim.Reveal(TryCover, 0, 0.85, 500);
+        }
+
+        // Tags the game in Playnite, so the next Wrapped (and this one, if reopened) leaves it out.
+        private void Later_Click(object sender, RoutedEventArgs e)
+        {
+            if (ideas.Count == 0) return;
+            try
+            {
+                var db = Playnite.SDK.API.Instance.Database;
+                var game = db.Games.Get(ideas[current].GameId);
+                if (game != null)
+                {
+                    var tag = db.Tags.Add(Loc.Get("LOCWrapped_LaterTag"));
+                    if (game.TagIds == null) game.TagIds = new List<Guid>();
+                    if (!game.TagIds.Contains(tag.Id))
+                    {
+                        game.TagIds.Add(tag.Id);
+                        db.Games.Update(game);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Playnite.SDK.LogManager.GetLogger().Error(ex, "Could not tag the game for later");
+                return;
+            }
+            ideas.RemoveAt(current);
+            LaterButton.Content = Loc.Get("LOCWrapped_Backlog_SetAside");
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.2) };
+            t.Tick += (_, __) => { t.Stop(); LaterButton.Content = Loc.Get("LOCWrapped_Backlog_Later"); LaterButton.IsEnabled = ideas.Count > 0; };
+            t.Start();
+            if (ideas.Count == 0) { NextButton.Visibility = Visibility.Collapsed; LaterButton.IsEnabled = false; return; }
+            ShowIdea(current % ideas.Count);
+            Anim.Reveal(TryCover, 0, 0.85, 500);
         }
 
         public override void PlayIn()

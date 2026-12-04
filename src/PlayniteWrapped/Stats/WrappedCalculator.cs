@@ -10,6 +10,8 @@ namespace PlayniteWrapped.Stats
         public bool ExcludeHidden { get; set; } = true;
         public DateTime NowLocal { get; set; } = DateTime.Now;
         public DayOfWeek FirstDayOfWeek { get; set; } = DayOfWeek.Monday;
+        /// <summary>Playnite tag of the games set aside from the recommendation; null when none.</summary>
+        public string LaterTag { get; set; }
     }
 
     public static class WrappedCalculator
@@ -89,7 +91,7 @@ namespace PlayniteWrapped.Stats
             Distributions.Fill(report, inPeriod, lib, o);
             Stats.Awards.FillAchievements(report, ach ?? AchievementData.Empty, id => Visible(id, lib, o), lib);
             report.Awards = Stats.Awards.Compute(report, inPeriod, lib);
-            Extras.Fill(report, all, inPeriod, lib, id => Visible(id, lib, o));
+            Extras.Fill(report, all, inPeriod, lib, id => Visible(id, lib, o), o.LaterTag);
             return report;
         }
 

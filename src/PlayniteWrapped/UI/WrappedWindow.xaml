@@ -43,9 +43,12 @@
         <Button x:Name="PauseButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,52,44,0" Width="44" Height="44" Padding="0" FontFamily="{StaticResource IconFont}" FontSize="16"
                 Content="&#xE769;" Click="Pause_Click" Visibility="Collapsed" />
-        <Button x:Name="MuteButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+        <Button x:Name="EffectsButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,52,130,0" Width="44" Height="44" Padding="0" FontFamily="{StaticResource IconFont}" FontSize="16"
-                Click="Mute_Click" />
+                Click="Effects_Click" />
+        <Button x:Name="MusicButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,52,184,0" Width="44" Height="44" Padding="0" FontFamily="{StaticResource IconFont}" FontSize="16"
+                Content="&#xE8D6;" Click="Music_Click" />
         <Button x:Name="SkipButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="0,0,44,36" Click="Skip_Click" Visibility="Collapsed" />
     </Grid>

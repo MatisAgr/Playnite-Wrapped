@@ -49,8 +49,9 @@ namespace PlayniteWrapped.UI
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
-            MuteButton.ToolTip = Loc.Get("LOCWrapped_Mute_Tip");
-            ShowMute();
+            EffectsButton.ToolTip = Loc.Get("LOCWrapped_Effects_Tip");
+            MusicButton.ToolTip = Loc.Get("LOCWrapped_Music_Tip");
+            ShowSound();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
             SlideHost.AddHandler(ToolTipClosingEvent, new ToolTipEventHandler((_, __) => { hoverPaused = false; UpdateClock(); }));
@@ -93,7 +94,7 @@ namespace PlayniteWrapped.UI
                         Loc.Get("LOCWrapped_NeedGameActivity_Button"), () => Process.Start(GameActivityUrl)));
                     return;
                 }
-                opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek };
+                opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek, LaterTag = Loc.Get("LOCWrapped_LaterTag") };
                 picker = new PeriodPickerView(snap, settings, opts, FirstDayOfWeek, SetBackdrop, initial);
                 picker.Launch += StartStory;
                 picker.QuizRequested += OpenQuiz;
@@ -331,16 +332,24 @@ namespace PlayniteWrapped.UI
 
         private void Pause_Click(object sender, RoutedEventArgs e) => TogglePause();
 
-        private void Mute_Click(object sender, RoutedEventArgs e) => ToggleMute();
+        private void Effects_Click(object sender, RoutedEventArgs e) => ToggleEffects();
+        private void Music_Click(object sender, RoutedEventArgs e) => ToggleMusic();
 
-        private void ToggleMute()
+        private void ToggleEffects() { settings.EffectsMuted = !settings.EffectsMuted; SaveSound(); }
+        private void ToggleMusic() { settings.MusicMuted = !settings.MusicMuted; SaveSound(); }
+
+        private void SaveSound()
         {
-            settings.Muted = !settings.Muted;
             settings.Plugin?.SavePluginSettings(settings);
-            ShowMute();
+            ShowSound();
         }
 
-        private void ShowMute() => MuteButton.Content = settings.Muted ? "\uE74F" : "\uE767";
+        // The music note has no "off" glyph in Segoe: a muted note is dimmed instead.
+        private void ShowSound()
+        {
+            EffectsButton.Content = settings.EffectsMuted ? "\uE74F" : "\uE767";
+            MusicButton.Opacity = settings.MusicMuted ? 0.4 : 1;
+        }
 
         private void SetBackdrop(GameInfo game)
         {
@@ -393,7 +402,8 @@ namespace PlayniteWrapped.UI
                 if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else if (picker != null && picker.HelpOpen) picker.CloseHelp(); else Close();
                 return true;
             }
-            if (key == Key.M) { ToggleMute(); return true; }
+            if (key == Key.M) { ToggleMusic(); return true; }
+            if (key == Key.E) { ToggleEffects(); return true; }
             if (!InStory) return quiz != null ? quiz.HandleKey(key) : picker != null && picker.IsVisible && picker.HandleKey(key);
             switch (key)
             {

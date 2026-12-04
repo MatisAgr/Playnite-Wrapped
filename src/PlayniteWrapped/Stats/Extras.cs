@@ -13,13 +13,15 @@ namespace PlayniteWrapped.Stats
         private const int ComebackDaysYear = 180, ComebackDaysShort = 90;
         private const int AgeWhenPlayingOldest = 12;
 
-        public static void Fill(WrappedReport r, IReadOnlyList<Session> all, List<Session> inPeriod, LibraryView lib, Func<Guid, bool> visible)
+        private const int Ideas = 10;
+
+        public static void Fill(WrappedReport r, IReadOnlyList<Session> all, List<Session> inPeriod, LibraryView lib, Func<Guid, bool> visible, string laterTag = null)
         {
             var mine = all.Where(s => visible(s.GameId)).ToList();
             var everSec = new Dictionary<Guid, double>();
             foreach (var s in mine) { everSec.TryGetValue(s.GameId, out var v); everSec[s.GameId] = v + s.Seconds; }
 
-            BacklogAndRecommendation(r, lib, visible, everSec);
+            BacklogAndRecommendation(r, lib, visible, everSec, laterTag);
             Studios(r, inPeriod, lib);
             var crossed = CrossedIn(r.Period, mine, lib);
             r.Milestones = crossed.GroupBy(kv => kv.Value).OrderByDescending(g => g.Key)
@@ -32,7 +34,7 @@ namespace PlayniteWrapped.Stats
                 .OrderBy(t => t.FirstLocal).ToList();
         }
 
-        private static void BacklogAndRecommendation(WrappedReport r, LibraryView lib, Func<Guid, bool> visible, Dictionary<Guid, double> everSec)
+        private static void BacklogAndRecommendation(WrappedReport r, LibraryView lib, Func<Guid, bool> visible, Dictionary<Guid, double> everSec, string laterTag)
         {
             var owned = lib.Values.Where(g => visible(g.Id) && !(g.AddedLocal.HasValue && g.AddedLocal.Value >= r.Period.End)).ToList();
             r.Backlog = owned.Where(g => !everSec.ContainsKey(g.Id) && g.Playtime == TimeSpan.Zero)
@@ -40,13 +42,15 @@ namespace PlayniteWrapped.Stats
 
             var played = new HashSet<Guid>(r.PlayedGames);
             var candidates = owned.Where(g => !played.Contains(g.Id))
+                .Where(g => laterTag == null || !g.Tags.Contains(laterTag, StringComparer.OrdinalIgnoreCase))
                 .Where(g => TimeSpan.FromSeconds(everSec.TryGetValue(g.Id, out var s) ? s : 0) < RecommendMax && g.Playtime < RecommendMax);
             // The taste profile: every game played for real, weighted by its hours.
             var liked = everSec.Where(kv => kv.Value >= RecommendMax.TotalSeconds / 4).Select(kv => lib.Find(kv.Key)).Where(g => g != null)
                 .ToDictionary(g => g, g => everSec[g.Id]);
-            var pick = Recommender.Best(candidates, liked, owned);
-            r.Recommendation = pick?.Game.Id;
-            r.RecommendationBecause = pick?.Because ?? (IReadOnlyList<Guid>)Array.Empty<Guid>();
+            var picks = Recommender.Ranked(candidates, liked, owned, Ideas);
+            r.Recommendations = picks.Select(p => new RecommendationItem { GameId = p.Game.Id, Because = p.Because }).ToList();
+            r.Recommendation = picks.FirstOrDefault()?.Game.Id;
+            r.RecommendationBecause = picks.FirstOrDefault()?.Because ?? (IReadOnlyList<Guid>)Array.Empty<Guid>();
         }
 
         private static void Studios(WrappedReport r, List<Session> inPeriod, LibraryView lib)

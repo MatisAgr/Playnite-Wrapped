@@ -23,7 +23,11 @@ namespace PlayniteWrapped.Stats
         /// ("Indie" says less than "Souls-like"). A candidate scores the sum, over played games,
         /// of similarity (weighted Jaccard) × log(1 + hours played).
         /// </summary>
-        public static Pick Best(IEnumerable<GameInfo> candidates, IReadOnlyDictionary<GameInfo, double> playedSeconds, IReadOnlyCollection<GameInfo> library)
+        public static Pick Best(IEnumerable<GameInfo> candidates, IReadOnlyDictionary<GameInfo, double> playedSeconds, IReadOnlyCollection<GameInfo> library) =>
+            Ranked(candidates, playedSeconds, library, 1).FirstOrDefault();
+
+        /// <summary>The <paramref name="max"/> best picks, best first.</summary>
+        public static IReadOnlyList<Pick> Ranked(IEnumerable<GameInfo> candidates, IReadOnlyDictionary<GameInfo, double> playedSeconds, IReadOnlyCollection<GameInfo> library, int max)
         {
             var df = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (var g in library)
@@ -33,7 +37,7 @@ namespace PlayniteWrapped.Stats
             // The 40 most played games carry the taste; it keeps the picker fast on big libraries (one report per tile).
             var profile = playedSeconds.OrderByDescending(kv => kv.Value).Take(40).Select(kv => new { Game = kv.Key, Features = feat(kv.Key), Weight = Math.Log(1 + kv.Value / 3600) })
                 .Where(x => x.Features.Count > 0).ToList();
-            Pick best = null;
+            var picks = new List<Pick>();
             foreach (var c in candidates)
             {
                 var f = feat(c);
@@ -41,10 +45,10 @@ namespace PlayniteWrapped.Stats
                 var parts = profile.Select(p => new { p.Game, Value = Similarity(f, p.Features) * p.Weight }).Where(x => x.Value > 0)
                     .OrderByDescending(x => x.Value).ToList();
                 if (parts.Count == 0) continue;
-                var pick = new Pick { Game = c, Score = parts.Sum(x => x.Value), Because = parts.Take(2).Select(x => x.Game.Id).ToList() };
-                if (best == null || Better(pick, best)) best = pick;
+                picks.Add(new Pick { Game = c, Score = parts.Sum(x => x.Value), Because = parts.Take(2).Select(x => x.Game.Id).ToList() });
             }
-            return best;
+            picks.Sort((a, b) => a == b ? 0 : Better(a, b) ? -1 : 1);
+            return picks.Take(max).ToList();
         }
 
         private static bool Better(Pick a, Pick b)

@@ -51,7 +51,7 @@ namespace PlayniteWrapped.UI
 
         public static void Play(Sfx kind, double delayMs = 0)
         {
-            if (settings == null || !settings.SoundEffects || settings.Muted) return;
+            if (settings == null || !settings.SoundEffects || settings.EffectsMuted) return;
             if (kind == Sfx.Tick)
             {
                 if ((DateTime.UtcNow - lastTick).TotalMilliseconds < 80) return; // a count-up ticks, it does not buzz
@@ -105,7 +105,7 @@ namespace PlayniteWrapped.UI
         {
             if (settings == null) return;
             // Muted music keeps playing silently, so unmuting picks it up where it is.
-            var target = settings.Muted ? 0 : settings.MusicVolume / 100.0 * (ducked ? DuckLevel : 1);
+            var target = settings.MusicMuted ? 0 : settings.MusicVolume / 100.0 * (ducked ? DuckLevel : 1);
             var step = 0.04 / FadeSeconds;
             foreach (var t in tracks.ToList())
             {

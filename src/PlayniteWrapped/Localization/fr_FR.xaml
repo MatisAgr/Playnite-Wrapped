@@ -221,7 +221,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} en moyenne</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choisir · Tab semaine, mois ou année · G grille · Entrée lancer · Q quiz · H aide · M son</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choisir · Tab semaine, mois ou année · G grille · Entrée lancer · Q quiz · H aide · M musique · E effets</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Tes années</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Aucune donnée</sys:String>
@@ -339,7 +339,12 @@
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Effets sonores</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Musique</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Les musiques de tes jeux viennent de l'extension UniPlaySong quand elle est installée ; sinon, une musique générée par Wrapped.</sys:String>
-    <sys:String x:Key="LOCWrapped_Mute_Tip">Couper ou remettre le son (M)</sys:String>
+    <sys:String x:Key="LOCWrapped_Effects_Tip">Couper ou remettre les effets sonores (E)</sys:String>
+    <sys:String x:Key="LOCWrapped_Music_Tip">Couper ou remettre la musique (M)</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Wide">Horizontal</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Tall">Vertical</sys:String>
+    <sys:String x:Key="LOCWrapped_LaterTag">Wrapped : pour plus tard</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_Next">Autre idée</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_Later">Mettre de côté</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_SetAside">Mis de côté ✓</sys:String>
 </ResourceDictionary>
