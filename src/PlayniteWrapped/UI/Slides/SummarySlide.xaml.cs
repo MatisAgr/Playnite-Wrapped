@@ -30,6 +30,9 @@ namespace PlayniteWrapped.UI.Slides
             Sub.Text = Loc.Get("LOCWrapped_Summary_Sub");
             ExportButton.Content = Loc.Get("LOCWrapped_Summary_Export");
             CopyButton.Content = Loc.Get("LOCWrapped_Summary_Copy");
+            VideoButton.Content = Loc.Get("LOCWrapped_Summary_Video");
+            GifButton.Content = Loc.Get("LOCWrapped_Summary_Gif");
+            if (!Mp4Writer.Available) VideoButton.Visibility = Visibility.Collapsed; // Windows "N" without its media pack
             WideButton.Content = Loc.Get("LOCWrapped_Summary_Wide");
             TallButton.Content = Loc.Get("LOCWrapped_Summary_Tall");
             ShowCard();
@@ -77,7 +80,7 @@ namespace PlayniteWrapped.UI.Slides
             var dialog = new SaveFileDialog
             {
                 Filter = "PNG|*.png",
-                FileName = "Wrapped-" + string.Concat(Format.PeriodLabel(report.Period).Split(Path.GetInvalidFileNameChars())).Replace(' ', '-') + ".png"
+                FileName = FileBase() + ".png"
             };
             var owner = Window.GetWindow(this);
             var saved = dialog.ShowDialog(owner) == true;
@@ -93,6 +96,24 @@ namespace PlayniteWrapped.UI.Slides
                 Playnite.SDK.LogManager.GetLogger().Error(ex, "PNG export failed");
                 MessageBox.Show(Window.GetWindow(this), ex.Message, "Playnite Wrapped");
             }
+        }
+
+        private string FileBase() => "Wrapped-" + string.Concat(Format.PeriodLabel(report.Period).Split(Path.GetInvalidFileNameChars())).Replace(' ', '-');
+
+        /// <summary>The window renders the story into this file and shows the progress.</summary>
+        public event Action<string> VideoRequested;
+
+        private void Video_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = sender == GifButton ? Loc.Get("LOCWrapped_Video_Gif") + "|*.gif" : "MP4 (1080p)|*.mp4",
+                FileName = FileBase()
+            };
+            var owner = Window.GetWindow(this);
+            var saved = dialog.ShowDialog(owner) == true;
+            owner?.Activate();
+            if (saved) VideoRequested?.Invoke(dialog.FileName);
         }
 
         private void Copy_Click(object sender, RoutedEventArgs e)

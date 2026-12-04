@@ -49,9 +49,12 @@ namespace PlayniteWrapped.UI
             settings = null;
         }
 
+        /// <summary>Set while a video is rendered off screen: its slides must not make noise.</summary>
+        public static bool Silent;
+
         public static void Play(Sfx kind, double delayMs = 0)
         {
-            if (settings == null || !settings.SoundEffects || settings.EffectsMuted) return;
+            if (Silent || settings == null || !settings.SoundEffects || settings.EffectsMuted) return;
             if (kind == Sfx.Tick)
             {
                 if ((DateTime.UtcNow - lastTick).TotalMilliseconds < 80) return; // a count-up ticks, it does not buzz

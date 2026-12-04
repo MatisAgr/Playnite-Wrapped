@@ -20,9 +20,17 @@ namespace PlayniteWrapped.UI
         /// Starts an animation from scratch. A plain BeginAnimation keeps showing the previous animation's
         /// last value during the new one's delay, so a replayed slide would start fully visible.
         /// </summary>
-        public static void Restart(this IAnimatable target, DependencyProperty property, AnimationTimeline animation)
+        public static void Restart(this IAnimatable target, DependencyProperty property, AnimationTimeline animation) =>
+            Play(target, property, animation, restart: true);
+
+        /// <summary>Set while a video is rendered: animations are noted there instead of running on the clock.</summary>
+        public static AnimRecorder Recorder;
+
+        /// <summary>The one way animations start, so a video export can replay them frame by frame.</summary>
+        public static void Play(IAnimatable target, DependencyProperty property, AnimationTimeline animation, bool restart)
         {
-            target.BeginAnimation(property, null);
+            if (Recorder != null) { target.BeginAnimation(property, null); Recorder.Add(target, property, animation); return; }
+            if (restart) target.BeginAnimation(property, null);
             target.BeginAnimation(property, animation);
         }
 
@@ -74,7 +82,7 @@ namespace PlayniteWrapped.UI
         {
             var fade = To(e.Opacity, 0, ms, 0, Soft);
             fade.Completed += (_, __) => done();
-            e.BeginAnimation(UIElement.OpacityProperty, fade);
+            Play(e, UIElement.OpacityProperty, fade, restart: false);
             Transform<TranslateTransform>(e).Restart(TranslateTransform.XProperty, To(0, -60, ms, 0, Soft));
         }
 
@@ -82,8 +90,8 @@ namespace PlayniteWrapped.UI
         {
             var s = Transform<ScaleTransform>(e);
             var a = To(1, toScale, seconds * 1000, 0, Soft);
-            s.BeginAnimation(ScaleTransform.ScaleXProperty, a);
-            s.BeginAnimation(ScaleTransform.ScaleYProperty, a);
+            Play(s, ScaleTransform.ScaleXProperty, a, restart: false);
+            Play(s, ScaleTransform.ScaleYProperty, a, restart: false);
         }
 
         public static void Drift(UIElement e, double fromY, double toY, double seconds)

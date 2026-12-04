@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -36,8 +38,7 @@ namespace PlayniteWrapped.UI
         private Storyboard progress;
         private Rectangle progressTarget;
         private bool heldPaused, userPaused, hoverPaused;
-        private Guid? backdropGame;
-        private bool artAOnTop;
+        private static CancellationTokenSource exporting; // static: the export outlives the window that started it
 
         private bool InStory => deck != null;
 
@@ -149,11 +150,9 @@ namespace PlayniteWrapped.UI
             }
             if (button != null)
             {
-                var b = new Button { Content = button, Margin = new Thickness(0, 56, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, FontSize = 28, Padding = new Thickness(44, 20, 44, 20) };
-                b.SetResourceReference(StyleProperty, "Pill");
-                b.SetResourceReference(BackgroundProperty, "Paper");
-                b.SetResourceReference(ForegroundProperty, "Ink");
-                b.Click += (_, __) => click();
+                var b = Pill(button, click, true);
+                b.Margin = new Thickness(0, 56, 0, 0);
+                b.HorizontalAlignment = HorizontalAlignment.Left;
                 panel.Children.Add(b);
             }
             if (pulse)
@@ -162,19 +161,34 @@ namespace PlayniteWrapped.UI
             return new Viewbox { Child = new Grid { Width = 1920, Height = 1080, Children = { panel } } };
         }
 
+        private static Button Pill(string text, Action click, bool primary = false)
+        {
+            var b = new Button { Content = text, FontSize = 28, Padding = new Thickness(44, 20, 44, 20), Margin = new Thickness(0, 0, 16, 0) };
+            b.SetResourceReference(StyleProperty, "Pill");
+            if (primary)
+            {
+                b.SetResourceReference(BackgroundProperty, "Paper");
+                b.SetResourceReference(ForegroundProperty, "Ink");
+            }
+            b.Click += (_, __) => click();
+            return b;
+        }
+
+        private static ISlide[] NewSlides() => new ISlide[]
+        {
+            new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(), new MarathonSlide(), new MarathonTop5Slide(),
+            new TimelineSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
+            new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
+            new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
+        };
+
         private string storyPeriod;
 
         private void StartStory(WrappedReport report)
         {
             storyPeriod = report.Period.ToString();
             storyReport = report;
-            slides = new ISlide[]
-            {
-                new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(), new MarathonSlide(), new MarathonTop5Slide(),
-                new TimelineSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
-                new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
-                new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
-            };
+            slides = NewSlides();
             foreach (var s in slides)
             {
                 if (s.HasData(report)) s.Bind(report, snap.Library); // Bind may assume data
@@ -182,6 +196,7 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
+                if (s is SummarySlide summary) summary.VideoRequested += ExportVideo;
             }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();
@@ -210,6 +225,72 @@ namespace PlayniteWrapped.UI
         }
 
         private void CloseSheet() => SheetHost.Children.Clear();
+
+        /// <summary>
+        /// Renders the story into a video in the background: a chip shows the progress and Cancel while Wrapped stays
+        /// usable. Closing Wrapped does not stop it; a Playnite notification then says when the file is ready.
+        /// </summary>
+        private async void ExportVideo(string path)
+        {
+            if (exporting != null) return; // one at a time: its chip already shows
+            var cancel = exporting = new CancellationTokenSource();
+            var label = new TextBlock { Text = Loc.Format("LOCWrapped_Video_Progress", 0), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 0) };
+            label.SetResourceReference(StyleProperty, "Small");
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { label, ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel) } };
+            var chip = new Border
+            {
+                Child = actions, CornerRadius = new CornerRadius(22), Padding = new Thickness(14, 6, 6, 6),
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(44, 0, 0, 36),
+                Background = new SolidColorBrush(Color.FromArgb(0xD9, 0x0B, 0x08, 0x1A))
+            };
+            // Its clicks must not move the story behind it.
+            chip.MouseLeftButtonDown += (_, e) => e.Handled = true;
+            chip.MouseLeftButtonUp += (_, e) => e.Handled = true;
+            Root.Children.Add(chip);
+            void Done(string text, params UIElement[] buttons)
+            {
+                label.Text = text;
+                actions.Children.Clear();
+                actions.Children.Add(label);
+                foreach (var b in buttons) actions.Children.Add(b);
+                actions.Children.Add(ChipButton("✕", () => Root.Children.Remove(chip)));
+            }
+            try
+            {
+                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path,
+                    new Progress<double>(p => label.Text = Loc.Format("LOCWrapped_Video_Progress", (int)(Math.Min(1, p) * 100))), cancel.Token);
+                Action show = () => Process.Start("explorer.exe", "/select,\"" + path + "\"");
+                Done(Loc.Get("LOCWrapped_Video_Done"), ChipButton(Loc.Get("LOCWrapped_Video_ShowFile"), show));
+                if (!IsVisible) Notify(Loc.Format("LOCWrapped_Video_SavedTo", path), Playnite.SDK.NotificationType.Info, show);
+            }
+            catch (Exception ex)
+            {
+                try { File.Delete(path); } catch (Exception) { /* a leftover file is better than a second error */ }
+                if (ex is OperationCanceledException) Root.Children.Remove(chip);
+                else
+                {
+                    Playnite.SDK.LogManager.GetLogger().Error(ex, "Video export failed");
+                    var message = Loc.Format("LOCWrapped_Video_Failed", ex.Message);
+                    Done(message);
+                    if (!IsVisible) Notify(message, Playnite.SDK.NotificationType.Error, null);
+                }
+            }
+            finally { exporting = null; }
+        }
+
+        private static void Notify(string text, Playnite.SDK.NotificationType type, Action click)
+        {
+            try { Playnite.SDK.API.Instance.Notifications.Add(new Playnite.SDK.NotificationMessage("PlayniteWrapped-video", text, type, click)); }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Could not notify the end of the video"); }
+        }
+
+        private static Button ChipButton(string text, Action click)
+        {
+            var b = new Button { Content = text, FontSize = 18, Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(4, 0, 0, 0) };
+            b.SetResourceReference(StyleProperty, "QuietButton");
+            b.Click += (_, __) => click();
+            return b;
+        }
 
         private void ShowInPlaynite(Guid id)
         {
@@ -382,29 +463,8 @@ namespace PlayniteWrapped.UI
 
         private void SetBackdrop(GameInfo game)
         {
-            if (game == null || backdropGame == game.Id) return;
-            Audio.Follow(game);
-            backdropGame = game.Id;
-            var incoming = artAOnTop ? ArtB : ArtA;
-            var outgoing = artAOnTop ? ArtA : ArtB;
-            artAOnTop = !artAOnTop;
-
-            var art = ArtCache.Backdrop(game);
-            incoming.Source = art;
-            Panel.SetZIndex(incoming, 1); Panel.SetZIndex(outgoing, 0);
-            incoming.Restart(OpacityProperty, Anim.To(0, art == null ? 0 : 1, 900, 0, Anim.Soft));
-            outgoing.Restart(OpacityProperty, Anim.To(outgoing.Opacity, 0, 900, 0, Anim.Soft));
-            if (art != null) Anim.KenBurns(incoming, 14);
-
-            var ink = (Color)FindResource("InkColor");
-            var tint = ArtCache.Mix(ink, ArtCache.Accent(game), 0.32);
-            Tint(Shade0, Color.FromArgb(0xF2, tint.R, tint.G, tint.B));
-            Tint(Shade1, Color.FromArgb(0xB0, tint.R, tint.G, tint.B));
-            Tint(Shade2, Color.FromArgb(0x40, tint.R, tint.G, tint.B));
+            if (Backdrop.Show(game)) Audio.Follow(game);
         }
-
-        private static void Tint(GradientStop stop, Color to) =>
-            stop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(to, TimeSpan.FromMilliseconds(900)) { EasingFunction = Anim.Soft });
 
         private void Next() { if (InStory && deck.Next()) Show(deck.Current); }
         private void Previous() { if (InStory && deck.Previous()) Show(deck.Current); }

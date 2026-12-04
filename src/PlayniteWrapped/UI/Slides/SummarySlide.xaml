@@ -26,6 +26,8 @@
                     <Button x:Name="ExportButton" Style="{DynamicResource Pill}" Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
                             FontSize="28" FontWeight="SemiBold" Padding="44,20" Margin="40,0,0,0" Click="Export_Click" />
                     <Button x:Name="CopyButton" Style="{DynamicResource Pill}" FontSize="28" Padding="40,20" Margin="16,0,0,0" Click="Copy_Click" />
+                    <Button x:Name="VideoButton" Style="{DynamicResource Pill}" FontSize="28" Padding="40,20" Margin="16,0,0,0" Click="Video_Click" />
+                    <Button x:Name="GifButton" Style="{DynamicResource Pill}" FontSize="28" Padding="40,20" Margin="16,0,0,0" Click="Video_Click" />
                 </StackPanel>
             </Grid>
         </Grid>

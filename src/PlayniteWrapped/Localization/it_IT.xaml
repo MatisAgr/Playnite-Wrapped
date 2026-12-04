@@ -414,4 +414,13 @@
     <sys:String x:Key="LOCWrapped_Profile_Storyteller_Desc">Quello che conta è la storia.</sys:String>
     <sys:String x:Key="LOCWrapped_Profile_Thinker">Il Cervellone</sys:String>
     <sys:String x:Key="LOCWrapped_Profile_Thinker_Desc">Nessun enigma ti resiste a lungo.</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Video">Video</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Gif">GIF animata, file pesante</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Cancel">Annulla</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Done">Video salvato</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_ShowFile">Mostra il file</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Failed">Impossibile creare il video: {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Gif">GIF</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Progress">Video: {0}%</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_SavedTo">Il tuo video Wrapped è pronto: {0}</sys:String>
 </ResourceDictionary>
