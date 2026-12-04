@@ -55,7 +55,7 @@ Copiées du journal d'exécution. Chaque ligne indique ce qui a été décidé, 
 - Lot 2 D: Ruling: a period counts as "seen" once its story reaches the summary slide — cost: skipping to the summary also unlocks the podium.
 - Lot 2 D: Ruling: the help's GitHub button stays hidden until WrappedPlugin.GitHubUrl is set to the real repository — cost: no link until then.
 - Lot 2 D: Ruling: controller = XInput slot 0, polled every 50 ms only in Playnite fullscreen mode; A/Start Enter, B Escape, X pause, Y quiz, LB previous, RB period kind — cost: the podium guess is skipped with a pad.
-- Lot 2 E: Ruling: GIF at 960×540 landscape (not 540×960) like the story itself, each slide cut to 3 s — cost if wrong: one constant.
+- Lot 2 E: GIF = slideshow at 960×540, one still per slide taken at the end of its time, 3 s each (user's request, replaces the animated GIF).
 - Lot 2 E: Ruling: the video leaves out slides waiting for an answer (the podium guess) and hides every button — cost: none.
 - Lot 2 E: Ruling: the export runs on the UI thread in slices of 60 ms; closing Wrapped does not stop it, a Playnite notification announces the file — cost if wrong: Playnite stutters slightly during an export.
 - Lot 2 E: Ruling: the "Playnite gets dark after closing" report could not be reproduced (Escape from picker or story, save dialog, background GIF export, Show in Playnite) — cost: the bug may remain.

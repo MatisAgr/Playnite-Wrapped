@@ -415,7 +415,7 @@
     <sys:String x:Key="LOCWrapped_Profile_Thinker">Le Cerveau</sys:String>
     <sys:String x:Key="LOCWrapped_Profile_Thinker_Desc">Aucune énigme ne te résiste longtemps.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Video">Vidéo</sys:String>
-    <sys:String x:Key="LOCWrapped_Video_Gif">GIF animé, fichier lourd</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Gif">GIF, une image par slide</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Cancel">Annuler</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Done">Vidéo enregistrée</sys:String>
     <sys:String x:Key="LOCWrapped_Video_ShowFile">Afficher le fichier</sys:String>

@@ -68,7 +68,7 @@ Trois blocs, dans cet ordre. Chacun est utilisable dès qu'il est fini.
 - **Musique :** les musiques de tes jeux via l'extension **UniPlaySong** quand elle est installée (la musique suit le jeu à l'écran). Sinon, une musique générée par le plugin. Lecture en boucle, fondu à l'entrée et à la sortie, volume baissé pendant la pause. *(Retour du 4 décembre : remplace « ton propre fichier ».)*
 - **Export vidéo :** deux boutons sur le résumé, « Vidéo » et « GIF ».
   - **MP4** : 1080p à 30 images/s, encodé avec **l'encodeur H.264 intégré à Windows** (Media Foundation). Rien n'est téléchargé.
-  - **GIF** : 960 × 540 à 12 images/s, chaque slide coupée à 3 secondes pour garder un fichier partageable.
+  - **GIF** : un diaporama 960 × 540, une image fixe par slide (prise une fois ses animations finies), 3 secondes chacune.
   - Chaque image est calculée l'une après l'autre, pas filmée en direct. Le rendu est donc fluide même si le PC rame pendant l'export.
   - L'export tourne en arrière-plan : une pastille en bas à gauche montre la progression et permet d'annuler. On peut continuer la story, ou fermer Wrapped : une notification Playnite dit quand le fichier est prêt.
   - Les éditions Windows « N » sans le pack média : le plugin le détecte et ne propose alors que le GIF.

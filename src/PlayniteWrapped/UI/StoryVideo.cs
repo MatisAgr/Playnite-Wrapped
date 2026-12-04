@@ -15,8 +15,8 @@ using PlayniteWrapped.Stats;
 namespace PlayniteWrapped.UI
 {
     /// <summary>
-    /// Plays the story off screen and renders it frame by frame: MP4 at 1080p and 30 fps, or a GIF at 960×540 and
-    /// 12 fps where each slide is cut to its first seconds to keep the file shareable.
+    /// Plays the story off screen and renders it frame by frame: MP4 at 1080p and 30 fps, or a GIF slideshow at
+    /// 960×540 with one still per slide, taken once its animations have settled.
     /// </summary>
     public static class StoryVideo
     {
@@ -26,7 +26,7 @@ namespace PlayniteWrapped.UI
             IProgress<double> progress, CancellationToken cancel)
         {
             var gif = path.EndsWith(".gif", StringComparison.OrdinalIgnoreCase);
-            var fps = gif ? 12 : 30;
+            var fps = gif ? 1 / GifSlideSeconds : 30;
             var scale = gif ? 0.5 : 1;
             var clock = new AnimRecorder();
             // Recording is switched on only while export code runs: between frames Wrapped's own screens keep
@@ -42,8 +42,7 @@ namespace PlayniteWrapped.UI
             var slides = story.Where(s => s.HasData(report)).ToList();
             Recorded(() => { foreach (var s in slides) s.Bind(report, lib); });
             slides.RemoveAll(s => s.Blocking); // a slide waiting for an answer (the podium game) has no place in a video
-            double Hold(ISlide s) => gif ? Math.Min(GifSlideSeconds, s.Duration.TotalSeconds) : s.Duration.TotalSeconds;
-            var total = slides.Sum(Hold);
+            var total = slides.Sum(s => s.Duration.TotalSeconds);
 
             var stage = new Grid { Width = 1920, Height = 1080 };
             stage.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/PlayniteWrapped;component/UI/Theme.xaml") });
@@ -59,8 +58,28 @@ namespace PlayniteWrapped.UI
             var work = System.Diagnostics.Stopwatch.StartNew();
             var slice = System.Diagnostics.Stopwatch.StartNew();
             var frame = 0;
-            using (var writer = gif ? new GifWriter(path, fps) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, fps))
+            using (var writer = gif ? new GifWriter(path, fps) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, (int)fps))
             {
+                async Task Frame(double t, UIElement gone)
+                {
+                    cancel.ThrowIfCancellationRequested();
+                    Recorded(() => clock.Seek(t));
+                    if (gone != null) host.Children.Remove(gone);
+                    stage.UpdateLayout();
+                    bitmap.Render(stage); // the stage is opaque: no Clear needed
+                    writer.Write(bitmap);
+                    progress?.Report(t / total);
+                    frame++;
+                    // Hand the thread back to Wrapped every few frames, not every frame: each hand-back waits for a screen refresh.
+                    if (slice.ElapsedMilliseconds > 60)
+                    {
+                        work.Stop();
+                        await Dispatcher.Yield(DispatcherPriority.Input);
+                        work.Start();
+                        slice.Restart();
+                    }
+                }
+
                 double start = 0;
                 UIElement leaving = null;
                 foreach (var slide in slides)
@@ -76,26 +95,21 @@ namespace PlayniteWrapped.UI
                         backdrop.Show(slide.Featured);
                         slide.PlayIn();
                     });
-                    var end = start + Hold(slide);
-                    for (; frame < Math.Round(end * fps); frame++)
+                    var end = start + slide.Duration.TotalSeconds;
+                    if (gif)
                     {
-                        cancel.ThrowIfCancellationRequested();
-                        var t = (double)frame / fps;
-                        Recorded(() => clock.Seek(t));
-                        if (leaving != null && t >= start + TransitionSeconds) { host.Children.Remove(leaving); leaving = null; }
-                        stage.UpdateLayout();
-                        bitmap.Render(stage); // the stage is opaque: no Clear needed
-                        writer.Write(bitmap);
-                        progress?.Report(t / total);
-                        // Hand the thread back to Wrapped every few frames, not every frame: each hand-back waits for a screen refresh.
-                        if (slice.ElapsedMilliseconds > 60)
-                        {
-                            work.Stop();
-                            await Dispatcher.Yield(DispatcherPriority.Input);
-                            work.Start();
-                            slice.Restart();
-                        }
+                        // The slide as it stands at the end of its time: every reveal and count-up has finished.
+                        await Frame(end - 0.01, leaving);
+                        leaving = null;
                     }
+                    else
+                        while (frame < Math.Round(end * fps))
+                        {
+                            var t = frame / fps;
+                            var done = leaving != null && t >= start + TransitionSeconds;
+                            await Frame(t, done ? leaving : null);
+                            if (done) leaving = null;
+                        }
                     if (leaving != null) host.Children.Remove(leaving);
                     leaving = el;
                     start = end;

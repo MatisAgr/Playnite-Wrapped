@@ -415,7 +415,7 @@
     <sys:String x:Key="LOCWrapped_Profile_Thinker">Das Superhirn</sys:String>
     <sys:String x:Key="LOCWrapped_Profile_Thinker_Desc">Kein Rätsel hält dir lange stand.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Video">Video</sys:String>
-    <sys:String x:Key="LOCWrapped_Video_Gif">Animiertes GIF, große Datei</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Gif">GIF, ein Bild pro Folie</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Cancel">Abbrechen</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Done">Video gespeichert</sys:String>
     <sys:String x:Key="LOCWrapped_Video_ShowFile">Datei anzeigen</sys:String>

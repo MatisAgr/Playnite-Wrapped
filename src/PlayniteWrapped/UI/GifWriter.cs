@@ -12,17 +12,17 @@ namespace PlayniteWrapped.UI
     }
 
     /// <summary>
-    /// Animated GIF that loops. WPF's encoder writes one image per file without timing, so each frame is
+    /// GIF that loops; a frame rate below 1 makes a slideshow. WPF's encoder writes one image per file without timing, so each frame is
     /// encoded alone (with its own 256-colour palette) and its image block copied here with a delay.
     /// </summary>
     public sealed class GifWriter : IFrameWriter
     {
         private static readonly byte[] Loop = { 0x21, 0xFF, 0x0B, (byte)'N', (byte)'E', (byte)'T', (byte)'S', (byte)'C', (byte)'A', (byte)'P', (byte)'E', (byte)'2', (byte)'.', (byte)'0', 3, 1, 0, 0, 0 };
         private readonly Stream file;
-        private readonly int fps;
+        private readonly double fps;
         private int count;
 
-        public GifWriter(string path, int fps)
+        public GifWriter(string path, double fps)
         {
             file = File.Create(path);
             this.fps = fps;

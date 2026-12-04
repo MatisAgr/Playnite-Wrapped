@@ -415,7 +415,7 @@
     <sys:String x:Key="LOCWrapped_Profile_Thinker">The Brain</sys:String>
     <sys:String x:Key="LOCWrapped_Profile_Thinker_Desc">No puzzle holds out for long.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Video">Video</sys:String>
-    <sys:String x:Key="LOCWrapped_Video_Gif">Animated GIF, large file</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Gif">GIF, one picture per slide</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Cancel">Cancel</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Done">Video saved</sys:String>
     <sys:String x:Key="LOCWrapped_Video_ShowFile">Show the file</sys:String>
