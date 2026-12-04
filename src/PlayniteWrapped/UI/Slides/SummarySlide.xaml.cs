@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using PlayniteWrapped.Data;
@@ -29,12 +30,47 @@ namespace PlayniteWrapped.UI.Slides
             Sub.Text = Loc.Get("LOCWrapped_Summary_Sub");
             ExportButton.Content = Loc.Get("LOCWrapped_Summary_Export");
             CopyButton.Content = Loc.Get("LOCWrapped_Summary_Copy");
-            CardBox.Child = SummaryCard.Build(r, lib);
+            WideButton.Content = Loc.Get("LOCWrapped_Summary_Wide");
+            TallButton.Content = Loc.Get("LOCWrapped_Summary_Tall");
+            ShowCard();
         }
 
-        // The screen shows the short card; sharing gets the tall one, rendered at ×2 to stay sharp.
-        private System.Windows.Media.Imaging.BitmapSource RenderCard() =>
-            ShareCardExporter.Render(SummaryCard.BuildLarge(report, lib), SummaryCard.LargeWidth, SummaryCard.LargeHeight, 2);
+        private bool wide = true;
+
+        private void Wide_Click(object sender, RoutedEventArgs e) { wide = true; ShowCard(); }
+        private void Tall_Click(object sender, RoutedEventArgs e) { wide = false; ShowCard(); }
+
+        /// <summary>Previews the chosen format: the card on screen is the one Export and Copy produce.</summary>
+        private void ShowCard()
+        {
+            var size = SummaryCard.ShareSize(wide);
+            CardHost.Width = CardHost.Height * size.Width / size.Height;
+            CardHost.OpacityMask = new VisualBrush(new Border { Width = CardHost.Width, Height = CardHost.Height, CornerRadius = new CornerRadius(28), Background = Brushes.Black });
+            CardBox.Child = SummaryCard.BuildShare(report, lib, wide);
+            Select(WideButton, wide);
+            Select(TallButton, !wide);
+        }
+
+        private static void Select(Button b, bool on)
+        {
+            if (on)
+            {
+                b.SetResourceReference(BackgroundProperty, "Paper");
+                b.SetResourceReference(ForegroundProperty, "Ink");
+            }
+            else
+            {
+                b.ClearValue(BackgroundProperty);
+                b.ClearValue(ForegroundProperty);
+            }
+        }
+
+        // A fresh card each time (an element lives in one visual tree), rendered at ×2 to stay sharp.
+        private System.Windows.Media.Imaging.BitmapSource RenderCard()
+        {
+            var size = SummaryCard.ShareSize(wide);
+            return ShareCardExporter.Render(SummaryCard.BuildShare(report, lib, wide), (int)size.Width, (int)size.Height, 2);
+        }
 
         private void Export_Click(object sender, RoutedEventArgs e)
         {
@@ -43,7 +79,10 @@ namespace PlayniteWrapped.UI.Slides
                 Filter = "PNG|*.png",
                 FileName = "Wrapped-" + string.Concat(Format.PeriodLabel(report.Period).Split(Path.GetInvalidFileNameChars())).Replace(' ', '-') + ".png"
             };
-            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            var owner = Window.GetWindow(this);
+            var saved = dialog.ShowDialog(owner) == true;
+            owner?.Activate(); // Windows hands focus back to Playnite's window, which would then cover Wrapped
+            if (!saved) return;
             try
             {
                 ShareCardExporter.SavePng(RenderCard(), dialog.FileName);
@@ -83,7 +122,7 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Title, 0);
             Anim.FadeUp(Sub, 150);
             Anim.Reveal(CardHost, 200, 0.86, 1300);
-            Anim.FadeUp((UIElement)ExportButton.Parent, 900);
+            Anim.FadeUp(Actions, 900);
         }
 
         public override TimeSpan Duration => TimeSpan.FromSeconds(15);

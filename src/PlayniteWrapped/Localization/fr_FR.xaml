@@ -340,4 +340,6 @@
     <sys:String x:Key="LOCWrapped_Settings_Music">Musique</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Les musiques de tes jeux viennent de l'extension UniPlaySong quand elle est installée ; sinon, une musique générée par Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Mute_Tip">Couper ou remettre le son (M)</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Wide">Horizontal</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_Tall">Vertical</sys:String>
 </ResourceDictionary>

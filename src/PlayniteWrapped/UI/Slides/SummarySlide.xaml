@@ -4,29 +4,26 @@
                  xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
     <Viewbox Stretch="Uniform">
         <Grid Width="1920" Height="1080">
-            <StackPanel x:Name="Side" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="150,0,0,0" Width="760">
-                <TextBlock x:Name="Title" Style="{DynamicResource Headline}" FontSize="96" LineHeight="100" />
-                <TextBlock x:Name="Sub" Style="{DynamicResource Lead}" Margin="0,20,0,0" />
-                <StackPanel Orientation="Horizontal" Margin="0,56,0,0">
-                    <Button x:Name="ExportButton" Style="{DynamicResource Pill}" Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
-                            FontSize="28" FontWeight="SemiBold" Padding="44,20" Click="Export_Click" />
-                    <Button x:Name="CopyButton" Style="{DynamicResource Pill}" FontSize="28" Padding="40,20" Margin="16,0,0,0" Click="Copy_Click" />
-                </StackPanel>
-            </StackPanel>
-            <Border x:Name="CardHost" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,220,0" Width="540" Height="960"
-                    CornerRadius="28" ClipToBounds="True">
+            <!-- Width and rounded mask follow the chosen format, set in code. -->
+            <Border x:Name="CardHost" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,86,0,0" Height="720" ClipToBounds="True">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="80" ShadowDepth="20" Direction="270" Opacity="0.55" />
                 </Border.Effect>
-                <Border.OpacityMask>
-                    <VisualBrush>
-                        <VisualBrush.Visual>
-                            <Border Width="540" Height="960" CornerRadius="28" Background="Black" />
-                        </VisualBrush.Visual>
-                    </VisualBrush>
-                </Border.OpacityMask>
                 <Viewbox x:Name="CardBox" Stretch="Uniform" />
             </Border>
+            <Grid VerticalAlignment="Top" Margin="150,850,150,0">
+                <StackPanel x:Name="Side" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock x:Name="Title" Style="{DynamicResource Headline}" FontSize="60" LineHeight="64" />
+                    <TextBlock x:Name="Sub" Style="{DynamicResource Lead}" FontSize="26" Margin="0,8,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="WideButton" Style="{DynamicResource Pill}" FontSize="24" Padding="30,16" Click="Wide_Click" />
+                    <Button x:Name="TallButton" Style="{DynamicResource Pill}" FontSize="24" Padding="30,16" Margin="10,0,0,0" Click="Tall_Click" />
+                    <Button x:Name="ExportButton" Style="{DynamicResource Pill}" Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
+                            FontSize="28" FontWeight="SemiBold" Padding="44,20" Margin="40,0,0,0" Click="Export_Click" />
+                    <Button x:Name="CopyButton" Style="{DynamicResource Pill}" FontSize="28" Padding="40,20" Margin="16,0,0,0" Click="Copy_Click" />
+                </StackPanel>
+            </Grid>
         </Grid>
     </Viewbox>
 </local:SlideBase>
