@@ -213,7 +213,7 @@ namespace PlayniteWrapped.UI
                 var tile = new Button
                 {
                     Content = new StackPanel { Children = { head, sub } },
-                    Width = kind == PeriodKind.Week ? 166 : 160, Height = 84, Margin = new Thickness(6), Padding = new Thickness(18, 10, 18, 10),
+                    Width = kind == PeriodKind.Week ? 156 : 150, Height = 84, Margin = new Thickness(6), Padding = new Thickness(18, 10, 18, 10),
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     IsEnabled = data,
                     // Heat tint: brighter tiles are periods you played more.

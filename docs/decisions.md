@@ -48,3 +48,10 @@ Copiées du journal d'exécution. Chaque ligne indique ce qui a été décidé, 
 - Final: minor (deferred): one arrow-key press was lost once during on-screen navigation (not reproduced)
 - Final: minor (deferred): a bulk library import inflates the Discoveries 'added' count
 - Final: minor (deferred): http achievement icons load without cache and may pop in late
+- Lot 2 D: Ruling: "top 5 des jeux avec le plus de sessions d'affilé" read as games ranked by their single longest session — cost if wrong: one slide's ranking to swap.
+- Lot 2 D: Ruling: the longest session left the Rhythm slide — the new Marathon slide tells it in full — cost if wrong: put the block back.
+- Lot 2 D: Ruling: publishers removed everywhere (slide and quiz), developers top 5 — cost: none.
+- Lot 2 D: Ruling: recommendation = weighted Jaccard on genres, tags and developers, weight 1/(1+position) × log(1 + N/df), summed over the 40 most played games × log(1 + hours) — cost if wrong: odd picks on sparse metadata.
+- Lot 2 D: Ruling: a period counts as "seen" once its story reaches the summary slide — cost: skipping to the summary also unlocks the podium.
+- Lot 2 D: Ruling: the help's GitHub button stays hidden until WrappedPlugin.GitHubUrl is set to the real repository — cost: no link until then.
+- Lot 2 D: Ruling: controller = XInput slot 0, polled every 50 ms only in Playnite fullscreen mode; A/Start Enter, B Escape, X pause, Y quiz, LB previous, RB period kind — cost: the podium guess is skipped with a pad.

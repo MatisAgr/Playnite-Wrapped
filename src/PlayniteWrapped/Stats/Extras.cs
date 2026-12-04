@@ -44,7 +44,7 @@ namespace PlayniteWrapped.Stats
             // The taste profile: every game played for real, weighted by its hours.
             var liked = everSec.Where(kv => kv.Value >= RecommendMax.TotalSeconds / 4).Select(kv => lib.Find(kv.Key)).Where(g => g != null)
                 .ToDictionary(g => g, g => everSec[g.Id]);
-            var pick = Recommender.Best(candidates, liked);
+            var pick = Recommender.Best(candidates, liked, owned);
             r.Recommendation = pick?.Game.Id;
             r.RecommendationBecause = pick?.Because ?? (IReadOnlyList<Guid>)Array.Empty<Guid>();
         }

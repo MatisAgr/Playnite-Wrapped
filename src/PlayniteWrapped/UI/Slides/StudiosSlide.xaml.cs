@@ -37,7 +37,7 @@ namespace PlayniteWrapped.UI.Slides
                 var row = new Grid { Margin = new Thickness(0, 0, 0, 22), Height = 112 };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
                 row.ColumnDefinitions.Add(new ColumnDefinition());
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40 + 84 * MaxCovers + 60) }); // same width on every row, so bars compare
 
                 var rank = Text((i + 1).ToString(), "Hero", 88);
                 rank.VerticalAlignment = VerticalAlignment.Center;

@@ -6,7 +6,7 @@
     </UserControl.Resources>
     <Viewbox Stretch="Uniform">
         <Grid Width="1920" Height="1080">
-            <Grid x:Name="Fan" Width="640" Height="700" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,40,110,0" />
+            <Grid x:Name="Fan" Width="640" Height="700" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,40,70,0" />
 
             <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="150,0,0,0" Width="1050">
                 <StackPanel x:Name="Tabs" Orientation="Horizontal" />

@@ -19,18 +19,24 @@ namespace PlayniteWrapped.Stats
 
         /// <summary>
         /// Each game becomes weighted features: genres, tags and developers, where an item's weight falls with its position
-        /// (1, 1/2, 1/3…) since stores list the most relevant first. A candidate scores the sum, over played games,
+        /// (1, 1/2, 1/3…) since stores list the most relevant first, and with how common it is in the library
+        /// ("Indie" says less than "Souls-like"). A candidate scores the sum, over played games,
         /// of similarity (weighted Jaccard) × log(1 + hours played).
         /// </summary>
-        public static Pick Best(IEnumerable<GameInfo> candidates, IReadOnlyDictionary<GameInfo, double> playedSeconds)
+        public static Pick Best(IEnumerable<GameInfo> candidates, IReadOnlyDictionary<GameInfo, double> playedSeconds, IReadOnlyCollection<GameInfo> library)
         {
+            var df = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var g in library)
+                foreach (var k in Features(g, null).Keys) { df.TryGetValue(k, out var n); df[k] = n + 1; }
+            var rarity = df.ToDictionary(kv => kv.Key, kv => Math.Log(1 + library.Count / (double)kv.Value), StringComparer.OrdinalIgnoreCase);
+            Func<GameInfo, Dictionary<string, double>> feat = g => Features(g, rarity);
             // The 40 most played games carry the taste; it keeps the picker fast on big libraries (one report per tile).
-            var profile = playedSeconds.OrderByDescending(kv => kv.Value).Take(40).Select(kv => new { Game = kv.Key, Features = Features(kv.Key), Weight = Math.Log(1 + kv.Value / 3600) })
+            var profile = playedSeconds.OrderByDescending(kv => kv.Value).Take(40).Select(kv => new { Game = kv.Key, Features = feat(kv.Key), Weight = Math.Log(1 + kv.Value / 3600) })
                 .Where(x => x.Features.Count > 0).ToList();
             Pick best = null;
             foreach (var c in candidates)
             {
-                var f = Features(c);
+                var f = feat(c);
                 if (f.Count == 0) continue;
                 var parts = profile.Select(p => new { p.Game, Value = Similarity(f, p.Features) * p.Weight }).Where(x => x.Value > 0)
                     .OrderByDescending(x => x.Value).ToList();
@@ -49,12 +55,14 @@ namespace PlayniteWrapped.Stats
             return StringComparer.CurrentCultureIgnoreCase.Compare(a.Game.Name, b.Game.Name) < 0;
         }
 
-        public static Dictionary<string, double> Features(GameInfo g)
+        public static Dictionary<string, double> Features(GameInfo g, IReadOnlyDictionary<string, double> rarity)
         {
             var f = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             Add(f, "g:", g.Genres, 1);
             Add(f, "t:", g.Tags, TagWeight);
             Add(f, "d:", g.Developers, StudioWeight);
+            if (rarity != null)
+                foreach (var k in f.Keys.ToList()) f[k] *= rarity.TryGetValue(k, out var w) ? w : 1;
             return f;
         }
 
