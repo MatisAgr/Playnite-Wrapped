@@ -28,6 +28,7 @@ namespace PlayniteWrapped.Stats
             var perGame = new Dictionary<Guid, GameStat>();
             var playedBefore = new HashSet<Guid>();
             Session longest = null;
+            var bestByGame = new Dictionary<Guid, Session>();
             var inPeriod = new List<Session>();
 
             foreach (var s in all)
@@ -55,6 +56,7 @@ namespace PlayniteWrapped.Stats
                 gs.Time += TimeSpan.FromSeconds(s.Seconds);
                 if (counted) gs.Sessions++;
                 if (longest == null || s.Seconds > longest.Seconds) longest = s;
+                if (!bestByGame.TryGetValue(s.GameId, out var b) || s.Seconds > b.Seconds) bestByGame[s.GameId] = s;
             }
 
             var total = TimeSpan.FromSeconds(totalSec);
@@ -76,6 +78,8 @@ namespace PlayniteWrapped.Stats
                 {
                     GameId = longest.GameId, StartLocal = longest.StartLocal, Duration = TimeSpan.FromSeconds(longest.Seconds)
                 },
+                Marathons = bestByGame.Values.OrderByDescending(x => x.Seconds).Take(5)
+                    .Select(x => new SessionHighlight { GameId = x.GameId, StartLocal = x.StartLocal, Duration = TimeSpan.FromSeconds(x.Seconds) }).ToList(),
                 TopGames = played.Take(5).ToList(),
                 PlayedGames = played.Select(g => g.GameId).ToList(),
                 FirstTimeGames = played.Where(g => !playedBefore.Contains(g.GameId)).Select(g => g.GameId).ToList(),

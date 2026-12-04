@@ -329,4 +329,10 @@
     <sys:String x:Key="LOCWrapped_Help_Author">Créé par Tisma</sys:String>
     <sys:String x:Key="LOCWrapped_And">et</sys:String>
     <sys:String x:Key="LOCWrapped_Backlog_Because">Car tu as joué à {0}.</sys:String>
+    <sys:String x:Key="LOCWrapped_Marathon_Lead">Ton marathon, d'une seule traite</sys:String>
+    <sys:String x:Key="LOCWrapped_Marathon_When">Le {0}, à partir de {1}.</sys:String>
+    <sys:String x:Key="LOCWrapped_Marathon_Fact">C'est {0} fois ta session moyenne.</sys:String>
+    <sys:String x:Key="LOCWrapped_Marathons_Title">Tes plus longues sessions</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_MarathonSlide">Ton marathon</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_MarathonTop5Slide">Les plus longues sessions</sys:String>
 </ResourceDictionary>

@@ -28,15 +28,6 @@ namespace PlayniteWrapped.UI.Slides
             // Say once, beside the title, what the chips compare against.
             VsText.Text = vs;
             VsChip.Visibility = r.PreviousSessionCount > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            var l = r.LongestSession;
-            Featured = l == null ? null : lib.Find(l.GameId);
-            Longest.Visibility = l == null ? Visibility.Collapsed : Visibility.Visible;
-            if (l == null) return;
-            LongestCover.Background = ArtCache.CoverBrush(Featured);
-            LongestLead.Text = Loc.Get("LOCWrapped_Rhythm_Longest");
-            LongestValue.Text = Format.Duration(l.Duration);
-            LongestDetail.Text = Loc.Format("LOCWrapped_Rhythm_LongestDetail", Featured?.Name, Format.Day(l.StartLocal));
         }
 
         private void AddStat(string value, string label, string delta, string vs)
@@ -77,13 +68,6 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Title, 0);
             if (VsChip.Visibility == Visibility.Visible) Anim.FadeUp(VsChip, 200, 20, 600);
             Anim.Stagger(Stats.Children.Cast<UIElement>(), 220, 350, 60);
-            if (Longest.Visibility == Visibility.Visible)
-            {
-                Anim.Reveal(LongestCover, 1300, 0.85, 900);
-                Anim.FadeUp(LongestLead, 1450);
-                Anim.FadeUp(LongestValue, 1550);
-                Anim.FadeUp(LongestDetail, 1650);
-            }
         }
     }
 }

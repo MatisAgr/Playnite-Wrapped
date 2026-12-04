@@ -12,18 +12,6 @@
                     </Border>
                 </StackPanel>
                 <UniformGrid x:Name="Stats" Rows="1" Columns="3" Margin="0,80,0,0" />
-                <Grid x:Name="Longest" Margin="0,96,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition />
-                    </Grid.ColumnDefinitions>
-                    <Border x:Name="LongestCover" Width="150" Height="200" CornerRadius="10" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1" Margin="44,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="LongestLead" Style="{DynamicResource Lead}" />
-                        <TextBlock x:Name="LongestValue" Style="{DynamicResource Headline}" FontSize="92" LineHeight="96" Margin="0,6,0,0" />
-                        <TextBlock x:Name="LongestDetail" Style="{DynamicResource Lead}" Foreground="{DynamicResource Paper}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </Grid>
             </StackPanel>
         </Grid>
     </Viewbox>

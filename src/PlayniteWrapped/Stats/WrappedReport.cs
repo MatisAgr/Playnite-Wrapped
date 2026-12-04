@@ -46,6 +46,8 @@ namespace PlayniteWrapped.Stats
         public int ActiveDays { get; set; }
         public TimeSpan AverageSession { get; set; }
         public SessionHighlight LongestSession { get; set; }
+        /// <summary>Each game's longest session, longest first (top 5).</summary>
+        public IReadOnlyList<SessionHighlight> Marathons { get; set; } = Array.Empty<SessionHighlight>();
         public IReadOnlyList<GameStat> TopGames { get; set; } = Array.Empty<GameStat>();
         /// <summary>Every known game played in the period, most played first.</summary>
         public IReadOnlyList<Guid> PlayedGames { get; set; } = Array.Empty<Guid>();

@@ -62,6 +62,17 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Marathons_rank_games_by_their_longest_session()
+        {
+            var games = Enumerable.Range(0, 7).Select(i => B.Game("G" + i)).ToArray();
+            var sessions = games.Select((g, i) => B.S(g, "2026-03-0" + (i + 1) + " 20:00", 30 + 10 * i)).ToList();
+            sessions.Add(B.S(games[0], "2026-03-09 20:00", 300)); // G0's best session beats everyone
+            var r = B.Calc(March, B.Lib(games), sessions.ToArray());
+            Assert.Equal(new[] { games[0].Id, games[6].Id, games[5].Id, games[4].Id, games[3].Id }, r.Marathons.Select(m => m.GameId));
+            Assert.Equal(TimeSpan.FromMinutes(300), r.Marathons[0].Duration);
+        }
+
+        [Fact]
         public void Longest_session_is_the_longest_known_one()
         {
             var a = B.Game("A"); var b = B.Game("B");
