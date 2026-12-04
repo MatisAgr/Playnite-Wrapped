@@ -17,7 +17,7 @@ namespace PlayniteWrapped
 {
     public class WrappedPlugin : GenericPlugin
     {
-        public const string GitHubUrl = ""; // set once the real repository exists; the help hides its GitHub button while empty
+        public const string GitHubUrl = "https://github.com/MatisAgr/Playnite-Wrapped"; // the help hides its GitHub button while empty
         public static readonly Guid PluginId = Guid.Parse("0b7ea4b2-c613-48ea-bb16-097ab51a69ba");
         public static WrappedPlugin Instance { get; private set; }
 

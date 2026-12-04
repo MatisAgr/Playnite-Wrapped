@@ -1,62 +1,82 @@
-# Playnite Wrapped
+<div align="center">
 
-Ton récap de jeu façon « Wrapped », pour la semaine, le mois ou l'année, avec toutes les plateformes de ta bibliothèque Playnite.
+# Playnite Wrapped — Playnite extension
 
-![Choix de la période](docs/screenshots/4-choix-periode.jpg)
+  <img src="icon.png" width=160/>
 
-## Ce que tu obtiens
+</div>
+</br>
 
-Une story plein écran de 13 diapos, avec des animations et des couleurs tirées de tes jeux :
+Your gaming recap, "Wrapped"-style, for a **week**, a **month** or a **year**, across every
+platform in your Playnite library. It plays as a full-screen animated story, with colours
+taken from your own game covers.
 
-1. Ouverture, avec une mosaïque de tes couvertures.
-2. Temps de jeu total, avec une comparaison au hasard (films, voyages vers la Lune, tour de la Terre à pied…) et l'évolution par rapport à la période précédente.
-3. Ton rythme : sessions, jours de jeu, durée moyenne et plus longue session.
-4. Ton jeu n°1.
-5. Ton top 5.
-6. Tes découvertes : jeux lancés pour la première fois et jeux ajoutés.
-7. Tes genres et ton profil de joueur.
-8. Tes plateformes et tes boutiques.
-9. Quand tu joues : la carte heure × jour, et si tu es plutôt oiseau de nuit ou lève-tôt.
-10. Ta plus longue série de jours.
-11. Tes succès, dont le plus rare.
-12. Tes trophées Wrapped, 11 badges en tout.
-13. Une carte résumé au format 9:16, à exporter en PNG ou à copier.
+![Period picker](docs/screenshots/4-choix-periode.jpg)
 
-![Trophées](docs/screenshots/8-trophees.jpg)
+## The story
 
-## Ce qu'il faut installer
+- **Total time**, compared to something unexpected (films, trips to the Moon…) and to the
+  previous period.
+- **Your rhythm**: sessions, days played and average session, compared to last year.
+- **Guess the podium**, then your **#1 game** and your **top 5**.
+- **Marathon**: your longest session in one go, then the top 5 games by longest session.
+- Timeline, milestones, discoveries and comebacks.
+- Genres and player profile, game generations, **studios** (developers, with hours and the
+  games you played from each).
+- Platforms and stores, when you play (hour × day heat map), and your **longest streak**
+  with a time axis.
+- **Achievements**, including your rarest one with its description.
+- A **backlog pick** chosen by similarity to what you played ("because you played X and Y").
+- Wrapped awards, then a 9:16 summary card to export as PNG or copy.
 
-| Extension | Rôle |
+![Top 5](docs/screenshots/6-top5.jpg)
+
+The home screen does **not spoil your podium**: covers stay hidden behind "?" until you have
+watched that period's Wrapped to the end. It also has a **quiz** on your all-time data.
+
+## Requirements
+
+| Extension | Role |
 |---|---|
-| [GameActivity](https://playnite.link/addons.html#playnite-gameactivity-plugin) | **Obligatoire.** Elle enregistre tes sessions de jeu, et Wrapped les raconte. |
-| PlayniteAchievements ou SuccessStory | Facultatif. Ajoute la diapo Succès et les trophées liés aux succès. |
+| [GameActivity](https://playnite.link/addons.html#playnite-gameactivity-plugin) | **Required.** Records your play sessions; Wrapped tells their story. |
+| PlayniteAchievements or SuccessStory | Optional. Adds the achievement slides and awards. |
+| UniPlaySong | Optional. Game music during the story (planned). |
 
-Wrapped lit les données de ces extensions sans jamais les modifier.
+Wrapped only reads these extensions' data and never modifies it. The **?** button on the
+home screen shows which of them are installed.
 
-## Utilisation
+## Usage
 
-- **Mode bureau :** l'icône **W** dans la barre latérale, ou le menu Extensions → Wrapped.
-- **Mode plein écran :** clic droit (ou menu) sur un jeu, puis « Wrapped ».
-- **Notification :** au début de chaque semaine, mois ou année, Playnite te prévient que ton Wrapped est prêt. Tu peux la désactiver dans les réglages.
+- **Desktop mode:** the **W** icon in the sidebar, or Extensions → Wrapped.
+- **Fullscreen mode:** game menu → **Wrapped**. A connected **controller** works there
+  (D-pad to move, A to confirm, B to go back, X to pause, Y for the quiz, LB for the
+  previous slide).
+- **Notification:** at the start of each week, month or year, Playnite tells you your
+  Wrapped is ready (can be turned off in the settings).
 
-**Commandes dans la story :**
-
-| Action | Clavier / souris |
+| Action | Keyboard / mouse |
 |---|---|
-| Diapo suivante | → ou Espace ou Entrée, ou clic sur la droite de l'écran |
-| Diapo précédente | ← ou Retour arrière, ou clic sur la gauche |
-| Pause | Maintenir le clic |
-| Aller au résumé | S |
-| Revenir au choix de la période | Échap |
+| Next slide | → or Enter, or click the right of the screen |
+| Previous slide | ← or Backspace, or click the left third |
+| Pause | Space, or hold the click |
+| Jump to summary | S |
+| Back to the period picker | Esc |
+| Show / hide the period grid | G |
+| Help | H |
 
-**Réglages :** ignorer les jeux masqués, recevoir la notification, et passer automatiquement d'une diapo à l'autre.
+The progress bars at the top are clickable to jump to a slide.
 
-## Développement
+**Settings:** ignore hidden games, the new-period notification, and auto-advance.
 
-Le projet est en C#, .NET Framework 4.6.2 et WPF, avec PlayniteSDK 6.19.
+## Build (development)
+
+C#, .NET Framework 4.6.2, WPF, PlayniteSDK 6.19. Needs a .NET SDK with `dotnet` and Playnite
+installed (it provides `Toolbox.exe`).
 
 ```powershell
 dotnet test                  # tests
-.\tools\redeploy.ps1         # ferme Playnite, installe, relance
-.\tools\pack.ps1             # crée dist\*.pext
+.\tools\redeploy.ps1         # closes Playnite, installs the build, restarts it
+.\tools\pack.ps1             # builds Release and produces dist\*.pext
 ```
+
+Double-click the `.pext` in `dist\` to install it in Playnite.
