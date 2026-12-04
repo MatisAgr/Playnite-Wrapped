@@ -323,7 +323,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lit les données d'autres extensions Playnite, sans jamais les modifier.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoire. Elle enregistre tes sessions de jeu : c'est la matière de tout le Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facultatif. Ajoute la diapo Succès, le top 5 des succès les plus rares et les trophées liés aux succès.</sys:String>
-    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fera jouer la musique de tes jeux pendant la story (bientôt).</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fait jouer la musique de tes jeux pendant la story.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Installed">Installée</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Absente</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Author">Créé par Tisma</sys:String>

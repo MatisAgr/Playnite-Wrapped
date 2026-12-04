@@ -97,3 +97,8 @@ dotnet test                  # tests
 ```
 
 Double-click the `.pext` in `dist\` to install it in Playnite.
+
+## Translations
+
+Wrapped follows Playnite's language: English, French, Spanish, German, Italian and Brazilian
+Portuguese so far. To add or fix a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).

@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Xunit;
+
+namespace PlayniteWrapped.Tests
+{
+    /// <summary>Guards community translations: a missing text falls back to English, but a broken one would crash or show garbage.</summary>
+    public class LocalizationTests
+    {
+        private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        private static string Folder()
+        {
+            for (var d = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); d != null; d = d.Parent)
+            {
+                var f = Path.Combine(d.FullName, "src", "PlayniteWrapped", "Localization");
+                if (Directory.Exists(f)) return f;
+            }
+            throw new DirectoryNotFoundException("Localization folder not found");
+        }
+
+        public static Dictionary<string, string> Read(string path) =>
+            XDocument.Load(path).Root.Elements().ToDictionary(e => (string)e.Attribute(X + "Key"), e => e.Value);
+
+        private static string Placeholders(string s) =>
+            string.Join(",", Regex.Matches(s, @"\{(\d+)[^}]*\}").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x));
+
+        public static IEnumerable<object[]> Languages() =>
+            Directory.GetFiles(Folder(), "*.xaml").Where(f => Path.GetFileNameWithoutExtension(f) != "en_US").Select(f => new object[] { Path.GetFileName(f) });
+
+        [Theory]
+        [MemberData(nameof(Languages))]
+        public void Translation_only_has_english_keys_with_the_same_placeholders(string file)
+        {
+            var en = Read(Path.Combine(Folder(), "en_US.xaml"));
+            var lang = Read(Path.Combine(Folder(), file));
+            var problems = new List<string>();
+            foreach (var kv in lang)
+            {
+                if (!en.TryGetValue(kv.Key, out var source)) problems.Add("unknown key " + kv.Key);
+                else if (Placeholders(source) != Placeholders(kv.Value)) problems.Add($"{kv.Key}: expects {{{Placeholders(source)}}}, has {{{Placeholders(kv.Value)}}}");
+                if (kv.Value.Trim().Length == 0) problems.Add("empty " + kv.Key);
+            }
+            Assert.True(problems.Count == 0, file + ":\n" + string.Join("\n", problems));
+        }
+    }
+}
