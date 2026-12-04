@@ -42,6 +42,23 @@ watched that period's Wrapped to the end. It also has a **quiz** on your all-tim
 | PlayniteAchievements or SuccessStory | Optional. Adds the achievement slides and awards. |
 | UniPlaySong | Optional. Game music during the story (planned). |
 
+## How it works
+
+```mermaid
+flowchart LR
+    Library[Playnite library<br/>games, genres, tags, studios, covers] --> Wrapped
+    GA[GameActivity<br/>required] -->|play sessions, JSON| Wrapped
+    PA[PlayniteAchievements<br/>optional] -->|achievements, SQLite| Wrapped
+    SS[SuccessStory<br/>optional] -->|achievements, JSON| Wrapped
+    UPS[UniPlaySong<br/>optional, planned] -.->|game music| Wrapped
+    Wrapped[Playnite Wrapped] -->|stats per week / month / year| Story[Full-screen story]
+    Wrapped --> Quiz[Quiz]
+    Story --> Card[Summary card PNG]
+```
+
+Wrapped reads the other extensions' data folders when you open Wrapped, computes the
+stats for the chosen period, then plays the slides that have data to show.
+
 Wrapped only reads these extensions' data and never modifies it. The **?** button on the
 home screen shows which of them are installed.
 
