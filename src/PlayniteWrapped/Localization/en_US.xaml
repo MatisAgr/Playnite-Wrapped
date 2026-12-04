@@ -221,7 +221,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} on average</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choose · Tab week, month or year · Enter start · Q quiz</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choose · Tab week, month or year · G grid · Enter start · Q quiz · H help</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Your years</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">No data</sys:String>
@@ -316,4 +316,15 @@
     <sys:String x:Key="LOCWrapped_Quiz_WeekendGame_A">{0}, with {1} on Saturdays and Sundays.</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_FirstGameOfYear">What was your first game of {0}?</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_FirstGameOfYear_A">{0}, on {1}.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_More">Pick another period</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Less">Hide the grid</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Title">Get the full Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Hint">New here? Start here</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped reads data from other Playnite extensions and never changes it.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_GameActivity">Required. It records your play sessions: everything in Wrapped comes from it.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Achievements">Optional. Adds the Achievements slide, the top 5 rarest achievements and achievement trophies.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Optional. Will play your games' music during the story (coming soon).</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Installed">Installed</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Missing">Missing</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Author">Made by Tisma</sys:String>
 </ResourceDictionary>

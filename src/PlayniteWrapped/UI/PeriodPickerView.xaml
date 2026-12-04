@@ -19,10 +19,11 @@
                     <Button x:Name="LaunchButton" Style="{StaticResource Pill}" Background="{StaticResource Paper}" Foreground="{StaticResource Ink}"
                             FontSize="30" FontWeight="SemiBold" Padding="52,24" Click="Launch_Click" />
                     <Button x:Name="QuizButton" Style="{StaticResource Pill}" FontSize="28" Padding="40,22" Margin="20,0,0,0" Click="Quiz_Click" />
+                    <Button x:Name="MoreButton" Style="{StaticResource Pill}" FontSize="28" Padding="40,22" Margin="20,0,0,0" Click="More_Click" />
                 </StackPanel>
 
-                <!-- The grid: every year, the months of the selected year, or the weeks of the selected month. -->
-                <StackPanel Margin="0,52,0,0">
+                <!-- The grid, folded until asked for: every year, the months of the selected year, or the weeks of the selected month. -->
+                <StackPanel x:Name="GridBox" Margin="0,52,0,0" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="PagePrev" Style="{StaticResource Pill}" Width="48" Height="48" Padding="0"
                                 FontFamily="{StaticResource IconFont}" FontSize="16" Content="&#xE76B;" Click="PagePrev_Click" />
@@ -36,6 +37,19 @@
             </StackPanel>
 
             <TextBlock x:Name="Keys" Style="{StaticResource Small}" Opacity="0.55" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="150,0,0,40" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,44,60,0">
+                <TextBlock x:Name="HelpHint" Style="{StaticResource Lead}" FontSize="24" VerticalAlignment="Center" Margin="0,0,18,0" Visibility="Collapsed" />
+                <Button x:Name="HelpButton" Style="{StaticResource Pill}" Width="64" Height="64" Padding="0" FontSize="30" FontWeight="SemiBold" Content="?" Click="Help_Click" />
+            </StackPanel>
+
+            <!-- Help: which extensions make Wrapped complete, and who made it. -->
+            <Grid x:Name="HelpLayer" Background="#B3000000" Visibility="Collapsed" MouseLeftButtonUp="HelpLayer_MouseUp">
+                <Border x:Name="HelpCard" Width="1120" CornerRadius="28" Background="#F21B1540" BorderBrush="#33FFFFFF" BorderThickness="1"
+                        Padding="64,56" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel x:Name="HelpBody" />
+                </Border>
+            </Grid>
         </Grid>
     </Viewbox>
 </UserControl>

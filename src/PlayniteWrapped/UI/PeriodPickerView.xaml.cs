@@ -26,6 +26,7 @@ namespace PlayniteWrapped.UI
         public event Action QuizRequested;
 
         private readonly LibrarySnapshot snap;
+        private readonly WrappedSettings settings;
         private readonly CalcOptions opts;
         private readonly DayOfWeek firstDay;
         private readonly Action<GameInfo> setBackdrop;
@@ -36,10 +37,11 @@ namespace PlayniteWrapped.UI
         private PeriodKind kind = PeriodKind.Month;
         private int index; // 0 = newest period of the kind
 
-        public PeriodPickerView(LibrarySnapshot snap, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo> setBackdrop, Period? initial = null)
+        public PeriodPickerView(LibrarySnapshot snap, WrappedSettings settings, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo> setBackdrop, Period? initial = null)
         {
             InitializeComponent();
             this.snap = snap;
+            this.settings = settings;
             this.opts = opts;
             this.firstDay = firstDay;
             this.setBackdrop = setBackdrop;
@@ -56,6 +58,16 @@ namespace PlayniteWrapped.UI
             LaunchButton.Content = Loc.Get("LOCWrapped_Picker_Launch");
             QuizButton.Content = Loc.Get("LOCWrapped_Picker_Quiz");
             QuizButton.Visibility = available[PeriodKind.Year].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MoreButton.Content = Loc.Get("LOCWrapped_Picker_More");
+            HelpButton.ToolTip = Loc.Get("LOCWrapped_Help_Title");
+            if (!settings.HelpSeen)
+            {
+                // First launch: point at the help until it has been opened once.
+                HelpHint.Text = Loc.Get("LOCWrapped_Help_Hint");
+                HelpHint.Visibility = Visibility.Visible;
+                HelpButton.Restart(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(800))
+                    { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever, EasingFunction = Anim.Soft });
+            }
             Keys.Text = Loc.Get("LOCWrapped_Picker_Keys");
             Hint.Text = snap.HasAchievements ? "" : Loc.Get("LOCWrapped_AchievementsHint");
             Hint.Visibility = snap.HasAchievements ? Visibility.Collapsed : Visibility.Visible;
@@ -144,9 +156,17 @@ namespace PlayniteWrapped.UI
                 ? Loc.Format("LOCWrapped_Picker_PreviewUnlocks", hours, games, Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
                 : Loc.Format("LOCWrapped_Picker_Preview", hours, games);
 
-            var covers = r.PlayedGames.Select(snap.Library.Find).Where(g => g != null && ArtCache.Cover(g) != null).Take(3).ToList();
-            setBackdrop(covers.FirstOrDefault() ?? r.PlayedGames.Select(snap.Library.Find).FirstOrDefault());
-            BuildFan(covers);
+            var played = r.PlayedGames.Select(snap.Library.Find).Where(g => g != null).ToList();
+            var covers = played.Where(g => ArtCache.Cover(g) != null).Take(3).ToList();
+            var seen = settings.SeenPeriods.Contains(p.Value.ToString());
+            if (seen) setBackdrop(covers.FirstOrDefault() ?? played.FirstOrDefault());
+            else
+            {
+                // Not watched yet: the podium stays hidden, and the backdrop is any game of the period but the top 3.
+                var pool = played.Count > 3 ? played.Skip(3).ToList() : played;
+                if (pool.Count > 0) setBackdrop(pool[new Random(p.Value.Start.GetHashCode()).Next(pool.Count)]);
+            }
+            BuildFan(covers, hidden: !seen);
 
             if (!animate) return;
             Anim.FadeUp(PeriodBox, 0, 24, 520);
@@ -214,7 +234,7 @@ namespace PlayniteWrapped.UI
         public static int[] FanSlots(int covers) =>
             covers <= 0 ? new int[0] : covers == 1 ? new[] { 2 } : covers == 2 ? new[] { 1, 2 } : new[] { 0, 1, 2 };
 
-        private void BuildFan(IReadOnlyList<GameInfo> covers)
+        private void BuildFan(IReadOnlyList<GameInfo> covers, bool hidden)
         {
             var slots = FanSlots(covers.Count);
             for (var i = 0; i < slots.Length; i++)
@@ -225,7 +245,10 @@ namespace PlayniteWrapped.UI
                 var card = new Border
                 {
                     Width = 380, Height = 532, CornerRadius = new CornerRadius(16),
-                    Background = new ImageBrush(ArtCache.Cover(game)) { Stretch = Stretch.UniformToFill },
+                    Background = hidden ? new SolidColorBrush(Color.FromArgb(front ? (byte)0x40 : (byte)0x26, 255, 255, 255)) : (Brush)new ImageBrush(ArtCache.Cover(game)) { Stretch = Stretch.UniformToFill },
+                    BorderBrush = hidden ? new SolidColorBrush(Color.FromArgb(0x55, 255, 255, 255)) : null,
+                    BorderThickness = new Thickness(hidden ? 2 : 0),
+                    Child = hidden ? Mystery() : null,
                     RenderTransformOrigin = new Point(0.5, 0.5),
                     Opacity = front ? 1 : 0.88,
                     Effect = front ? new DropShadowEffect { BlurRadius = 60, ShadowDepth = 18, Opacity = 0.55, Direction = 270 } : null
@@ -239,6 +262,103 @@ namespace PlayniteWrapped.UI
                 holder.Children.Add(card);
                 Fan.Children.Add(holder);
             }
+        }
+
+        private static TextBlock Mystery()
+        {
+            var t = new TextBlock { Text = "?", FontSize = 220, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.85 };
+            t.SetResourceReference(TextBlock.FontFamilyProperty, "DisplayFont");
+            t.SetResourceReference(TextBlock.ForegroundProperty, "Paper");
+            return t;
+        }
+
+        private void More_Click(object sender, RoutedEventArgs e) => ToggleGrid(GridBox.Visibility != Visibility.Visible);
+
+        private void ToggleGrid(bool open)
+        {
+            GridBox.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            MoreButton.Content = Loc.Get(open ? "LOCWrapped_Picker_Less" : "LOCWrapped_Picker_More");
+            if (open) Anim.FadeUp(GridBox, 0, 20, 450);
+        }
+
+        public bool HelpOpen => HelpLayer.Visibility == Visibility.Visible;
+
+        private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+        private void ShowHelp()
+        {
+            if (!settings.HelpSeen)
+            {
+                settings.HelpSeen = true;
+                settings.Plugin?.SavePluginSettings(settings);
+                HelpHint.Visibility = Visibility.Collapsed;
+                HelpButton.Restart(OpacityProperty, Anim.To(HelpButton.Opacity, 1, 200, 0, Anim.Soft));
+            }
+            HelpBody.Children.Clear();
+            HelpBody.Children.Add(Line(Loc.Get("LOCWrapped_Help_Title"), "Headline", 54));
+            var lead = Line(Loc.Get("LOCWrapped_Help_Lead"), "Lead", 26);
+            lead.Margin = new Thickness(0, 12, 0, 20);
+            HelpBody.Children.Add(lead);
+            AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", snap.HasGameActivity);
+            AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", snap.HasAchievements);
+            AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", null);
+
+            var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 36, 0, 0) };
+            var author = Line(Loc.Get("LOCWrapped_Help_Author"), "Lead", 26);
+            author.VerticalAlignment = VerticalAlignment.Center;
+            foot.Children.Add(author);
+            var github = new Button { Content = "GitHub", Margin = new Thickness(24, 0, 0, 0), FontSize = 24, Padding = new Thickness(28, 12, 28, 12), ToolTip = WrappedPlugin.GitHubUrl };
+            github.SetResourceReference(StyleProperty, "Pill");
+            github.Click += (_, __) => System.Diagnostics.Process.Start(WrappedPlugin.GitHubUrl);
+            foot.Children.Add(github);
+            var close = new Button { Content = Loc.Get("LOCWrapped_Close"), Margin = new Thickness(16, 0, 0, 0), FontSize = 24, Padding = new Thickness(28, 12, 28, 12) };
+            close.SetResourceReference(StyleProperty, "Pill");
+            close.SetResourceReference(BackgroundProperty, "Paper");
+            close.SetResourceReference(ForegroundProperty, "Ink");
+            close.Click += (_, __) => CloseHelp();
+            foot.Children.Add(close);
+            HelpBody.Children.Add(foot);
+
+            HelpLayer.Visibility = Visibility.Visible;
+            HelpLayer.Restart(OpacityProperty, Anim.To(0, 1, 250, 0, Anim.Soft));
+            Anim.FadeUp(HelpCard, 0, 24, 450);
+        }
+
+        private void AddExtension(string name, string roleKey, bool? installed)
+        {
+            var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
+            var title = Line(name, "Lead", 30);
+            title.FontWeight = FontWeights.SemiBold;
+            title.SetResourceReference(TextBlock.ForegroundProperty, "Paper");
+            head.Children.Add(title);
+            if (installed.HasValue)
+            {
+                var chip = new Border
+                {
+                    CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 4, 14, 4), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                    Background = new SolidColorBrush(installed.Value ? Color.FromArgb(0x40, 0x7C, 0xF2, 0xB0) : Color.FromArgb(0x26, 255, 255, 255)),
+                    Child = Line(Loc.Get(installed.Value ? "LOCWrapped_Help_Installed" : "LOCWrapped_Help_Missing"), "Small", 18),
+                };
+                head.Children.Add(chip);
+            }
+            HelpBody.Children.Add(head);
+            var role = Line(Loc.Get(roleKey), "Lead", 24);
+            role.Margin = new Thickness(0, 6, 0, 0);
+            HelpBody.Children.Add(role);
+        }
+
+        private static TextBlock Line(string text, string style, double size)
+        {
+            var t = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap };
+            t.SetResourceReference(StyleProperty, style);
+            return t;
+        }
+
+        public void CloseHelp() => HelpLayer.Visibility = Visibility.Collapsed;
+
+        private void HelpLayer_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource == HelpLayer) CloseHelp(); // a click outside the card
         }
 
         /// <summary>Moves by a whole row of the grid, onto a tile that has data.</summary>
@@ -263,6 +383,7 @@ namespace PlayniteWrapped.UI
 
         public bool HandleKey(Key key)
         {
+            if (HelpOpen) { if (key == Key.Enter || key == Key.Space) CloseHelp(); return true; }
             switch (key)
             {
                 case Key.Left: Step(1); return true;
@@ -276,6 +397,8 @@ namespace PlayniteWrapped.UI
                     SelectKind(Kinds[(Array.IndexOf(Kinds, kind) + (shift ? 2 : 1)) % 3]);
                     return true;
                 case Key.Q: Quiz_Click(this, null); return true;
+                case Key.G: ToggleGrid(GridBox.Visibility != Visibility.Visible); return true;
+                case Key.H: ShowHelp(); return true;
                 case Key.Enter: case Key.Space: Launch_Click(this, null); return true;
                 default: return false;
             }

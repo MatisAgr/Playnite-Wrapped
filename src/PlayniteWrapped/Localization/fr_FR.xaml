@@ -221,7 +221,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} en moyenne</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choisir · Tab semaine, mois ou année · Entrée lancer · Q quiz</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choisir · Tab semaine, mois ou année · G grille · Entrée lancer · Q quiz · H aide</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Tes années</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Aucune donnée</sys:String>
@@ -316,4 +316,15 @@
     <sys:String x:Key="LOCWrapped_Quiz_WeekendGame_A">{0}, avec {1} le samedi et le dimanche.</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_FirstGameOfYear">Quel a été ton premier jeu de {0} ?</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_FirstGameOfYear_A">{0}, le {1}.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_More">Choisir une autre période</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Less">Masquer la grille</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Title">Pour un Wrapped au complet</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Hint">Nouveau ? Commence par ici</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lit les données d'autres extensions Playnite, sans jamais les modifier.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoire. Elle enregistre tes sessions de jeu : c'est la matière de tout le Wrapped.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Achievements">Facultatif. Ajoute la diapo Succès, le top 5 des succès les plus rares et les trophées liés aux succès.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fera jouer la musique de tes jeux pendant la story (bientôt).</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Installed">Installée</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Missing">Absente</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Author">Créé par Tisma</sys:String>
 </ResourceDictionary>

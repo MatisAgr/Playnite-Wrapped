@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using PlayniteWrapped.Data;
@@ -51,6 +52,11 @@ namespace PlayniteWrapped.UI
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
             SlideHost.AddHandler(ToolTipClosingEvent, new ToolTipEventHandler((_, __) => { hoverPaused = false; UpdateClock(); }));
+            // Any interaction a slide handles itself (a click on a cover, a drag, the wheel) pauses the story.
+            SlideHost.AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler((_, e) => { if (e.Handled) PauseByInteraction(); }), true);
+            SlideHost.AddHandler(MouseWheelEvent, new MouseWheelEventHandler((_, __) => PauseByInteraction()), true);
+            SlideHost.PreviewMouseMove += (_, e) => Hover(e.OriginalSource as DependencyObject);
+            SlideHost.MouseLeave += (_, __) => Hover(null);
             // Safety net: an exception thrown by Wrapped's own code while this window is open shows a message
             // here instead of reaching Playnite's crash handler.
             Dispatcher.UnhandledException += OnWrappedException;
@@ -83,7 +89,7 @@ namespace PlayniteWrapped.UI
                     return;
                 }
                 opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek };
-                picker = new PeriodPickerView(snap, opts, FirstDayOfWeek, SetBackdrop, initial);
+                picker = new PeriodPickerView(snap, settings, opts, FirstDayOfWeek, SetBackdrop, initial);
                 picker.Launch += StartStory;
                 picker.QuizRequested += OpenQuiz;
                 ShowScreen(picker);
@@ -148,8 +154,11 @@ namespace PlayniteWrapped.UI
             return new Viewbox { Child = new Grid { Width = 1920, Height = 1080, Children = { panel } } };
         }
 
+        private string storyPeriod;
+
         private void StartStory(WrappedReport report)
         {
+            storyPeriod = report.Period.ToString();
             slides = new ISlide[]
             {
                 new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(),
@@ -238,6 +247,12 @@ namespace PlayniteWrapped.UI
             current = el;
             userPaused = hoverPaused = false;
 
+            if (slide is SummarySlide && !settings.SeenPeriods.Contains(storyPeriod))
+            {
+                // Watched to the end: the picker may now show this period's podium.
+                settings.SeenPeriods.Add(storyPeriod);
+                settings.Plugin?.SavePluginSettings(settings);
+            }
             if (slide.Featured != null) SetBackdrop(slide.Featured);
             slide.PlayIn();
             StartProgress(index, slide.Duration);
@@ -276,6 +291,32 @@ namespace PlayniteWrapped.UI
             if (!InStory) return;
             userPaused = !userPaused;
             UpdateClock();
+        }
+
+        private void PauseByInteraction()
+        {
+            if (!InStory || userPaused) return;
+            userPaused = true;
+            UpdateClock();
+        }
+
+        private static readonly DropShadowEffect Glow = Frozen(new DropShadowEffect { Color = Colors.White, ShadowDepth = 0, BlurRadius = 26, Opacity = 0.7 });
+        private static DropShadowEffect Frozen(DropShadowEffect e) { e.Freeze(); return e; }
+        private FrameworkElement hovered;
+
+        /// <summary>Glows whatever under the mouse explains itself (tooltip) or reacts to a click; buttons have their own hover look.</summary>
+        private void Hover(DependencyObject source)
+        {
+            FrameworkElement target = null;
+            for (var d = source; d != null && d != SlideHost; d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            {
+                if (d is System.Windows.Controls.Primitives.ButtonBase) break;
+                if (d is FrameworkElement f && (f.ToolTip != null || f.Cursor == Cursors.Hand)) { target = f; break; }
+            }
+            if (target == hovered) return;
+            if (hovered != null && hovered.Effect == Glow) hovered.Effect = null;
+            hovered = target;
+            if (hovered != null && hovered.Effect == null) hovered.Effect = Glow;
         }
 
         private void Pause_Click(object sender, RoutedEventArgs e) => TogglePause();
@@ -320,7 +361,7 @@ namespace PlayniteWrapped.UI
         {
             if (e.Key == Key.Escape)
             {
-                if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else Close();
+                if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else if (picker != null && picker.HelpOpen) picker.CloseHelp(); else Close();
                 e.Handled = true;
                 return;
             }

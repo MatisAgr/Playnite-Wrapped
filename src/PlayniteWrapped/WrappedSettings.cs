@@ -15,6 +15,9 @@ namespace PlayniteWrapped
         public DateTime? LastNotifiedWeek { get; set; }
         public DateTime? LastNotifiedMonth { get; set; }
         public DateTime? LastNotifiedYear { get; set; }
+        /// <summary>Periods watched up to the summary (Period.ToString()); the picker shows their podium.</summary>
+        public List<string> SeenPeriods { get; set; } = new List<string>();
+        public bool HelpSeen { get; set; }
 
         public void BeginEdit() => editing = (WrappedSettings)MemberwiseClone();
 
