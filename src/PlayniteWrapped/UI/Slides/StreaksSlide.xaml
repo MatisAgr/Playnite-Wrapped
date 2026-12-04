@@ -12,6 +12,7 @@
                 </StackPanel>
                 <TextBlock x:Name="Range" Style="{DynamicResource Lead}" Foreground="{DynamicResource Paper}" />
                 <Canvas x:Name="Strip" Height="200" Margin="0,70,0,0" ClipToBounds="False" />
+                <Canvas x:Name="Axis" Height="36" Margin="0,14,0,0" ClipToBounds="False" />
                 <TextBlock x:Name="Break" Style="{DynamicResource Lead}" Margin="0,40,0,0" />
             </StackPanel>
         </Grid>

@@ -25,6 +25,10 @@ namespace PlayniteWrapped.UI.Slides
             AddStat(Format.Duration(r.AverageSession), Loc.Get("LOCWrapped_Rhythm_Average"),
                 Format.Delta(r.AverageSession.TotalSeconds, r.PreviousAverageSession?.TotalSeconds), vs);
 
+            // Say once, beside the title, what the chips compare against.
+            VsText.Text = vs;
+            VsChip.Visibility = r.PreviousSessionCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+
             var l = r.LongestSession;
             Featured = l == null ? null : lib.Find(l.GameId);
             Longest.Visibility = l == null ? Visibility.Collapsed : Visibility.Visible;
@@ -50,17 +54,28 @@ namespace PlayniteWrapped.UI.Slides
                 {
                     CornerRadius = new CornerRadius(22), Padding = new Thickness(20, 6, 20, 8), Margin = new Thickness(4, 18, 0, 0),
                     HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(Color.FromArgb(0x33, 255, 255, 255)), ToolTip = vs,
-                    Child = new TextBlock { Text = delta, FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White }
+                    Child = DeltaContent(delta)
                 };
-                ((TextBlock)chip.Child).SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
                 panel.Children.Add(chip);
             }
             Stats.Children.Add(panel);
         }
 
+        /// <summary>"▲ 12 %" drawn with a Windows arrow icon instead of the text triangle.</summary>
+        private static StackPanel DeltaContent(string delta)
+        {
+            var up = delta.StartsWith("▲");
+            var icon = new TextBlock { Text = up ? "\uE74A" : "\uE74B", FontSize = 20, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 10, 0) };
+            icon.SetResourceReference(TextBlock.FontFamilyProperty, "IconFont");
+            var text = new TextBlock { Text = delta.TrimStart('▲', '▼', ' '), FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
+            text.SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
+            return new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, text } };
+        }
+
         public override void PlayIn()
         {
             Anim.FadeUp(Title, 0);
+            if (VsChip.Visibility == Visibility.Visible) Anim.FadeUp(VsChip, 200, 20, 600);
             Anim.Stagger(Stats.Children.Cast<UIElement>(), 220, 350, 60);
             if (Longest.Visibility == Visibility.Visible)
             {

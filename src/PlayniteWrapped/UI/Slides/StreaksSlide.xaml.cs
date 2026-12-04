@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -51,6 +53,31 @@ namespace PlayniteWrapped.UI.Slides
                 Canvas.SetTop(bar, StripHeight - h);
                 Strip.Children.Add(bar);
             }
+
+            // Time marks under the bars: months for a year, weeks for a month, days for a week.
+            var c = CultureInfo.CurrentCulture;
+            foreach (var i in AxisDays(r.Period))
+            {
+                var day = r.Period.Start.AddDays(i);
+                var text = r.Period.Kind == PeriodKind.Year ? day.ToString("MMM", c).TrimEnd('.')
+                    : r.Period.Kind == PeriodKind.Month ? day.ToString("d MMM", c).TrimEnd('.')
+                    : day.ToString("ddd", c).TrimEnd('.');
+                var label = Text(c.TextInfo.ToTitleCase(text), "Small", 22);
+                label.Opacity = 0.7;
+                // A week centres each name under its bar; longer periods start the mark at the day.
+                label.Width = r.Period.Kind == PeriodKind.Week ? slot : double.NaN;
+                label.TextAlignment = r.Period.Kind == PeriodKind.Week ? TextAlignment.Center : TextAlignment.Left;
+                Canvas.SetLeft(label, i * slot - (r.Period.Kind == PeriodKind.Week ? slot * 0.16 : 0));
+                Axis.Children.Add(label);
+            }
+        }
+
+        /// <summary>Day indexes (from the period start) that get a time mark under the strip.</summary>
+        public static IEnumerable<int> AxisDays(Period p)
+        {
+            if (p.Kind == PeriodKind.Week) return Enumerable.Range(0, p.Days);
+            if (p.Kind == PeriodKind.Month) return Enumerable.Range(0, p.Days).Where(i => i % 7 == 0);
+            return Enumerable.Range(0, 12).Select(m => (int)(p.Start.AddMonths(m) - p.Start).TotalDays);
         }
 
         public override void PlayIn()
@@ -68,6 +95,7 @@ namespace PlayniteWrapped.UI.Slides
                 bar.RenderTransform = s;
                 s.Restart(ScaleTransform.ScaleYProperty, Anim.To(0, 1, 700, 600 + step * i++));
             }
+            Anim.FadeUp(Axis, 1200, 16, 700);
             Anim.FadeUp(Break, 2000);
         }
     }
