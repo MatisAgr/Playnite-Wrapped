@@ -65,7 +65,7 @@ Trois blocs, dans cet ordre. Chacun est utilisable dès qu'il est fini.
     - **tous les trophées gagnés**, avec leur nom.
   - La petite carte actuelle reste à l'écran, et l'export produit la grande.
 - **Sons :** de petits sons générés par le plugin, sans aucun fichier sous droits : passage de slide, révélation, badge, tic du compteur. Ils se coupent dans les réglages, avec un réglage de volume.
-- **Musique :** dans les réglages, tu choisis ton propre fichier (mp3, wav ou wma). Il est joué en boucle pendant la story, avec un fondu à l'entrée et à la sortie, et baisse quand la story est en pause.
+- **Musique :** les musiques de tes jeux via l'extension **UniPlaySong** quand elle est installée (la musique suit le jeu à l'écran). Sinon, une musique générée par le plugin. Lecture en boucle, fondu à l'entrée et à la sortie, volume baissé pendant la pause. *(Retour du 4 décembre : remplace « ton propre fichier ».)*
 - **Export vidéo :** un bouton « Exporter en vidéo » sur le résumé.
   - **MP4** : 1080p à 30 images/s, encodé avec **l'encodeur H.264 intégré à Windows** (Media Foundation). Rien n'est téléchargé.
   - **GIF** : 540 × 960 à 12 images/s. Le fichier sera lourd, et le plugin l'indique avant l'export.
@@ -73,9 +73,27 @@ Trois blocs, dans cet ordre. Chacun est utilisable dès qu'il est fini.
   - Une barre de progression s'affiche, et l'export peut être annulé.
   - Les éditions Windows « N » sans le pack média : le plugin le détecte et ne propose alors que le GIF.
 
+## Bloc D — Retours du 4 décembre 2026
+
+À faire après le quiz, avant le bloc C (sauf la musique, qui reste dans le bloc C).
+
+- **Pause automatique :** toute interaction dans une diapo (clic sur un élément, glisser, molette) met la story en pause.
+- **Effet de survol :** tout élément qui réagit (info-bulle ou clic) grossit légèrement au survol.
+- **Sélecteur allégé :** la grille de semaines, mois ou années est repliée. Un bouton « Choisir une autre période » l'affiche.
+- **Pas de spoiler sur l'accueil :** tant que le Wrapped d'une période n'a pas été vu jusqu'au résumé, l'accueil montre des couvertures avec un « ? » au lieu du podium, et le fond est la couverture d'un jeu de la période tiré au hasard. Une fois vu, les vraies infos restent affichées.
+- **Bouton « ? » :** dans le sélecteur, mis en avant au premier lancement. Il ouvre une fenêtre avec les extensions utiles (GameActivity, PlayniteAchievements ou SuccessStory, UniPlaySong) et à quoi chacune sert, l'auteur Tisma et le lien GitHub.
+- **Studios :** seulement les développeurs, présentés comme le top des jeux : heures par studio et petites couvertures de ses jeux à côté. Les éditeurs disparaissent.
+- **Pile de la honte :** recommandation plus fine. On compare chaque jeu jamais lancé aux jeux joués, genres et tags pondérés par leur position (les premiers comptent plus), et on l'explique par des exemples : « Car tu as joué à X et Y ».
+- **Succès le plus rare :** sa description s'affiche.
+- **Ton rythme :** « par rapport à 2025 » à côté du titre, dans le style des pastilles, et des icônes Windows (Segoe) à la place des actuelles.
+- **Marathon :** une diapo pour la plus longue session d'une traite (le jeu et sa durée), puis une diapo top 5 des jeux classés par leur plus longue session.
+- **Plus longue série :** des repères de temps sous le graphique (mois abrégés pour une année, jours pour un mois ou une semaine).
+- **Manette :** contrôle à la manette quand une manette est branchée et que Playnite est en mode plein écran.
+- **CLAUDE.md** pour le dépôt.
+
 ## Hors lot
 
-Mode plein écran et manette. Musique fournie par le plugin.
+Rien pour l'instant.
 
 ## Risques
 
