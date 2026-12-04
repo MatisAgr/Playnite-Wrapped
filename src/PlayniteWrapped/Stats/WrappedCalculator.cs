@@ -58,6 +58,7 @@ namespace PlayniteWrapped.Stats
                 if (s.StartLocal < gs.FirstLocal) gs.FirstLocal = s.StartLocal;
                 if (s.StartLocal > gs.LastLocal) gs.LastLocal = s.StartLocal;
                 gs.Time += TimeSpan.FromSeconds(s.Seconds);
+                if (s.Seconds > gs.Longest.TotalSeconds) gs.Longest = TimeSpan.FromSeconds(s.Seconds);
                 if (counted) gs.Sessions++;
                 if (longest == null || s.Seconds > longest.Seconds) longest = s;
                 if (!bestByGame.TryGetValue(s.GameId, out var b) || s.Seconds > b.Seconds) bestByGame[s.GameId] = s;

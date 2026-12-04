@@ -32,6 +32,7 @@ namespace PlayniteWrapped.Tests
             Assert.Equal(TimeSpan.FromMinutes(90), ga.Time);
             Assert.Equal(new DateTime(2026, 3, 2, 21, 0, 0), ga.FirstLocal);
             Assert.Equal(new DateTime(2026, 3, 20, 21, 0, 0), ga.LastLocal);
+            Assert.Equal(TimeSpan.FromMinutes(60), ga.Longest);
             Assert.Equal(2, r.Games.Count);
         }
 

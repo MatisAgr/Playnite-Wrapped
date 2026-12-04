@@ -351,7 +351,6 @@
     <sys:String x:Key="LOCWrapped_Sheet_First">Erste Sitzung: {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_Last">Letzte Sitzung: {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_NotPlayed">In diesem Zeitraum nicht gestartet.</sys:String>
-    <sys:String x:Key="LOCWrapped_Sheet_AllTime">{0} insgesamt in Playnite</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_Show">In Playnite anzeigen</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_Close">Schließen</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_MorningGame">Welches Spiel spielst du morgens am meisten?</sys:String>
@@ -423,4 +422,16 @@
     <sys:String x:Key="LOCWrapped_Summary_Gif">GIF</sys:String>
     <sys:String x:Key="LOCWrapped_Video_Progress">Video: {0} %</sys:String>
     <sys:String x:Key="LOCWrapped_Video_SavedTo">Dein Wrapped-Video ist fertig: {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Share">{0} deiner Zeit</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Longest">Längste Sitzung: {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Unlocks_One">{0} Erfolg in diesem Zeitraum freigeschaltet</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Unlocks_Many">{0} Erfolge in diesem Zeitraum freigeschaltet</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Genres">Genres</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Developer">Entwickler</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Released">Erschienen</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Platform">Plattform</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Library">Bibliothek</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Total">Gesamtzeit</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Added">Hinzugefügt am</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_CanClose">Du kannst Wrapped schließen: Eine Benachrichtigung sagt dir, wenn das Video fertig ist.</sys:String>
 </ResourceDictionary>

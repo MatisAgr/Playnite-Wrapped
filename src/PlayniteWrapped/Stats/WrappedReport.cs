@@ -12,6 +12,7 @@ namespace PlayniteWrapped.Stats
         public double Share { get; set; }
         public DateTime FirstLocal { get; set; }
         public DateTime LastLocal { get; set; }
+        public TimeSpan Longest { get; set; }
     }
 
     public sealed class SessionHighlight

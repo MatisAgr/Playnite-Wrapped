@@ -41,6 +41,7 @@ namespace PlayniteWrapped.UI
             : Loc.Format("LOCWrapped_Duration_HM", (int)t.TotalHours, t.Minutes.ToString("00"));
 
         public static string Day(DateTime d) => d.ToString("dddd d MMMM", C);
+        public static string Date(DateTime d) => d.ToString("d MMMM yyyy", C);
 
         /// <summary>Share-item names are either real names or a localization key (the "Other" bucket).</summary>
         public static string ShareName(string name) => name.StartsWith("LOCWrapped_") ? Loc.Get(name) : name;

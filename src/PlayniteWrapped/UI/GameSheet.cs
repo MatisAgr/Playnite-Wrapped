@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -15,41 +17,70 @@ namespace PlayniteWrapped.UI
         public Action Run { get; set; }
     }
 
-    /// <summary>A game's sheet over the slide: its period numbers and a way to Playnite. A click outside the card closes it.</summary>
+    /// <summary>A game's sheet over the slide: its period numbers, what Playnite knows of it and a way there. A click outside the card closes it.</summary>
     public static class GameSheet
     {
         /// <param name="stat">The game's period stats; null when it was not played in the period.</param>
-        public static FrameworkElement Build(GameInfo g, GameStat stat, Action close, SheetAction action)
+        /// <param name="unlocks">Achievements unlocked in the game during the period.</param>
+        public static FrameworkElement Build(GameInfo g, GameStat stat, int unlocks, Action close, SheetAction action)
         {
             var text = new StackPanel { Margin = new Thickness(56, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            var name = Text(g.Name, "Headline", 58);
+            var name = Text(g.Name, "Headline", 54);
             name.TextWrapping = TextWrapping.Wrap;
-            name.MaxHeight = 200;
+            name.MaxHeight = 130;
             text.Children.Add(name);
             if (stat != null)
             {
-                var time = Text(Format.HoursShort(stat.Time), "Hero", 110);
-                time.Margin = new Thickness(0, 28, 0, 0);
+                var time = Text(Format.HoursShort(stat.Time), "Hero", 96);
+                time.Margin = new Thickness(0, 18, 0, 0);
                 text.Children.Add(time);
-                text.Children.Add(Text(Loc.Get("LOCWrapped_Sheet_InPeriod") + "  ·  " + Format.Count("LOCWrapped_Sessions", stat.Sessions), "Lead", 30));
-                var dates = Text(Loc.Format("LOCWrapped_Sheet_First", Format.Day(stat.FirstLocal)) + "\n" + Loc.Format("LOCWrapped_Sheet_Last", Format.Day(stat.LastLocal)), "Lead", 28);
-                dates.Margin = new Thickness(0, 24, 0, 0);
-                text.Children.Add(dates);
+                text.Children.Add(Text(Loc.Get("LOCWrapped_Sheet_InPeriod") + "  ·  " + Format.Count("LOCWrapped_Sessions", stat.Sessions)
+                    + "  ·  " + Loc.Format("LOCWrapped_Sheet_Share", Format.Percent(stat.Share)), "Lead", 28));
+                var lines = new List<string>
+                {
+                    Loc.Format("LOCWrapped_Sheet_First", Format.Day(stat.FirstLocal)),
+                    Loc.Format("LOCWrapped_Sheet_Last", Format.Day(stat.LastLocal)),
+                    Loc.Format("LOCWrapped_Sheet_Longest", Format.HoursShort(stat.Longest))
+                };
+                if (unlocks > 0) lines.Add(Format.Count("LOCWrapped_Sheet_Unlocks", unlocks));
+                var details = Text(string.Join("\n", lines), "Lead", 25);
+                details.Margin = new Thickness(0, 18, 0, 0);
+                text.Children.Add(details);
             }
             else
             {
                 var none = Text(Loc.Get("LOCWrapped_Sheet_NotPlayed"), "Lead", 32);
                 none.Margin = new Thickness(0, 28, 0, 0);
                 text.Children.Add(none);
-                if (g.Playtime > TimeSpan.Zero) text.Children.Add(Text(Loc.Format("LOCWrapped_Sheet_AllTime", Format.HoursShort(g.Playtime)), "Lead", 28));
             }
+
+            // What Playnite knows of the game: only the fields it has.
+            var facts = new WrapPanel { Margin = new Thickness(0, 26, 0, 0), MaxWidth = 780 };
+            void Fact(string key, string value)
+            {
+                if (string.IsNullOrWhiteSpace(value)) return;
+                var label = Text(Loc.Get(key), "Small", 18);
+                var shown = Text(value, "Lead", 22);
+                shown.TextTrimming = TextTrimming.CharacterEllipsis;
+                shown.Foreground = Brushes.White;
+                facts.Children.Add(new StackPanel { Width = 250, Margin = new Thickness(0, 0, 10, 14), Children = { label, shown } });
+            }
+            string List(IEnumerable<string> items) => string.Join(", ", items.Take(3));
+            Fact("LOCWrapped_Sheet_Genres", List(g.Genres));
+            Fact("LOCWrapped_Sheet_Developer", List(g.Developers.Take(2)));
+            Fact("LOCWrapped_Sheet_Released", g.ReleaseYear?.ToString());
+            Fact("LOCWrapped_Sheet_Platform", List(g.Platforms));
+            Fact("LOCWrapped_Sheet_Library", g.Source);
+            Fact("LOCWrapped_Sheet_Total", g.Playtime > TimeSpan.Zero ? Format.HoursShort(g.Playtime) : null);
+            Fact("LOCWrapped_Sheet_Added", g.AddedLocal.HasValue ? Format.Date(g.AddedLocal.Value) : null);
+            if (facts.Children.Count > 0) text.Children.Add(facts);
 
             var show = Button(action.Label, (_, __) => action.Run());
             show.SetResourceReference(Control.BackgroundProperty, "Paper");
             show.SetResourceReference(Control.ForegroundProperty, "Ink");
             var back = Button(Loc.Get("LOCWrapped_Sheet_Close"), (_, __) => close());
             back.Margin = new Thickness(14, 0, 0, 0);
-            text.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 40, 0, 0), Children = { show, back } });
+            text.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0), Children = { show, back } });
 
             var cover = new Border { Width = 330, Height = 440, CornerRadius = new CornerRadius(18), Background = ArtCache.CoverBrush(g), VerticalAlignment = VerticalAlignment.Center };
             var row = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
@@ -59,7 +90,7 @@ namespace PlayniteWrapped.UI
 
             var card = new Border
             {
-                CornerRadius = new CornerRadius(28), Padding = new Thickness(56), MaxWidth = 1300,
+                CornerRadius = new CornerRadius(28), Padding = new Thickness(56, 48, 56, 48), MaxWidth = 1350,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Background = new SolidColorBrush(Color.FromArgb(0xF2, 0x14, 0x0F, 0x2E)), Child = row
             };

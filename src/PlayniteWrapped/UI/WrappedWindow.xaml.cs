@@ -221,7 +221,8 @@ namespace PlayniteWrapped.UI
             action = action ?? new SheetAction { Label = Loc.Get("LOCWrapped_Sheet_Show"), Run = () => ShowInPlaynite(g.Id) };
             var run = action.Run;
             action.Run = () => { CloseSheet(); run(); };
-            SheetHost.Children.Add(GameSheet.Build(g, storyReport.Games.FirstOrDefault(x => x.GameId == g.Id), CloseSheet, action));
+            SheetHost.Children.Add(GameSheet.Build(g, storyReport.Games.FirstOrDefault(x => x.GameId == g.Id),
+                storyReport.UnlocksInPeriod.Count(u => u.GameId == g.Id), CloseSheet, action));
         }
 
         private void CloseSheet() => SheetHost.Children.Clear();
@@ -234,9 +235,12 @@ namespace PlayniteWrapped.UI
         {
             if (exporting != null) return; // one at a time: its chip already shows
             var cancel = exporting = new CancellationTokenSource();
-            var label = new TextBlock { Text = Loc.Format("LOCWrapped_Video_Progress", 0), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 0) };
+            var label = new TextBlock { Text = Loc.Format("LOCWrapped_Video_Progress", 0) };
             label.SetResourceReference(StyleProperty, "Small");
-            var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { label, ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel) } };
+            var hint = new TextBlock { Text = Loc.Get("LOCWrapped_Video_CanClose"), FontSize = 16, Opacity = 0.8 };
+            hint.SetResourceReference(StyleProperty, "Small");
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 0), Children = { label, hint } };
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { texts, ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel) } };
             var chip = new Border
             {
                 Child = actions, CornerRadius = new CornerRadius(22), Padding = new Thickness(14, 6, 6, 6),
@@ -250,8 +254,9 @@ namespace PlayniteWrapped.UI
             void Done(string text, params UIElement[] buttons)
             {
                 label.Text = text;
+                hint.Visibility = Visibility.Collapsed;
                 actions.Children.Clear();
-                actions.Children.Add(label);
+                actions.Children.Add(texts);
                 foreach (var b in buttons) actions.Children.Add(b);
                 actions.Children.Add(ChipButton("✕", () => Root.Children.Remove(chip)));
             }
@@ -294,7 +299,12 @@ namespace PlayniteWrapped.UI
 
         private void ShowInPlaynite(Guid id)
         {
-            try { Playnite.SDK.API.Instance.MainView.SelectGame(id); }
+            try
+            {
+                var view = Playnite.SDK.API.Instance.MainView;
+                view.SwitchToLibraryView(); // from the start page, selecting a game alone shows nothing
+                view.SelectGame(id);
+            }
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Could not select the game in Playnite"); }
             Close(); // Wrapped is owned by Playnite's window and would stay in front of it
         }
