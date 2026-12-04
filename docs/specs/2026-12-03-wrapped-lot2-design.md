@@ -91,6 +91,28 @@ Trois blocs, dans cet ordre. Chacun est utilisable dès qu'il est fini.
 - **Manette :** contrôle à la manette quand une manette est branchée et que Playnite est en mode plein écran.
 - **CLAUDE.md** pour le dépôt.
 
+## Bloc E — Retours du 4 décembre 2026 (soir)
+
+Déjà fait dans la journée :
+
+- **Survol :** les info-bulles qui répétaient un texte déjà affiché sont retirées.
+- **Sons et musique** du bloc C, réglables dans les paramètres.
+- **Carte de partage :** au choix horizontale (1920 × 1080, affichée en grand sur la dernière slide) ou verticale (1080 × 2400), exportée en ×2. Coins arrondis jusque dans l'ombre.
+
+À faire, dans cet ordre :
+
+- **Son et musique séparés :** deux boutons en haut à droite, un pour les effets sonores, un pour la musique. Chacun est retenu d'une ouverture à l'autre. Ils remplacent le bouton muet unique.
+- **Jeu recommandé :**
+  - un bouton « Autre idée » propose le jeu suivant du classement, avec sa raison ;
+  - un bouton « Mettre de côté » ajoute au jeu, dans Playnite, le tag « Wrapped : pour plus tard ». Les jeux mis de côté ne sont plus proposés.
+- **Couvertures cliquables :** un clic sur une couverture ouvre une fiche du jeu par-dessus la slide : temps et sessions sur la période, première et dernière session, et un bouton « Voir dans Playnite ». La story se met en pause pendant ce temps.
+- **Quiz :** plus de modèles de questions (au moins 45).
+- **Fun facts :** plus de comparaisons (au moins 20).
+- **Multilingue :** en plus du français et de l'anglais : espagnol, allemand, italien et portugais du Brésil. La langue suit celle de Playnite, avec l'anglais en secours.
+- **Export vidéo** du bloc C (MP4 et GIF).
+
+Pas de release pour l'instant : on continue les fonctionnalités.
+
 ## Hors lot
 
 Rien pour l'instant.
