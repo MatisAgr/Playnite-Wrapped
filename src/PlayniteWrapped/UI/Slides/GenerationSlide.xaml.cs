@@ -15,13 +15,15 @@ namespace PlayniteWrapped.UI.Slides
 
         public GenerationSlide() { InitializeComponent(); }
 
+        internal static string EraName(int year) => Loc.Get("LOCWrapped_Era_" + (EraStarts.Count(s => year >= s) - 1));
+
         public override bool HasData(WrappedReport r) => r.HeartYear.HasValue;
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             year = r.HeartYear.Value;
             Lead.Text = Loc.Get("LOCWrapped_Generation_Lead");
-            Era.Text = Loc.Get("LOCWrapped_Era_" + (EraStarts.Count(s => year >= s) - 1));
+            Era.Text = EraName(year);
             GuessLead.Text = Loc.Get("LOCWrapped_Generation_GuessLead");
             GuessText.Text = Loc.Format("LOCWrapped_Generation_Guess", r.GuessedAge);
             GuessWhy.Text = Loc.Format("LOCWrapped_Generation_GuessWhy", r.OldYear);

@@ -7,13 +7,13 @@ namespace PlayniteWrapped.UI
 {
     public static class ShareCardExporter
     {
-        /// <summary>Lays the card out off-screen at the given size and renders it at 96 DPI.</summary>
-        public static BitmapSource Render(FrameworkElement card, int width = 1080, int height = 1920)
+        /// <summary>Lays the card out off-screen at the given size and renders it at <paramref name="scale"/> times that many pixels.</summary>
+        public static BitmapSource Render(FrameworkElement card, int width = 1080, int height = 1920, int scale = 1)
         {
             card.Measure(new Size(width, height));
             card.Arrange(new Rect(0, 0, width, height));
             card.UpdateLayout();
-            var rtb = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            var rtb = new RenderTargetBitmap(width * scale, height * scale, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
             rtb.Render(card);
             rtb.Freeze();
             return rtb;

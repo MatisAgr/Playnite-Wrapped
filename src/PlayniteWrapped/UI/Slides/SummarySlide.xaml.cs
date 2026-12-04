@@ -32,8 +32,9 @@ namespace PlayniteWrapped.UI.Slides
             CardBox.Child = SummaryCard.Build(r, lib);
         }
 
-        // A fresh card each time: an element can only live in one visual tree.
-        private System.Windows.Media.Imaging.BitmapSource RenderCard() => ShareCardExporter.Render(SummaryCard.Build(report, lib));
+        // The screen shows the short card; sharing gets the tall one, rendered at ×2 to stay sharp.
+        private System.Windows.Media.Imaging.BitmapSource RenderCard() =>
+            ShareCardExporter.Render(SummaryCard.BuildLarge(report, lib), SummaryCard.LargeWidth, SummaryCard.LargeHeight, 2);
 
         private void Export_Click(object sender, RoutedEventArgs e)
         {

@@ -36,6 +36,20 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Renders_at_twice_the_layout_size_for_a_sharp_export()
+        {
+            Sta(() =>
+            {
+                var img = ShareCardExporter.Render(new Border { Background = Brushes.Red }, 1080, 2400, 2);
+                Assert.Equal(2160, img.PixelWidth);
+                Assert.Equal(4800, img.PixelHeight);
+                var px = new byte[4];
+                new CroppedBitmap(img, new System.Windows.Int32Rect(2150, 4790, 1, 1)).CopyPixels(px, 4, 0);
+                Assert.Equal(new byte[] { 0, 0, 255, 255 }, px); // the layout fills the whole bitmap
+            });
+        }
+
+        [Fact]
         public void Saves_a_png_file()
         {
             Sta(() =>
