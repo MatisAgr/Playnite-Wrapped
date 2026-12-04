@@ -45,7 +45,7 @@ namespace PlayniteWrapped.UI.Slides
         {
             var size = SummaryCard.ShareSize(wide);
             CardHost.Width = CardHost.Height * size.Width / size.Height;
-            CardHost.OpacityMask = new VisualBrush(new Border { Width = CardHost.Width, Height = CardHost.Height, CornerRadius = new CornerRadius(28), Background = Brushes.Black });
+            CardClip.OpacityMask = new VisualBrush(new Border { Width = CardHost.Width, Height = CardHost.Height, CornerRadius = new CornerRadius(28), Background = Brushes.Black });
             CardBox.Child = SummaryCard.BuildShare(report, lib, wide);
             Select(WideButton, wide);
             Select(TallButton, !wide);

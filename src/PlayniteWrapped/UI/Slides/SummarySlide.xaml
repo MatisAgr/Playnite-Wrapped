@@ -4,12 +4,16 @@
                  xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
     <Viewbox Stretch="Uniform">
         <Grid Width="1920" Height="1080">
-            <!-- Width and rounded mask follow the chosen format, set in code. -->
-            <Border x:Name="CardHost" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,86,0,0" Height="720" ClipToBounds="True">
+            <!-- Width and rounded mask follow the chosen format, set in code. The shadow sits on the rounded frame:
+                 an effect on the masked element would be cast by its square bounds. -->
+            <Border x:Name="CardHost" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,86,0,0" Height="720"
+                    CornerRadius="28" Background="#140F2E">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="80" ShadowDepth="20" Direction="270" Opacity="0.55" />
                 </Border.Effect>
-                <Viewbox x:Name="CardBox" Stretch="Uniform" />
+                <Border x:Name="CardClip">
+                    <Viewbox x:Name="CardBox" Stretch="Uniform" />
+                </Border>
             </Border>
             <Grid VerticalAlignment="Top" Margin="150,850,150,0">
                 <StackPanel x:Name="Side" HorizontalAlignment="Left" VerticalAlignment="Center">
