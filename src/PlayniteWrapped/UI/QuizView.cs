@@ -26,7 +26,7 @@ namespace PlayniteWrapped.UI
         private readonly StackPanel body = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(150, 0, 150, 0) };
         private readonly List<Button> choiceButtons = new List<Button>();
         private IReadOnlyList<QuizQuestion> questions;
-        private int index, score;
+        private int index, score, cursor = -1; // cursor: choice picked with arrows or a controller
         private bool answered, finished;
         private Button next;
 
@@ -56,6 +56,7 @@ namespace PlayniteWrapped.UI
         {
             var q = questions[index];
             answered = false;
+            cursor = -1;
             body.Children.Clear();
             choiceButtons.Clear();
             if (q.Game.HasValue) setBackdrop(lib.Find(q.Game.Value));
@@ -109,6 +110,7 @@ namespace PlayniteWrapped.UI
             {
                 var b = choiceButtons[i];
                 b.IsHitTestVisible = false;
+                b.Effect = null;
                 if (i == q.Answer) { b.Background = new SolidColorBrush(Good); b.SetResourceReference(ForegroundProperty, "Ink"); }
                 else if (i == pick) { b.Background = new SolidColorBrush(Wrong); b.SetResourceReference(ForegroundProperty, "Ink"); }
                 else b.Opacity = 0.4;
@@ -170,8 +172,26 @@ namespace PlayniteWrapped.UI
                 : key >= Key.NumPad1 && key <= Key.NumPad4 ? key - Key.NumPad1
                 : key >= Key.A && key <= Key.D ? key - Key.A : -1;
             if (pick >= 0 && pick < choiceButtons.Count) { Answer(pick); return true; }
+            if (!answered && choiceButtons.Count > 0)
+            {
+                var move = key == Key.Left ? -1 : key == Key.Right ? 1 : key == Key.Up ? -2 : key == Key.Down ? 2 : 0;
+                if (move != 0) { MoveCursor(move); return true; }
+                if ((key == Key.Enter || key == Key.Space) && cursor >= 0) { Answer(cursor); return true; }
+            }
             if (key == Key.Enter || key == Key.Right || key == Key.Space) { Advance(); return true; }
             return false;
+        }
+
+        private static readonly System.Windows.Media.Effects.DropShadowEffect Glow =
+            new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.White, ShadowDepth = 0, BlurRadius = 30, Opacity = 0.9 };
+
+        private void MoveCursor(int move)
+        {
+            var next = cursor < 0 ? 0 : cursor + move;
+            if (next < 0 || next >= choiceButtons.Count) return;
+            if (cursor >= 0) choiceButtons[cursor].Effect = null;
+            cursor = next;
+            choiceButtons[cursor].Effect = Glow;
         }
 
         /// <summary>How an argument or a choice reads on screen.</summary>

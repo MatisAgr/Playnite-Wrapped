@@ -41,7 +41,7 @@ namespace PlayniteWrapped.UI
 
         private bool InStory => deck != null;
 
-        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null)
+        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false)
         {
             InitializeComponent();
             this.settings = settings;
@@ -60,7 +60,9 @@ namespace PlayniteWrapped.UI
             // Safety net: an exception thrown by Wrapped's own code while this window is open shows a message
             // here instead of reaching Playnite's crash handler.
             Dispatcher.UnhandledException += OnWrappedException;
-            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); };
+            // Fullscreen mode is driven from the couch: a controller works like the keyboard.
+            var pad = gamepad ? new Gamepad(HandleKey) : null;
+            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); };
             Loaded += async (_, __) =>
             {
                 try { await Open(load, initial); }
@@ -359,27 +361,27 @@ namespace PlayniteWrapped.UI
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            if (e.Key == Key.Escape)
+            if (HandleKey(e.Key)) e.Handled = true;
+            else base.OnPreviewKeyDown(e);
+        }
+
+        /// <summary>Keyboard and controller input: true when the key did something.</summary>
+        private bool HandleKey(Key key)
+        {
+            if (key == Key.Escape)
             {
                 if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else if (picker != null && picker.HelpOpen) picker.CloseHelp(); else Close();
-                e.Handled = true;
-                return;
+                return true;
             }
-            if (!InStory)
+            if (!InStory) return quiz != null ? quiz.HandleKey(key) : picker != null && picker.IsVisible && picker.HandleKey(key);
+            switch (key)
             {
-                e.Handled = quiz != null ? quiz.HandleKey(e.Key) : picker != null && picker.IsVisible && picker.HandleKey(e.Key);
-                if (!e.Handled) base.OnPreviewKeyDown(e);
-                return;
+                case Key.Right: case Key.Enter: Next(); return true;
+                case Key.Space: TogglePause(); return true;
+                case Key.Left: case Key.Back: case Key.PageUp: Previous(); return true;
+                case Key.S: Skip_Click(this, null); return true;
+                default: return false;
             }
-            switch (e.Key)
-            {
-                case Key.Right: case Key.Enter: Next(); break;
-                case Key.Space: TogglePause(); break;
-                case Key.Left: case Key.Back: Previous(); break;
-                case Key.S: Skip_Click(this, null); break;
-                default: base.OnPreviewKeyDown(e); return;
-            }
-            e.Handled = true;
         }
 
         private void Root_MouseDown(object sender, MouseButtonEventArgs e)

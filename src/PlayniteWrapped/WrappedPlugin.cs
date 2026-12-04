@@ -67,7 +67,7 @@ namespace PlayniteWrapped
         {
             try
             {
-                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings, initial) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
+                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
                 window.Show();
                 window.Activate();
             }
