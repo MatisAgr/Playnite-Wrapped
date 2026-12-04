@@ -35,6 +35,7 @@ namespace PlayniteWrapped.UI.Slides
         public override void PlayIn()
         {
             Anim.Reveal(Cover, 100, 0.88, 1300);
+            Audio.Play(Sfx.Reveal, 100);
             Anim.FadeUp(Lead, 500);
             Anim.FadeUp(GameName, 650);
             Anim.FadeUp(Hours, 900, 60);

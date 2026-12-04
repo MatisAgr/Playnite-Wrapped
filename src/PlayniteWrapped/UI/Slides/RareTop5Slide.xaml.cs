@@ -46,7 +46,6 @@ namespace PlayniteWrapped.UI.Slides
                     text.Children.Add(d);
                 }
                 text.Children.Add(Text(game?.Name, "Lead", 24));
-                text.ToolTip = string.IsNullOrWhiteSpace(u.Description) ? u.Name : u.Name + "\n" + u.Description.Trim();
                 Grid.SetColumn(text, 1);
                 row.Children.Add(text);
 

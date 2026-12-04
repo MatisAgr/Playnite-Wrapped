@@ -65,6 +65,7 @@ namespace PlayniteWrapped.UI.Slides
                 var medal = badge.Children[0];
                 medal.Opacity = 0;
                 medal.Restart(OpacityProperty, Anim.To(0, 1, 300, delay, Anim.Soft));
+                Audio.Play(Sfx.Badge, delay);
                 var s = new ScaleTransform();
                 medal.RenderTransform = s;
                 medal.RenderTransformOrigin = new Point(0.5, 0.5);

@@ -106,7 +106,7 @@ namespace PlayniteWrapped.UI
             answered = true;
             var q = questions[index];
             var right = pick == q.Answer;
-            if (right) score++;
+            if (right) { score++; Audio.Play(Sfx.Reveal); }
             for (var i = 0; i < choiceButtons.Count; i++)
             {
                 var b = choiceButtons[i];

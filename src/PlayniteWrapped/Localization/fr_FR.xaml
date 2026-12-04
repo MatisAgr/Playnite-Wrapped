@@ -336,4 +336,7 @@
     <sys:String x:Key="LOCWrapped_Part_MarathonSlide">Ton marathon</sys:String>
     <sys:String x:Key="LOCWrapped_Part_MarathonTop5Slide">Les plus longues sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Trend_Times">{0} fois plus qu'en {1}</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Effets sonores</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Music">Musique</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_MusicHint">Les musiques de tes jeux viennent de l'extension UniPlaySong quand elle est installée ; sinon, une musique générée par Wrapped.</sys:String>
 </ResourceDictionary>

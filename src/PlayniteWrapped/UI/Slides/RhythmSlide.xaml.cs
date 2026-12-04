@@ -44,7 +44,7 @@ namespace PlayniteWrapped.UI.Slides
                 var chip = new Border
                 {
                     CornerRadius = new CornerRadius(22), Padding = new Thickness(20, 6, 20, 8), Margin = new Thickness(4, 18, 0, 0),
-                    HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(Color.FromArgb(0x33, 255, 255, 255)), ToolTip = vs,
+                    HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(Color.FromArgb(0x33, 255, 255, 255)), 
                     Child = DeltaContent(delta)
                 };
                 panel.Children.Add(chip);

@@ -27,7 +27,9 @@ namespace PlayniteWrapped.UI.Slides
             {
                 var g = lib.Find(c.GameId);
                 var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
-                row.Children.Add(CoverTile(g, 60, 6));
+                var cover = CoverTile(g, 60, 6);
+                cover.ToolTip = null; // the name is written beside it
+                row.Children.Add(cover);
                 var t = Text(g?.Name + "  ·  " + Loc.Format("LOCWrapped_Comebacks_Row", Format.Away(c.DaysAway)), "Lead", 30);
                 t.VerticalAlignment = VerticalAlignment.Center;
                 t.Margin = new Thickness(24, 0, 0, 0);

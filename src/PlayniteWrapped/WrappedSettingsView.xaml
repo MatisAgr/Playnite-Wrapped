@@ -4,6 +4,17 @@
     <StackPanel Margin="20">
         <CheckBox IsChecked="{Binding ExcludeHidden}" Content="{DynamicResource LOCWrapped_Settings_ExcludeHidden}" Margin="0,0,0,12" />
         <CheckBox IsChecked="{Binding NotifyNewPeriod}" Content="{DynamicResource LOCWrapped_Settings_NotifyNewPeriod}" Margin="0,0,0,12" />
-        <CheckBox IsChecked="{Binding AutoAdvance}" Content="{DynamicResource LOCWrapped_Settings_AutoAdvance}" />
+        <CheckBox IsChecked="{Binding AutoAdvance}" Content="{DynamicResource LOCWrapped_Settings_AutoAdvance}" Margin="0,0,0,24" />
+        <CheckBox x:Name="Effects" IsChecked="{Binding SoundEffects}" Content="{DynamicResource LOCWrapped_Settings_SoundEffects}" Margin="0,0,0,6" />
+        <DockPanel Margin="24,0,0,18" IsEnabled="{Binding IsChecked, ElementName=Effects}">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding EffectsVolume, StringFormat={}{0} %}" Width="50" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <Slider Minimum="0" Maximum="100" Value="{Binding EffectsVolume}" IsSnapToTickEnabled="True" TickFrequency="5" MaxWidth="320" HorizontalAlignment="Left" Width="320" />
+        </DockPanel>
+        <CheckBox x:Name="MusicOn" IsChecked="{Binding Music}" Content="{DynamicResource LOCWrapped_Settings_Music}" Margin="0,0,0,6" />
+        <DockPanel Margin="24,0,0,6" IsEnabled="{Binding IsChecked, ElementName=MusicOn}">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding MusicVolume, StringFormat={}{0} %}" Width="50" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" IsSnapToTickEnabled="True" TickFrequency="5" MaxWidth="320" HorizontalAlignment="Left" Width="320" />
+        </DockPanel>
+        <TextBlock Text="{DynamicResource LOCWrapped_Settings_MusicHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
     </StackPanel>
 </UserControl>

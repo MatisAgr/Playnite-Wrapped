@@ -46,7 +46,6 @@ namespace PlayniteWrapped.UI.Slides
                 if (Images.Load(rare.IconPath, 256) == null)
                     RareIcon.Child = new Path { Data = AwardIcons.Parse(AwardIcons.Trophy), Stroke = Brushes.White, StrokeThickness = 1.6, Stretch = Stretch.Uniform, Margin = new Thickness(40), StrokeLineJoin = PenLineJoin.Round };
                 RareName.Text = rare.Name;
-                RareCard.ToolTip = UnlockTip(rare, lib);
                 RareGame.Text = lib.Find(rare.GameId)?.Name;
                 RareDesc.Text = rare.Description?.Trim() ?? "";
                 RareDesc.Visibility = string.IsNullOrWhiteSpace(rare.Description) ? Visibility.Collapsed : Visibility.Visible;

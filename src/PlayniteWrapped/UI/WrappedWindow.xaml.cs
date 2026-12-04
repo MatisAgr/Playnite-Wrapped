@@ -62,7 +62,8 @@ namespace PlayniteWrapped.UI
             Dispatcher.UnhandledException += OnWrappedException;
             // Fullscreen mode is driven from the couch: a controller works like the keyboard.
             var pad = gamepad ? new Gamepad(HandleKey) : null;
-            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); };
+            Audio.Start(settings);
+            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
             Loaded += async (_, __) =>
             {
                 try { await Open(load, initial); }
@@ -192,6 +193,8 @@ namespace PlayniteWrapped.UI
             progress = null;
             deck = null;
             current = null;
+            Audio.CancelPending();
+            Audio.Duck(false);
             SlideHost.Children.Clear();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
             picker.BeginAnimation(OpacityProperty, null);
@@ -248,6 +251,8 @@ namespace PlayniteWrapped.UI
             if (!SlideHost.Children.Contains(el)) SlideHost.Children.Add(el);
             current = el;
             userPaused = hoverPaused = false;
+            Audio.CancelPending();
+            Audio.Play(Sfx.Whoosh);
 
             if (slide is SummarySlide && !settings.SeenPeriods.Contains(storyPeriod))
             {
@@ -283,6 +288,7 @@ namespace PlayniteWrapped.UI
         private void UpdateClock()
         {
             PauseButton.Content = userPaused ? "\uE768" : "\uE769";
+            Audio.Duck(InStory && userPaused);
             if (progress == null || !InStory) return;
             var run = settings.AutoAdvance && !userPaused && !hoverPaused && !heldPaused && !slides[deck.Current].Blocking;
             if (run) progress.Resume(progressTarget); else progress.Pause(progressTarget);
@@ -326,6 +332,7 @@ namespace PlayniteWrapped.UI
         private void SetBackdrop(GameInfo game)
         {
             if (game == null || backdropGame == game.Id) return;
+            Audio.Follow(game);
             backdropGame = game.Id;
             var incoming = artAOnTop ? ArtB : ArtA;
             var outgoing = artAOnTop ? ArtA : ArtB;

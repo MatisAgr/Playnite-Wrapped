@@ -12,6 +12,10 @@ namespace PlayniteWrapped
         public bool ExcludeHidden { get; set; } = true;
         public bool NotifyNewPeriod { get; set; } = true;
         public bool AutoAdvance { get; set; } = true;
+        public bool SoundEffects { get; set; } = true;
+        public int EffectsVolume { get; set; } = 50;
+        public bool Music { get; set; } = true;
+        public int MusicVolume { get; set; } = 35;
         public DateTime? LastNotifiedWeek { get; set; }
         public DateTime? LastNotifiedMonth { get; set; }
         public DateTime? LastNotifiedYear { get; set; }
@@ -27,6 +31,10 @@ namespace PlayniteWrapped
             ExcludeHidden = editing.ExcludeHidden;
             NotifyNewPeriod = editing.NotifyNewPeriod;
             AutoAdvance = editing.AutoAdvance;
+            SoundEffects = editing.SoundEffects;
+            EffectsVolume = editing.EffectsVolume;
+            Music = editing.Music;
+            MusicVolume = editing.MusicVolume;
         }
 
         public void EndEdit() => Plugin?.SavePluginSettings(this);

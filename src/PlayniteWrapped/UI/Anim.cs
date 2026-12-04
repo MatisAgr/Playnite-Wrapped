@@ -109,7 +109,12 @@ namespace PlayniteWrapped.UI
             public TextBlock Target;
             public string Format;
 
-            private void Update() => Target.Text = string.Format(Format, Math.Round(Value));
+            private void Update()
+            {
+                var text = string.Format(Format, Math.Round(Value));
+                if (text != Target.Text) Audio.Play(Sfx.Tick);
+                Target.Text = text;
+            }
             protected override Freezable CreateInstanceCore() => new Counter();
         }
     }

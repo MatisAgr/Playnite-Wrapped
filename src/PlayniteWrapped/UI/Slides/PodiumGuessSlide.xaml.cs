@@ -122,7 +122,7 @@ namespace PlayniteWrapped.UI.Slides
             Result.Text = guess.Count < 3 ? ""
                 : score.Points == 6 ? Loc.Get("LOCWrapped_Podium_Perfect")
                 : Loc.Format("LOCWrapped_Podium_Result", score.Exact + score.Misplaced, score.Exact, score.Points);
-            if (animate) Anim.FadeUp(Result, 500);
+            if (animate) { Anim.FadeUp(Result, 500); Audio.Play(Sfx.Reveal); }
             if (Blocking) Unblock();
         }
 
