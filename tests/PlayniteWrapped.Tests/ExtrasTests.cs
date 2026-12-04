@@ -36,21 +36,45 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
-        public void Recommendation_sums_genre_shares_then_breaks_ties_by_score()
+        public void Recommendation_is_the_unplayed_game_closest_to_what_you_play_most()
         {
-            var shooter = G("S", new[] { "Shooter" });
-            var rpg = G("R", new[] { "RPG" });
-            var both = G("Both", new[] { "Shooter", "RPG" });
+            var rpg = G("R", new[] { "RPG", "Open World" });
+            var racer = G("Car", new[] { "Racing" });
+            var likeRpg = G("Like R", new[] { "RPG", "Open World" });
+            var likeRacer = G("Like Car", new[] { "Racing" });
+            var sessions = new[] { B.S(rpg, "2026-03-02 20:00", 600), B.S(racer, "2026-03-03 20:00", 30) };
+
+            var r = B.Calc(March, B.Lib(rpg, racer, likeRpg, likeRacer), sessions);
+            Assert.Equal(likeRpg.Id, r.Recommendation);
+            Assert.Equal(new[] { rpg.Id }, r.RecommendationBecause);
+        }
+
+        [Fact]
+        public void Recommendation_weighs_first_tags_more()
+        {
+            var souls = G("Souls", new[] { "Action" });
+            souls.Tags = new[] { "Souls-like", "Dark Fantasy", "Cute" };
+            var sameTop = G("Same top tag", new[] { "Action" });
+            sameTop.Tags = new[] { "Souls-like", "Puzzle" };
+            var sameLast = G("Same last tag", new[] { "Action" });
+            sameLast.Tags = new[] { "Puzzle", "Cute" };
+
+            var r = B.Calc(March, B.Lib(souls, sameTop, sameLast), B.S(souls, "2026-03-02 20:00", 60));
+            Assert.Equal(sameTop.Id, r.Recommendation);
+        }
+
+        [Fact]
+        public void Recommendation_explains_with_up_to_two_played_games_and_breaks_ties_by_score()
+        {
+            var a = G("A", new[] { "Shooter" });
+            var b = G("B", new[] { "Shooter" });
+            var c = G("C", new[] { "Shooter" });
             var low = G("Low", new[] { "Shooter" }, score: 50);
             var high = G("High", new[] { "Shooter" }, score: 80);
-            var sessions = new[] { B.S(shooter, "2026-03-02 20:00", 60), B.S(rpg, "2026-03-03 20:00", 30) };
-
-            var r = B.Calc(March, B.Lib(shooter, rpg, both, low, high), sessions);
-            Assert.Equal(both.Id, r.Recommendation);
-            Assert.Equal("Shooter", r.RecommendationGenre.Name);
-
-            r = B.Calc(March, B.Lib(shooter, rpg, low, high), sessions);
+            var r = B.Calc(March, B.Lib(a, b, c, low, high),
+                B.S(a, "2026-03-02 20:00", 300), B.S(b, "2026-03-03 20:00", 200), B.S(c, "2026-03-04 20:00", 100));
             Assert.Equal(high.Id, r.Recommendation);
+            Assert.Equal(new[] { a.Id, b.Id }, r.RecommendationBecause);
         }
 
         [Fact]

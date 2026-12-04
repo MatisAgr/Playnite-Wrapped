@@ -79,7 +79,8 @@ namespace PlayniteWrapped.Stats
         public IReadOnlyList<Guid> Backlog { get; set; } = Array.Empty<Guid>();
         public Guid? Recommendation { get; set; }
         /// <summary>The user's genre that best explains the recommendation.</summary>
-        public ShareItem RecommendationGenre { get; set; }
+        /// <summary>Played games the recommendation is most like, strongest first (up to two).</summary>
+        public IReadOnlyList<Guid> RecommendationBecause { get; set; } = Array.Empty<Guid>();
         public IReadOnlyList<ShareItem> Developers { get; set; } = Array.Empty<ShareItem>();
         /// <summary>Highest threshold first.</summary>
         public IReadOnlyList<Milestone> Milestones { get; set; } = Array.Empty<Milestone>();

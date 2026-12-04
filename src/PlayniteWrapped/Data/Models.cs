@@ -42,6 +42,8 @@ namespace PlayniteWrapped.Data
         public string CoverPath { get; set; }
         public string BackgroundPath { get; set; }
         public IReadOnlyList<string> Genres { get; set; } = Array.Empty<string>();
+        /// <summary>In Playnite's order: stores list the most voted tags first.</summary>
+        public IReadOnlyList<string> Tags { get; set; } = Array.Empty<string>();
         public IReadOnlyList<string> Platforms { get; set; } = Array.Empty<string>();
         public string Source { get; set; }
         public DateTime? AddedLocal { get; set; }

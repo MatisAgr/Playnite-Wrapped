@@ -327,4 +327,6 @@
     <sys:String x:Key="LOCWrapped_Help_Installed">Installée</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Absente</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Author">Créé par Tisma</sys:String>
+    <sys:String x:Key="LOCWrapped_And">et</sys:String>
+    <sys:String x:Key="LOCWrapped_Backlog_Because">Car tu as joué à {0}.</sys:String>
 </ResourceDictionary>

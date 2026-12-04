@@ -13,6 +13,7 @@ namespace PlayniteWrapped.Data
             CoverPath = string.IsNullOrEmpty(g.CoverImage) ? null : api.Database.GetFullFilePath(g.CoverImage),
             BackgroundPath = string.IsNullOrEmpty(g.BackgroundImage) ? null : api.Database.GetFullFilePath(g.BackgroundImage),
             Genres = g.Genres?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
+            Tags = g.Tags?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
             Platforms = g.Platforms?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
             Source = g.Source?.Name,
             AddedLocal = g.Added?.ToLocalTime(),

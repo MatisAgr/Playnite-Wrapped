@@ -38,7 +38,8 @@ namespace PlayniteWrapped.UI.Slides
             TryLead.Text = Loc.Get("LOCWrapped_Backlog_TryLead");
             TryCover.Background = ArtCache.CoverBrush(pick);
             TryName.Text = pick.Name;
-            TryWhy.Text = Loc.Format("LOCWrapped_Backlog_Reason", Format.Percent(r.RecommendationGenre.Fraction), r.RecommendationGenre.Name);
+            var because = r.RecommendationBecause.Select(id => lib.Find(id)?.Name).Where(n => n != null).ToList();
+            TryWhy.Text = because.Count == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Because", string.Join(" " + Loc.Get("LOCWrapped_And") + " ", because));
         }
 
         public override void PlayIn()

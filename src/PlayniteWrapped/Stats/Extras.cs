@@ -38,19 +38,15 @@ namespace PlayniteWrapped.Stats
             r.Backlog = owned.Where(g => !everSec.ContainsKey(g.Id) && g.Playtime == TimeSpan.Zero)
                 .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).Select(g => g.Id).ToList();
 
-            var shares = r.Genres.Where(x => x.Name != ShareItem.OtherKey).ToList();
             var played = new HashSet<Guid>(r.PlayedGames);
-            var best = owned
-                .Where(g => !played.Contains(g.Id))
-                .Where(g => TimeSpan.FromSeconds(everSec.TryGetValue(g.Id, out var s) ? s : 0) < RecommendMax && g.Playtime < RecommendMax)
-                .Select(g => new { Game = g, Match = shares.Where(x => g.Genres.Contains(x.Name, StringComparer.OrdinalIgnoreCase)).ToList() })
-                .Where(x => x.Match.Count > 0)
-                .OrderByDescending(x => x.Match.Sum(m => m.Fraction))
-                .ThenByDescending(x => x.Game.Score ?? -1)
-                .ThenBy(x => x.Game.Name, StringComparer.CurrentCultureIgnoreCase)
-                .FirstOrDefault();
-            r.Recommendation = best?.Game.Id;
-            r.RecommendationGenre = best?.Match.OrderByDescending(m => m.Fraction).First();
+            var candidates = owned.Where(g => !played.Contains(g.Id))
+                .Where(g => TimeSpan.FromSeconds(everSec.TryGetValue(g.Id, out var s) ? s : 0) < RecommendMax && g.Playtime < RecommendMax);
+            // The taste profile: every game played for real, weighted by its hours.
+            var liked = everSec.Where(kv => kv.Value >= RecommendMax.TotalSeconds / 4).Select(kv => lib.Find(kv.Key)).Where(g => g != null)
+                .ToDictionary(g => g, g => everSec[g.Id]);
+            var pick = Recommender.Best(candidates, liked);
+            r.Recommendation = pick?.Game.Id;
+            r.RecommendationBecause = pick?.Because ?? (IReadOnlyList<Guid>)Array.Empty<Guid>();
         }
 
         private static void Studios(WrappedReport r, List<Session> inPeriod, LibraryView lib)
