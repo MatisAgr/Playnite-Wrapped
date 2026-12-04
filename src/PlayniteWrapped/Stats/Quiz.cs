@@ -229,6 +229,53 @@ namespace PlayniteWrapped.Stats
                 var pool = d.ByYear[y].Keys.Concat(d.Top.Take(10)).Cast<object>();
                 return Q("FirstGameOfYear", first.GameId, pool, r, args: new object[] { y.ToString() }, explain: new object[] { first.GameId, first.StartLocal.Date }, game: first.GameId);
             },
+            ["MorningGame"] = (d, r) => TopWhere("MorningGame", s => s.StartLocal.Hour >= 5 && s.StartLocal.Hour < 12, d, r),
+            ["WeekdayGame"] = (d, r) => TopWhere("WeekdayGame", s => s.StartLocal.DayOfWeek != DayOfWeek.Saturday && s.StartLocal.DayOfWeek != DayOfWeek.Sunday, d, r),
+            ["SummerGame"] = (d, r) => TopWhere("SummerGame", s => s.StartLocal.Month >= 6 && s.StartLocal.Month <= 8, d, r),
+            ["WinterGame"] = (d, r) => TopWhere("WinterGame", s => s.StartLocal.Month == 12 || s.StartLocal.Month <= 2, d, r),
+            ["TopPublisher"] = (d, r) => TopShare("TopPublisher", d, g => g.Publishers, null, r),
+            ["ActiveDays"] = (d, r) => d.ByDay.Count < 10 ? null : Num("ActiveDays", d.ByDay.Count, r),
+            ["GamesThisYear"] = (d, r) => !d.ByYear.TryGetValue(d.NowYear, out var y) || y.Count < 5 ? null
+                : Num("GamesThisYear", y.Count, r, new object[] { d.NowYear.ToString() }),
+            ["HoursThisYear"] = (d, r) =>
+            {
+                if (!d.ByYear.TryGetValue(d.NowYear, out var y) || y.Values.Sum() < 5 * 3600) return null;
+                var h = H(y.Values.Sum());
+                return Q("HoursThisYear", h, Near(h.Hours, r).Select(x => (object)H(x * 3600)), r, args: new object[] { d.NowYear.ToString() }, explain: new object[] { h });
+            },
+            ["BusiestYear"] = (d, r) =>
+            {
+                if (d.ByYear.Count < 2) return null;
+                var best = d.ByYear.OrderByDescending(kv => kv.Value.Values.Sum()).First();
+                var pool = Enumerable.Range(d.NowYear - 6, 7).Concat(d.ByYear.Keys).Select(x => (object)x.ToString());
+                return Q("BusiestYear", best.Key.ToString(), pool, r, explain: new object[] { best.Key.ToString(), H(best.Value.Values.Sum()) });
+            },
+            ["LastLaunched"] = (d, r) =>
+            {
+                var last = new Dictionary<Guid, DateTime>();
+                foreach (var s in d.Sessions) last[s.GameId] = s.StartLocal; // sessions are in time order
+                return Pick4("LastLaunched", d.Top.Take(15), g => last[g].Ticks, d, r, g => new object[] { g, last[g].Date });
+            },
+            ["NewestRelease"] = (d, r) => Pick4("NewestRelease", d.Top.Take(20).Where(g => d.Lib.Find(g).ReleaseYear.HasValue),
+                g => d.Lib.Find(g).ReleaseYear.Value, d, r, g => new object[] { g, d.Lib.Find(g).ReleaseYear.Value.ToString() }),
+            ["LongestAverage"] = (d, r) => Pick4("LongestAverage", d.Top.Take(15).Where(g => d.Count.ContainsKey(g)),
+                g => Five(d.Sec[g] / d.Count[g]).Ticks, d, r, g => new object[] { g, Five(d.Sec[g] / d.Count[g]) }),
+            ["OftenLaunched"] = (d, r) => Pick4("OftenLaunched", d.Top.Take(15).Where(g => d.Count.ContainsKey(g)),
+                g => d.Count[g], d, r, g => new object[] { g, d.Count[g] }),
+            ["FirstUnlock"] = (d, r) =>
+            {
+                var first = d.Unlocks.OrderBy(u => u.UnlockLocal).FirstOrDefault();
+                if (first == null) return null;
+                var pool = d.Unlocks.Select(u => u.GameId).Distinct().Concat(d.Top.Take(10)).Cast<object>();
+                return Q("FirstUnlock", first.GameId, pool, r, explain: new object[] { first.GameId, first.Name, first.UnlockLocal.Date }, game: first.GameId);
+            },
+            ["LongestBreak"] = (d, r) =>
+            {
+                var days = d.ByDay.Keys.OrderBy(x => x).ToList();
+                var gap = 0;
+                for (var i = 1; i < days.Count; i++) gap = Math.Max(gap, (days[i] - days[i - 1]).Days - 1);
+                return gap < 3 ? null : Num("LongestBreak", gap, r);
+            },
         };
 
         public static IReadOnlyList<string> Keys => Templates.Keys.ToList();
@@ -302,10 +349,10 @@ namespace PlayniteWrapped.Stats
             return Q(key, best.Key, Others(d), r, explain: new object[] { best.Key, H(best.Value) }, game: best.Key);
         }
 
-        private static QuizQuestion Num(string key, int value, Random r)
+        private static QuizQuestion Num(string key, int value, Random r, object[] args = null)
         {
             var pool = Near(value, r).Select(x => (int)Math.Round(x)).Where(x => x > 0).Concat(new[] { value + 1, value + 2, value - 1, value + 3 }.Where(x => x > 0));
-            return Q(key, value, pool.Cast<object>(), r, explain: new object[] { value });
+            return Q(key, value, pool.Cast<object>(), r, args, explain: new object[] { value });
         }
 
         private static IEnumerable<object> Others(QuizData d) => d.Top.Skip(1).Take(8).Cast<object>();

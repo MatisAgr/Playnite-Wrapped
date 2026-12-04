@@ -47,9 +47,9 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
-        public void There_are_at_least_thirty_templates()
+        public void There_are_at_least_forty_five_templates()
         {
-            Assert.True(Quiz.Keys.Count >= 30);
+            Assert.True(Quiz.Keys.Count >= 45, Quiz.Keys.Count + " templates");
         }
 
         [Fact]
