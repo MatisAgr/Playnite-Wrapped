@@ -8,11 +8,18 @@ using PlayniteWrapped.Stats;
 
 namespace PlayniteWrapped.UI
 {
+    /// <summary>The sheet's main button: what it says and what it does.</summary>
+    public sealed class SheetAction
+    {
+        public string Label { get; set; }
+        public Action Run { get; set; }
+    }
+
     /// <summary>A game's sheet over the slide: its period numbers and a way to Playnite. A click outside the card closes it.</summary>
     public static class GameSheet
     {
         /// <param name="stat">The game's period stats; null when it was not played in the period.</param>
-        public static FrameworkElement Build(GameInfo g, GameStat stat, Action close, Action showInPlaynite)
+        public static FrameworkElement Build(GameInfo g, GameStat stat, Action close, SheetAction action)
         {
             var text = new StackPanel { Margin = new Thickness(56, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var name = Text(g.Name, "Headline", 58);
@@ -37,7 +44,7 @@ namespace PlayniteWrapped.UI
                 if (g.Playtime > TimeSpan.Zero) text.Children.Add(Text(Loc.Format("LOCWrapped_Sheet_AllTime", Format.HoursShort(g.Playtime)), "Lead", 28));
             }
 
-            var show = Button(Loc.Get("LOCWrapped_Sheet_Show"), (_, __) => showInPlaynite());
+            var show = Button(action.Label, (_, __) => action.Run());
             show.SetResourceReference(Control.BackgroundProperty, "Paper");
             show.SetResourceReference(Control.ForegroundProperty, "Ink");
             var back = Button(Loc.Get("LOCWrapped_Sheet_Close"), (_, __) => close());

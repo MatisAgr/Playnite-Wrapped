@@ -8,7 +8,11 @@ namespace PlayniteWrapped.Stats
 {
     public enum Chronotype { NightOwl, EarlyBird, Balanced }
 
-    public enum PlayerProfile { Adventurer, Strategist, Competitor, Builder, Retro, Eclectic }
+    public enum PlayerProfile
+    {
+        Adventurer, Strategist, Competitor, Builder, Retro, Eclectic,
+        Loyal, Racer, Athlete, Fighter, Sharpshooter, Survivor, Acrobat, Musician, Storyteller, Thinker,
+    }
 
     public sealed class ShareItem
     {
@@ -26,9 +30,19 @@ namespace PlayniteWrapped.Stats
 
         private static readonly KeyValuePair<PlayerProfile, Regex>[] ProfileRules =
         {
+            // The specific families first: "Action RPG" is an adventure, "Racing" is not a sport.
+            Rule(PlayerProfile.Racer, "racing|driving"),
+            Rule(PlayerProfile.Athlete, "sport"),
+            Rule(PlayerProfile.Fighter, "fight|beat"),
+            Rule(PlayerProfile.Sharpshooter, "shoot|fps"),
+            Rule(PlayerProfile.Survivor, "horror|survival"),
+            Rule(PlayerProfile.Acrobat, "platform"),
+            Rule(PlayerProfile.Musician, "music|rhythm"),
+            Rule(PlayerProfile.Storyteller, "novel|point|narrative|interactive"),
+            Rule(PlayerProfile.Thinker, "puzzle"),
             Rule(PlayerProfile.Adventurer, "rpg|role|adventure|action"),
-            Rule(PlayerProfile.Strategist, "strateg|tactic|puzzle|turn"),
-            Rule(PlayerProfile.Competitor, "shoot|fight|sport|racing|moba|battle"),
+            Rule(PlayerProfile.Strategist, "strateg|tactic|turn"),
+            Rule(PlayerProfile.Competitor, "moba|battle"),
             Rule(PlayerProfile.Builder, "simul|sandbox|build|manage|craft"),
         };
 
@@ -78,7 +92,7 @@ namespace PlayniteWrapped.Stats
             r.Genres = Top(genres);
             r.Platforms = Top(platforms);
             r.Sources = Top(sources);
-            r.Profile = Profile(r.Genres, known == 0 ? 0 : emulated / known);
+            r.Profile = Profile(r.Genres, known == 0 ? 0 : emulated / known, r.TopGames.FirstOrDefault()?.Share ?? 0);
         }
 
         internal static void Split(Dictionary<string, double> into, IEnumerable<string> names, double seconds)
@@ -120,9 +134,10 @@ namespace PlayniteWrapped.Stats
             }
         }
 
-        private static PlayerProfile Profile(IReadOnlyList<ShareItem> genres, double emulatedShare)
+        private static PlayerProfile Profile(IReadOnlyList<ShareItem> genres, double emulatedShare, double topGameShare)
         {
             if (emulatedShare > 0.5) return PlayerProfile.Retro;
+            if (topGameShare > 0.6) return PlayerProfile.Loyal;
             var top = genres.FirstOrDefault(g => g.Name != ShareItem.OtherKey);
             if (top == null || top.Fraction < 0.25) return PlayerProfile.Eclectic;
             foreach (var rule in ProfileRules)

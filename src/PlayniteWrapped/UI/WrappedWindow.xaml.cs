@@ -66,6 +66,8 @@ namespace PlayniteWrapped.UI
             // Fullscreen mode is driven from the couch: a controller works like the keyboard.
             var pad = gamepad ? new Gamepad(HandleKey) : null;
             Audio.Start(settings);
+            // Hand the focus back before closing: after the close Windows may pick any other window instead of Playnite.
+            Closing += (_, __) => Owner?.Activate();
             Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
             Loaded += async (_, __) =>
             {
@@ -195,13 +197,16 @@ namespace PlayniteWrapped.UI
         private WrappedReport storyReport;
 
         // The click that opened it already paused the story; closing leaves it paused.
-        private void OpenSheet(GameInfo g)
+        private void OpenSheet(GameInfo g, SheetAction action)
         {
             if (!InStory) return;
             userPaused = true;
             UpdateClock();
             SheetHost.Children.Clear();
-            SheetHost.Children.Add(GameSheet.Build(g, storyReport.Games.FirstOrDefault(x => x.GameId == g.Id), CloseSheet, () => ShowInPlaynite(g.Id)));
+            action = action ?? new SheetAction { Label = Loc.Get("LOCWrapped_Sheet_Show"), Run = () => ShowInPlaynite(g.Id) };
+            var run = action.Run;
+            action.Run = () => { CloseSheet(); run(); };
+            SheetHost.Children.Add(GameSheet.Build(g, storyReport.Games.FirstOrDefault(x => x.GameId == g.Id), CloseSheet, action));
         }
 
         private void CloseSheet() => SheetHost.Children.Clear();
@@ -210,9 +215,7 @@ namespace PlayniteWrapped.UI
         {
             try { Playnite.SDK.API.Instance.MainView.SelectGame(id); }
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Could not select the game in Playnite"); }
-            var owner = Owner;
             Close(); // Wrapped is owned by Playnite's window and would stay in front of it
-            owner?.Activate(); // otherwise Windows may bring up any other window
         }
 
         private void StopStory()

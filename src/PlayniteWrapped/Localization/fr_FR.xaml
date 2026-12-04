@@ -394,4 +394,24 @@
     <sys:String x:Key="LOCWrapped_Fact_Eggs">Assez pour cuire {0} œufs à la coque.</sys:String>
     <sys:String x:Key="LOCWrapped_Fact_Heartbeats">Pendant ce temps, ton cœur a battu environ {0} fois.</sys:String>
     <sys:String x:Key="LOCWrapped_Fact_Titanic">Ou {0} fois Titanic, générique compris.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Loyal">Le Fidèle</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Loyal_Desc">Un jeu, un seul, et tu lui as tout donné.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Racer">Le Pilote</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Racer_Desc">Le pied au plancher, toujours en quête du meilleur tour.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Athlete">L'Athlète</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Athlete_Desc">Le terrain, le chrono, la gagne.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Fighter">Le Bagarreur</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Fighter_Desc">Les combos dans les doigts, jamais un round de repos.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Sharpshooter">Le Tireur d'élite</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Sharpshooter_Desc">Viser juste, tirer le premier.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Survivor">Le Survivant</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Survivor_Desc">Peur du noir ? Pas toi.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Acrobat">L'Acrobate</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Acrobat_Desc">Un saut de trop ne te fait pas peur.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Musician">Le Mélomane</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Musician_Desc">Tu joues en rythme, et ça s'entend.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Storyteller">Le Lecteur</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Storyteller_Desc">Ce qui compte, c'est l'histoire.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Thinker">Le Cerveau</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Thinker_Desc">Aucune énigme ne te résiste longtemps.</sys:String>
 </ResourceDictionary>

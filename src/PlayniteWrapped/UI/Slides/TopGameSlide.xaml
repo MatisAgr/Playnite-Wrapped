@@ -17,7 +17,7 @@
             </Border>
             <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,120,0">
                 <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
-                <TextBlock x:Name="GameName" Style="{DynamicResource Headline}" FontSize="104" LineHeight="104" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" MaxHeight="216" />
+                <TextBlock x:Name="GameName" Style="{DynamicResource Headline}" FontSize="104" LineHeight="104" Margin="0,20,0,0" TextTrimming="CharacterEllipsis" MaxHeight="216" />
                 <TextBlock x:Name="Hours" Style="{DynamicResource Hero}" FontSize="250" LineHeight="230" Margin="0,24,0,0" />
                 <TextBlock x:Name="Detail" Style="{DynamicResource Lead}" />
             </StackPanel>

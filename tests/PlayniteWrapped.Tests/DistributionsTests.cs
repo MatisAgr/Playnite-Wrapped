@@ -89,10 +89,41 @@ namespace PlayniteWrapped.Tests
         [Fact]
         public void Profile_follows_top_genre_or_eclectic()
         {
-            var rpg = B.Game("R", genres: new[] { "Role-playing (RPG)" });
-            Assert.Equal(PlayerProfile.Adventurer, B.Calc(March, B.Lib(rpg), B.S(rpg, "2026-03-02 20:00", 60)).Profile);
-            var odd = B.Game("O", genres: new[] { "Visual Novel" });
-            Assert.Equal(PlayerProfile.Eclectic, B.Calc(March, B.Lib(odd), B.S(odd, "2026-03-02 20:00", 60)).Profile);
+            Assert.Equal(PlayerProfile.Adventurer, ProfileOf("Role-playing (RPG)"));
+            Assert.Equal(PlayerProfile.Eclectic, ProfileOf("Card Game"));
+        }
+
+        [Fact]
+        public void Profile_names_the_genre_family()
+        {
+            Assert.Equal(PlayerProfile.Racer, ProfileOf("Racing"));
+            Assert.Equal(PlayerProfile.Athlete, ProfileOf("Sport"));
+            Assert.Equal(PlayerProfile.Fighter, ProfileOf("Fighting"));
+            Assert.Equal(PlayerProfile.Sharpshooter, ProfileOf("Shooter"));
+            Assert.Equal(PlayerProfile.Survivor, ProfileOf("Horror"));
+            Assert.Equal(PlayerProfile.Acrobat, ProfileOf("Platform"));
+            Assert.Equal(PlayerProfile.Musician, ProfileOf("Music"));
+            Assert.Equal(PlayerProfile.Storyteller, ProfileOf("Visual Novel"));
+            Assert.Equal(PlayerProfile.Thinker, ProfileOf("Puzzle"));
+            Assert.Equal(PlayerProfile.Strategist, ProfileOf("Strategy"));
+            Assert.Equal(PlayerProfile.Competitor, ProfileOf("MOBA"));
+            Assert.Equal(PlayerProfile.Builder, ProfileOf("Simulator"));
+        }
+
+        [Fact]
+        public void One_game_over_sixty_percent_of_the_time_is_the_loyal_profile()
+        {
+            var main = B.Game("Main", genres: new[] { "Racing" });
+            var side = B.Game("Side", genres: new[] { "Racing" });
+            Assert.Equal(PlayerProfile.Loyal, B.Calc(March, B.Lib(main, side), B.S(main, "2026-03-02 20:00", 70), B.S(side, "2026-03-03 20:00", 30)).Profile);
+        }
+
+        // Two games of the same genre, half the time each: the genre decides, not one game.
+        private static PlayerProfile ProfileOf(string genre)
+        {
+            var a = B.Game("A", genres: new[] { genre });
+            var b = B.Game("B", genres: new[] { genre });
+            return B.Calc(March, B.Lib(a, b), B.S(a, "2026-03-02 20:00", 60), B.S(b, "2026-03-03 20:00", 60)).Profile;
         }
 
         [Fact]

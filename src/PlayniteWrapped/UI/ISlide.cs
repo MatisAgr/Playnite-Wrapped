@@ -17,7 +17,7 @@ namespace PlayniteWrapped.UI
         event Action Unblocked;
         /// <summary>The user started exploring the slide: the story pauses until they resume or move on.</summary>
         event Action PauseRequested;
-        /// <summary>A cover was clicked: the window shows that game's sheet.</summary>
-        event Action<GameInfo> GameOpened;
+        /// <summary>A cover was clicked: the window shows that game's sheet, with the slide's own main button when it gives one.</summary>
+        event Action<GameInfo, SheetAction> GameOpened;
     }
 }

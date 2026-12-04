@@ -22,7 +22,7 @@
                 <StackPanel x:Name="Legend" Margin="0,30,0,0" />
                 <StackPanel x:Name="ProfileBox" Margin="0,70,0,0">
                     <TextBlock x:Name="ProfileLead" Style="{DynamicResource Lead}" />
-                    <TextBlock x:Name="ProfileName" Style="{DynamicResource Hero}" FontSize="140" LineHeight="136" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ProfileName" Style="{DynamicResource Hero}" FontSize="140" LineHeight="136" Margin="0,40,0,0" TextWrapping="Wrap" />
                     <TextBlock x:Name="ProfileDesc" Style="{DynamicResource Lead}" Foreground="{DynamicResource Paper}" Margin="0,12,0,0" />
                 </StackPanel>
             </StackPanel>

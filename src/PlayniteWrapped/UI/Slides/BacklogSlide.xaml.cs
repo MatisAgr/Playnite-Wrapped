@@ -20,7 +20,7 @@ namespace PlayniteWrapped.UI.Slides
             // The card shows one idea at a time: the click opens whichever is on screen.
             TryCover.Cursor = System.Windows.Input.Cursors.Hand;
             TryCover.MouseLeftButtonDown += (_, e) => e.Handled = true;
-            TryCover.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (ideas.Count > 0) OpenGame(lib.Find(ideas[current].GameId)); };
+            TryCover.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (ideas.Count > 0) OpenGame(lib.Find(ideas[current].GameId), new SheetAction { Label = Loc.Get("LOCWrapped_Backlog_Later"), Run = SetAside }); };
         }
 
         public override bool HasData(WrappedReport r) => r.Backlog.Count > 0 || r.Recommendation.HasValue;
@@ -75,8 +75,10 @@ namespace PlayniteWrapped.UI.Slides
             Anim.Reveal(TryCover, 0, 0.85, 500);
         }
 
+        private void Later_Click(object sender, RoutedEventArgs e) => SetAside();
+
         // Tags the game in Playnite, so the next Wrapped (and this one, if reopened) leaves it out.
-        private void Later_Click(object sender, RoutedEventArgs e)
+        private void SetAside()
         {
             if (ideas.Count == 0) return;
             try

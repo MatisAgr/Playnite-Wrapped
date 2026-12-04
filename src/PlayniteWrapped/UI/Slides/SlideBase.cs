@@ -29,7 +29,7 @@ namespace PlayniteWrapped.UI.Slides
         }
 
         /// <summary>Asks the window to show a game's sheet over the slide.</summary>
-        public event Action<GameInfo> GameOpened;
+        public event Action<GameInfo, SheetAction> GameOpened;
 
         /// <summary>A click on the element opens the game's sheet; the hand cursor also gives it the hover glow.</summary>
         protected T Opens<T>(T element, GameInfo g) where T : FrameworkElement
@@ -42,7 +42,7 @@ namespace PlayniteWrapped.UI.Slides
             return element;
         }
 
-        protected void OpenGame(GameInfo g) { if (g != null) GameOpened?.Invoke(g); }
+        protected void OpenGame(GameInfo g, SheetAction action = null) { if (g != null) GameOpened?.Invoke(g, action); }
 
         protected Border CoverTile(GameInfo g, double width, double radius = 10, bool opens = true)
         {

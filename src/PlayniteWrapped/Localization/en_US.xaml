@@ -394,4 +394,24 @@
     <sys:String x:Key="LOCWrapped_Fact_Eggs">Enough to soft-boil {0} eggs.</sys:String>
     <sys:String x:Key="LOCWrapped_Fact_Heartbeats">Meanwhile, your heart beat about {0} times.</sys:String>
     <sys:String x:Key="LOCWrapped_Fact_Titanic">Or {0} viewings of Titanic, credits included.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Loyal">The Loyal One</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Loyal_Desc">One game, just one, and you gave it everything.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Racer">The Racer</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Racer_Desc">Pedal to the metal, always chasing the best lap.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Athlete">The Athlete</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Athlete_Desc">The pitch, the clock, the win.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Fighter">The Brawler</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Fighter_Desc">Combos at your fingertips, never a round off.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Sharpshooter">The Sharpshooter</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Sharpshooter_Desc">Aim true, shoot first.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Survivor">The Survivor</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Survivor_Desc">Afraid of the dark? Not you.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Acrobat">The Acrobat</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Acrobat_Desc">One jump too many doesn't scare you.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Musician">The Music Lover</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Musician_Desc">You play to the beat, and it shows.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Storyteller">The Reader</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Storyteller_Desc">What matters is the story.</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Thinker">The Brain</sys:String>
+    <sys:String x:Key="LOCWrapped_Profile_Thinker_Desc">No puzzle holds out for long.</sys:String>
 </ResourceDictionary>
