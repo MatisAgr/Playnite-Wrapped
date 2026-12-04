@@ -49,6 +49,8 @@ namespace PlayniteWrapped.UI
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
+            MuteButton.ToolTip = Loc.Get("LOCWrapped_Mute_Tip");
+            ShowMute();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
             SlideHost.AddHandler(ToolTipClosingEvent, new ToolTipEventHandler((_, __) => { hoverPaused = false; UpdateClock(); }));
@@ -329,6 +331,17 @@ namespace PlayniteWrapped.UI
 
         private void Pause_Click(object sender, RoutedEventArgs e) => TogglePause();
 
+        private void Mute_Click(object sender, RoutedEventArgs e) => ToggleMute();
+
+        private void ToggleMute()
+        {
+            settings.Muted = !settings.Muted;
+            settings.Plugin?.SavePluginSettings(settings);
+            ShowMute();
+        }
+
+        private void ShowMute() => MuteButton.Content = settings.Muted ? "\uE74F" : "\uE767";
+
         private void SetBackdrop(GameInfo game)
         {
             if (game == null || backdropGame == game.Id) return;
@@ -380,6 +393,7 @@ namespace PlayniteWrapped.UI
                 if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else if (picker != null && picker.HelpOpen) picker.CloseHelp(); else Close();
                 return true;
             }
+            if (key == Key.M) { ToggleMute(); return true; }
             if (!InStory) return quiz != null ? quiz.HandleKey(key) : picker != null && picker.IsVisible && picker.HandleKey(key);
             switch (key)
             {

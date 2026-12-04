@@ -16,6 +16,8 @@ namespace PlayniteWrapped
         public int EffectsVolume { get; set; } = 50;
         public bool Music { get; set; } = true;
         public int MusicVolume { get; set; } = 35;
+        /// <summary>The mute button in the Wrapped window: silences effects and music, remembered between sessions.</summary>
+        public bool Muted { get; set; }
         public DateTime? LastNotifiedWeek { get; set; }
         public DateTime? LastNotifiedMonth { get; set; }
         public DateTime? LastNotifiedYear { get; set; }
