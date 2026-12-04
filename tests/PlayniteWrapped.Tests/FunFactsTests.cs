@@ -17,6 +17,12 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void A_count_below_two_is_left_out_since_the_texts_are_plural()
+        {
+            Assert.DoesNotContain(FunFacts.For(TimeSpan.FromHours(4), Year2026), x => x.Key == "ParisMarseille");
+        }
+
+        [Fact]
         public void Moon_trip_needs_at_least_one_full_trip()
         {
             Assert.DoesNotContain(FunFacts.For(TimeSpan.FromHours(50), Year2026), x => x.Key == "Moon");

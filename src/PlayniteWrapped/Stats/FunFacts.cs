@@ -50,8 +50,9 @@ namespace PlayniteWrapped.Stats
             var h = total.TotalHours;
             if (h <= 0) return facts;
 
+            // From 2 up: the texts are plural ("1 trajets" reads wrong in every language).
             foreach (var c in Counts)
-                if (h / c.Value >= 1) facts.Add(new FunFact { Key = c.Key, Value = h / c.Value });
+                if (h / c.Value >= 2) facts.Add(new FunFact { Key = c.Key, Value = h / c.Value });
 
             AddFraction(facts, "PeriodShare", total.TotalDays / period.Days);
             AddFraction(facts, "WalkAroundEarth", h * WalkingKmh / EarthCircumferenceKm);
