@@ -48,5 +48,11 @@ namespace PlayniteWrapped.Tests
         {
             Assert.True(FunFacts.For(TimeSpan.FromHours(500), Year2026).Count >= 8);
         }
+
+        [Fact]
+        public void There_are_at_least_twenty_kinds_of_comparison()
+        {
+            Assert.True(FunFacts.For(TimeSpan.FromHours(1000), Year2026).Count >= 20);
+        }
     }
 }

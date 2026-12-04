@@ -28,6 +28,16 @@ namespace PlayniteWrapped.Stats
             U("IssOrbits", 92.0 / 60),
             U("Sunlight", 8.3 / 60),     // light from the Sun reaches Earth in 8.3 minutes
             U("WorkDays", 7),
+            U("Episodes", 0.75),
+            U("Naps", 20.0 / 60),
+            U("Nights", 8),
+            U("Books", 6),              // a 300-page novel
+            U("TransSiberian", 166),    // Moscow to Vladivostok, about 6 days 22 h
+            U("TourDeFrance", 82),      // the winner's total time, give or take
+            U("ParisMarseille", 3.2),   // by high-speed train
+            U("Eggs", 3.0 / 60),        // soft-boiled
+            U("Heartbeats", 1.0 / 4200), // about 70 beats a minute
+            U("Titanic", 3.25),
         };
 
         private static KeyValuePair<string, double> U(string key, double hours) => new KeyValuePair<string, double>(key, hours);

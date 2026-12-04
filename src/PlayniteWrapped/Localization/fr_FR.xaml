@@ -384,4 +384,14 @@
     <sys:String x:Key="LOCWrapped_Quiz_FirstUnlock_A">{0} : « {1} », le {2}.</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_LongestBreak">Combien de jours a duré ta plus longue pause sans jouer ?</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_LongestBreak_A">{0} jours sans lancer un jeu.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Episodes">Soit {0} épisodes de série de 45 minutes.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Naps">Ou {0} siestes de 20 minutes. Bien mérité.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Nights">L'équivalent de {0} nuits de 8 heures.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Books">Le temps de lire {0} romans de 300 pages.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_TransSiberian">De quoi faire {0} fois Moscou – Vladivostok en Transsibérien.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_TourDeFrance">Plus que le vainqueur du Tour de France sur sa selle, {0} fois.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_ParisMarseille">Soit {0} trajets Paris – Marseille en TGV.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Eggs">Assez pour cuire {0} œufs à la coque.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Heartbeats">Pendant ce temps, ton cœur a battu environ {0} fois.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Titanic">Ou {0} fois Titanic, générique compris.</sys:String>
 </ResourceDictionary>

@@ -384,4 +384,14 @@
     <sys:String x:Key="LOCWrapped_Quiz_FirstUnlock_A">{0}: "{1}", on {2}.</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_LongestBreak">How many days did your longest break from playing last?</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_LongestBreak_A">{0} days without launching a game.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Episodes">That's {0} episodes of a 45-minute series.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Naps">Or {0} twenty-minute naps. Well earned.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Nights">The same as {0} nights of 8 hours' sleep.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Books">Enough to read {0} 300-page novels.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_TransSiberian">Enough to ride the Trans-Siberian from Moscow to Vladivostok {0} times.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_TourDeFrance">Longer than the Tour de France winner spends in the saddle, {0} times over.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_ParisMarseille">That's {0} high-speed train rides from Paris to Marseille.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Eggs">Enough to soft-boil {0} eggs.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Heartbeats">Meanwhile, your heart beat about {0} times.</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_Titanic">Or {0} viewings of Titanic, credits included.</sys:String>
 </ResourceDictionary>
