@@ -48,6 +48,8 @@ namespace PlayniteWrapped.UI.Slides
                 RareName.Text = rare.Name;
                 RareCard.ToolTip = UnlockTip(rare, lib);
                 RareGame.Text = lib.Find(rare.GameId)?.Name;
+                RareDesc.Text = rare.Description?.Trim() ?? "";
+                RareDesc.Visibility = string.IsNullOrWhiteSpace(rare.Description) ? Visibility.Collapsed : Visibility.Visible;
                 RarePercent.Text = rare.GlobalPercent.Value.ToString(rare.GlobalPercent < 1 ? "0.0#" : "0.#") + " %";
                 RarePercentText.Text = Loc.Get("LOCWrapped_Ach_RarePercent");
             }

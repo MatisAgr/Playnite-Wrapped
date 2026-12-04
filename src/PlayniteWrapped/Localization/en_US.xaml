@@ -207,7 +207,7 @@
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Comebacks</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenresProfileSlide">Genres and profile</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenerationSlide">Your generation</sys:String>
-    <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Studios and publishers</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Studios</sys:String>
     <sys:String x:Key="LOCWrapped_Part_PlatformsSlide">Platforms</sys:String>
     <sys:String x:Key="LOCWrapped_Part_HeatmapSlide">When you play</sys:String>
     <sys:String x:Key="LOCWrapped_Part_StreaksSlide">Streaks</sys:String>

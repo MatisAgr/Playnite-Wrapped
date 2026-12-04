@@ -32,6 +32,7 @@
                             <TextBlock x:Name="RareGame" Style="{DynamicResource Lead}" FontSize="30" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
+                    <TextBlock x:Name="RareDesc" Style="{DynamicResource Lead}" FontSize="28" Margin="0,28,0,0" TextWrapping="Wrap" FontStyle="Italic" />
                     <TextBlock x:Name="RarePercent" Style="{DynamicResource Hero}" FontSize="120" LineHeight="116" Margin="0,40,0,0" />
                     <TextBlock x:Name="RarePercentText" Style="{DynamicResource Lead}" FontSize="30" />
                 </StackPanel>

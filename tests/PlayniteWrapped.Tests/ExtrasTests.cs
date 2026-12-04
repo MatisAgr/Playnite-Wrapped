@@ -63,14 +63,13 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
-        public void Studios_split_a_game_time_equally()
+        public void Studios_split_a_game_time_equally_between_developers()
         {
             var a = G("A", devs: new[] { "X", "Y" }, pubs: new[] { "P" });
             var b = G("B", devs: new[] { "X" });
             var r = B.Calc(March, B.Lib(a, b), B.S(a, "2026-03-02 20:00", 60), B.S(b, "2026-03-03 20:00", 30));
             Assert.Equal(new[] { "X", "Y" }, r.Developers.Select(d => d.Name));
             Assert.Equal(TimeSpan.FromMinutes(60), r.Developers[0].Time);
-            Assert.Equal("P", Assert.Single(r.Publishers).Name);
         }
 
         [Fact]

@@ -207,7 +207,7 @@
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Retours en grâce</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenresProfileSlide">Genres et profil</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenerationSlide">Ta génération</sys:String>
-    <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Studios et éditeurs</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Les studios</sys:String>
     <sys:String x:Key="LOCWrapped_Part_PlatformsSlide">Plateformes</sys:String>
     <sys:String x:Key="LOCWrapped_Part_HeatmapSlide">Quand tu joues</sys:String>
     <sys:String x:Key="LOCWrapped_Part_StreaksSlide">Séries</sys:String>

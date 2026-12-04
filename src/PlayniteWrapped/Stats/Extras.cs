@@ -56,23 +56,20 @@ namespace PlayniteWrapped.Stats
         private static void Studios(WrappedReport r, List<Session> inPeriod, LibraryView lib)
         {
             var devs = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-            var pubs = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             foreach (var s in inPeriod)
             {
                 var g = lib.Find(s.GameId);
                 if (g == null) continue;
                 Distributions.Split(devs, g.Developers, s.Seconds);
-                Distributions.Split(pubs, g.Publishers, s.Seconds);
             }
-            r.Developers = Top3(devs);
-            r.Publishers = Top3(pubs);
+            r.Developers = Top(devs, 5);
         }
 
-        private static IReadOnlyList<ShareItem> Top3(Dictionary<string, double> map)
+        private static IReadOnlyList<ShareItem> Top(Dictionary<string, double> map, int count)
         {
             var sum = map.Values.Sum();
             return sum <= 0 ? Array.Empty<ShareItem>()
-                : (IReadOnlyList<ShareItem>)map.OrderByDescending(kv => kv.Value).Take(3)
+                : (IReadOnlyList<ShareItem>)map.OrderByDescending(kv => kv.Value).Take(count)
                     .Select(kv => new ShareItem(kv.Key, TimeSpan.FromSeconds(kv.Value), kv.Value / sum)).ToList();
         }
 

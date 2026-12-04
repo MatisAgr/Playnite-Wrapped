@@ -81,7 +81,6 @@ namespace PlayniteWrapped.Stats
         /// <summary>The user's genre that best explains the recommendation.</summary>
         public ShareItem RecommendationGenre { get; set; }
         public IReadOnlyList<ShareItem> Developers { get; set; } = Array.Empty<ShareItem>();
-        public IReadOnlyList<ShareItem> Publishers { get; set; } = Array.Empty<ShareItem>();
         /// <summary>Highest threshold first.</summary>
         public IReadOnlyList<Milestone> Milestones { get; set; } = Array.Empty<Milestone>();
         public int PreviousMilestoneCount { get; set; }

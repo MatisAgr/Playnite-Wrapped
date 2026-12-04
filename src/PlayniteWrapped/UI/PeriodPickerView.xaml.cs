@@ -310,7 +310,7 @@ namespace PlayniteWrapped.UI
             var github = new Button { Content = "GitHub", Margin = new Thickness(24, 0, 0, 0), FontSize = 24, Padding = new Thickness(28, 12, 28, 12), ToolTip = WrappedPlugin.GitHubUrl };
             github.SetResourceReference(StyleProperty, "Pill");
             github.Click += (_, __) => System.Diagnostics.Process.Start(WrappedPlugin.GitHubUrl);
-            foot.Children.Add(github);
+            if (!string.IsNullOrEmpty(WrappedPlugin.GitHubUrl)) foot.Children.Add(github);
             var close = new Button { Content = Loc.Get("LOCWrapped_Close"), Margin = new Thickness(16, 0, 0, 0), FontSize = 24, Padding = new Thickness(28, 12, 28, 12) };
             close.SetResourceReference(StyleProperty, "Pill");
             close.SetResourceReference(BackgroundProperty, "Paper");
