@@ -66,11 +66,11 @@ Trois blocs, dans cet ordre. Chacun est utilisable dès qu'il est fini.
   - La petite carte actuelle reste à l'écran, et l'export produit la grande.
 - **Sons :** de petits sons générés par le plugin, sans aucun fichier sous droits : passage de slide, révélation, badge, tic du compteur. Ils se coupent dans les réglages, avec un réglage de volume.
 - **Musique :** les musiques de tes jeux via l'extension **UniPlaySong** quand elle est installée (la musique suit le jeu à l'écran). Sinon, une musique générée par le plugin. Lecture en boucle, fondu à l'entrée et à la sortie, volume baissé pendant la pause. *(Retour du 4 décembre : remplace « ton propre fichier ».)*
-- **Export vidéo :** un bouton « Exporter en vidéo » sur le résumé.
+- **Export vidéo :** deux boutons sur le résumé, « Vidéo » et « GIF ».
   - **MP4** : 1080p à 30 images/s, encodé avec **l'encodeur H.264 intégré à Windows** (Media Foundation). Rien n'est téléchargé.
-  - **GIF** : 540 × 960 à 12 images/s. Le fichier sera lourd, et le plugin l'indique avant l'export.
+  - **GIF** : 960 × 540 à 12 images/s, chaque slide coupée à 3 secondes pour garder un fichier partageable.
   - Chaque image est calculée l'une après l'autre, pas filmée en direct. Le rendu est donc fluide même si le PC rame pendant l'export.
-  - Une barre de progression s'affiche, et l'export peut être annulé.
+  - L'export tourne en arrière-plan : une pastille en bas à gauche montre la progression et permet d'annuler. On peut continuer la story, ou fermer Wrapped : une notification Playnite dit quand le fichier est prêt.
   - Les éditions Windows « N » sans le pack média : le plugin le détecte et ne propose alors que le GIF.
 
 ## Bloc D — Retours du 4 décembre 2026
@@ -110,6 +110,8 @@ Déjà fait dans la journée :
 - **Fun facts :** plus de comparaisons (au moins 20).
 - **Multilingue :** en plus du français et de l'anglais : espagnol, allemand, italien et portugais du Brésil. La langue suit celle de Playnite, avec l'anglais en secours.
 - **Export vidéo** du bloc C (MP4 et GIF).
+
+Tout le bloc E est fait. En plus : un guide pour contribuer aux traductions (`docs/TRANSLATING.md`) et un vérificateur (`tools/checkloc.py`).
 
 Pas de release pour l'instant : on continue les fonctionnalités.
 
