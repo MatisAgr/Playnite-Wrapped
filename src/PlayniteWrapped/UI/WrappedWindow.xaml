@@ -51,5 +51,7 @@
                 Content="&#xE8D6;" Click="Music_Click" />
         <Button x:Name="SkipButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="0,0,44,36" Click="Skip_Click" Visibility="Collapsed" />
+        <!-- A game's sheet, over everything while it is open. -->
+        <Grid x:Name="SheetHost" />
     </Grid>
 </Window>

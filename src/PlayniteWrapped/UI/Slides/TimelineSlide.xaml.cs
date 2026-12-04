@@ -66,7 +66,7 @@ namespace PlayniteWrapped.UI.Slides
                 if (lane < 0) lane = Array.IndexOf(lastRight, lastRight.Min());
                 lastRight[lane] = left + CoverW;
 
-                var cover = CoverTile(lib.Find(e.GameId), CoverW, 8);
+                var cover = CoverTile(lib.Find(e.GameId), CoverW, 8, opens: false); // shortcut: the track is dragged, so its covers do not open the sheet
                 cover.ToolTip = $"{lib.Find(e.GameId)?.Name}\n{Format.Day(e.FirstLocal)}";
                 Place(cover, left, Lanes[lane]);
                 var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White };

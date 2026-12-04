@@ -25,6 +25,7 @@ namespace PlayniteWrapped.UI.Slides
             Lead.Text = Format.ByKind("LOCWrapped_TopGame_Lead", r.Period.Kind);
             GameName.Text = Featured?.Name;
             Detail.Text = Loc.Format("LOCWrapped_TopGame_Detail", Format.Percent(top.Share), Format.Count("LOCWrapped_Sessions", top.Sessions));
+            Opens(Cover, Featured);
             var cover = ArtCache.Cover(Featured);
             var accent = ArtCache.Accent(Featured);
             Cover.Background = cover != null

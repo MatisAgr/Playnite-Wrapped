@@ -22,6 +22,20 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Every_played_game_keeps_its_time_and_first_and_last_session_of_the_period()
+        {
+            var a = B.Game("A"); var b = B.Game("B");
+            var r = B.Calc(March, B.Lib(a, b),
+                B.S(a, "2026-02-27 21:00", 60), B.S(a, "2026-03-20 21:00", 30), B.S(a, "2026-03-02 21:00", 60),
+                B.S(b, "2026-03-05 10:00", 10));
+            var ga = Assert.Single(r.Games, g => g.GameId == a.Id);
+            Assert.Equal(TimeSpan.FromMinutes(90), ga.Time);
+            Assert.Equal(new DateTime(2026, 3, 2, 21, 0, 0), ga.FirstLocal);
+            Assert.Equal(new DateTime(2026, 3, 20, 21, 0, 0), ga.LastLocal);
+            Assert.Equal(2, r.Games.Count);
+        }
+
+        [Fact]
         public void Short_sessions_count_time_not_sessions()
         {
             var a = B.Game("A");

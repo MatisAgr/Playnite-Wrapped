@@ -165,6 +165,7 @@ namespace PlayniteWrapped.UI
         private void StartStory(WrappedReport report)
         {
             storyPeriod = report.Period.ToString();
+            storyReport = report;
             slides = new ISlide[]
             {
                 new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(), new MarathonSlide(), new MarathonTop5Slide(),
@@ -178,6 +179,7 @@ namespace PlayniteWrapped.UI
                 var slide = s;
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
+                s.GameOpened += OpenSheet;
             }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();
@@ -190,8 +192,32 @@ namespace PlayniteWrapped.UI
             Show(deck.Current);
         }
 
+        private WrappedReport storyReport;
+
+        // The click that opened it already paused the story; closing leaves it paused.
+        private void OpenSheet(GameInfo g)
+        {
+            if (!InStory) return;
+            userPaused = true;
+            UpdateClock();
+            SheetHost.Children.Clear();
+            SheetHost.Children.Add(GameSheet.Build(g, storyReport.Games.FirstOrDefault(x => x.GameId == g.Id), CloseSheet, () => ShowInPlaynite(g.Id)));
+        }
+
+        private void CloseSheet() => SheetHost.Children.Clear();
+
+        private void ShowInPlaynite(Guid id)
+        {
+            try { Playnite.SDK.API.Instance.MainView.SelectGame(id); }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Could not select the game in Playnite"); }
+            var owner = Owner;
+            Close(); // Wrapped is owned by Playnite's window and would stay in front of it
+            owner?.Activate(); // otherwise Windows may bring up any other window
+        }
+
         private void StopStory()
         {
+            CloseSheet();
             progress?.Stop(progressTarget);
             progress = null;
             deck = null;
@@ -397,6 +423,11 @@ namespace PlayniteWrapped.UI
         /// <summary>Keyboard and controller input: true when the key did something.</summary>
         private bool HandleKey(Key key)
         {
+            if (SheetHost.Children.Count > 0)
+            {
+                if (key == Key.Escape || key == Key.Back || key == Key.Enter) CloseSheet();
+                return true;
+            }
             if (key == Key.Escape)
             {
                 if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else if (picker != null && picker.HelpOpen) picker.CloseHelp(); else Close();

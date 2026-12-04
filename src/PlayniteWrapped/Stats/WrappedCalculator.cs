@@ -54,7 +54,9 @@ namespace PlayniteWrapped.Stats
                 if (counted) { sessionCount++; countedSec += s.Seconds; }
                 if (game == null) continue; // deleted game: counts in the total only
 
-                if (!perGame.TryGetValue(s.GameId, out var gs)) perGame[s.GameId] = gs = new GameStat { GameId = s.GameId };
+                if (!perGame.TryGetValue(s.GameId, out var gs)) perGame[s.GameId] = gs = new GameStat { GameId = s.GameId, FirstLocal = s.StartLocal, LastLocal = s.StartLocal };
+                if (s.StartLocal < gs.FirstLocal) gs.FirstLocal = s.StartLocal;
+                if (s.StartLocal > gs.LastLocal) gs.LastLocal = s.StartLocal;
                 gs.Time += TimeSpan.FromSeconds(s.Seconds);
                 if (counted) gs.Sessions++;
                 if (longest == null || s.Seconds > longest.Seconds) longest = s;
@@ -83,6 +85,7 @@ namespace PlayniteWrapped.Stats
                 Marathons = bestByGame.Values.OrderByDescending(x => x.Seconds).Take(5)
                     .Select(x => new SessionHighlight { GameId = x.GameId, StartLocal = x.StartLocal, Duration = TimeSpan.FromSeconds(x.Seconds) }).ToList(),
                 TopGames = played.Take(5).ToList(),
+                Games = played,
                 PlayedGames = played.Select(g => g.GameId).ToList(),
                 FirstTimeGames = played.Where(g => !playedBefore.Contains(g.GameId)).Select(g => g.GameId).ToList(),
                 AddedGames = lib.Values.Where(g => g.AddedLocal.HasValue && p.Contains(g.AddedLocal.Value) && !(o.ExcludeHidden && g.Hidden))

@@ -33,7 +33,7 @@ namespace PlayniteWrapped.UI.Slides
             foreach (var g in r.CompletedGames.Select(lib.Find).Where(g => g != null).Take(6))
             {
                 var c = new Border { Width = 90, Height = 120, CornerRadius = new CornerRadius(8), Margin = new Thickness(8), Background = ArtCache.CoverBrush(g), ToolTip = g.Name };
-                Completed.Children.Add(c);
+                Completed.Children.Add(Opens(c, g));
             }
 
             var rare = r.RarestUnlock;

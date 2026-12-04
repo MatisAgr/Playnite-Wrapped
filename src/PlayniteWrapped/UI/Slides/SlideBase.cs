@@ -28,10 +28,30 @@ namespace PlayniteWrapped.UI.Slides
             return t;
         }
 
-        protected static Border CoverTile(GameInfo g, double width, double radius = 10) => new Border
+        /// <summary>Asks the window to show a game's sheet over the slide.</summary>
+        public event Action<GameInfo> GameOpened;
+
+        /// <summary>A click on the element opens the game's sheet; the hand cursor also gives it the hover glow.</summary>
+        protected T Opens<T>(T element, GameInfo g) where T : FrameworkElement
         {
-            Width = width, Height = width * 4 / 3, CornerRadius = new CornerRadius(radius),
-            Background = UI.ArtCache.CoverBrush(g), ToolTip = g?.Name
-        };
+            if (g == null) return element;
+            element.Cursor = System.Windows.Input.Cursors.Hand;
+            // Handling the press too keeps the window's press-and-hold pause from starting.
+            element.MouseLeftButtonDown += (_, e) => e.Handled = true;
+            element.MouseLeftButtonUp += (_, e) => { e.Handled = true; OpenGame(g); };
+            return element;
+        }
+
+        protected void OpenGame(GameInfo g) { if (g != null) GameOpened?.Invoke(g); }
+
+        protected Border CoverTile(GameInfo g, double width, double radius = 10, bool opens = true)
+        {
+            var b = new Border
+            {
+                Width = width, Height = width * 4 / 3, CornerRadius = new CornerRadius(radius),
+                Background = UI.ArtCache.CoverBrush(g), ToolTip = g?.Name
+            };
+            return opens ? Opens(b, g) : b;
+        }
     }
 }

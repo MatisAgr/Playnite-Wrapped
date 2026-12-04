@@ -14,7 +14,14 @@ namespace PlayniteWrapped.UI.Slides
     {
         private const int PileCovers = 48;
 
-        public BacklogSlide() { InitializeComponent(); }
+        public BacklogSlide()
+        {
+            InitializeComponent();
+            // The card shows one idea at a time: the click opens whichever is on screen.
+            TryCover.Cursor = System.Windows.Input.Cursors.Hand;
+            TryCover.MouseLeftButtonDown += (_, e) => e.Handled = true;
+            TryCover.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (ideas.Count > 0) OpenGame(lib.Find(ideas[current].GameId)); };
+        }
 
         public override bool HasData(WrappedReport r) => r.Backlog.Count > 0 || r.Recommendation.HasValue;
 
@@ -29,7 +36,7 @@ namespace PlayniteWrapped.UI.Slides
             Share.Text = owned == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Share", Format.Percent(r.Backlog.Count / (double)owned));
             foreach (var g in r.Backlog.Select(lib.Find).Where(g => g?.CoverPath != null).Take(PileCovers))
             {
-                var c = CoverTile(g, 150, 10);
+                var c = CoverTile(g, 150, 10, opens: false); // background texture
                 c.Margin = new Thickness(10);
                 Pile.Children.Add(c);
             }

@@ -53,7 +53,7 @@ namespace PlayniteWrapped.UI.Slides
             foreach (var id in offered)
             {
                 var game = lib.Find(id);
-                var cover = CoverTile(game, CoverW, 14);
+                var cover = CoverTile(game, CoverW, 14, opens: false);
                 var badgeText = new TextBlock { FontSize = 30, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 badgeText.SetResourceReference(TextBlock.FontFamilyProperty, "DisplayFont");
                 var badge = new Border

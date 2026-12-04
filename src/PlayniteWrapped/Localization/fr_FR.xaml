@@ -347,4 +347,11 @@
     <sys:String x:Key="LOCWrapped_Backlog_Next">Autre idée</sys:String>
     <sys:String x:Key="LOCWrapped_Backlog_Later">Mettre de côté</sys:String>
     <sys:String x:Key="LOCWrapped_Backlog_SetAside">Mis de côté ✓</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_InPeriod">sur la période</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_First">Première session : {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Last">Dernière session : {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_NotPlayed">Pas lancé sur la période.</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_AllTime">{0} au total dans Playnite</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Show">Voir dans Playnite</sys:String>
+    <sys:String x:Key="LOCWrapped_Sheet_Close">Fermer</sys:String>
 </ResourceDictionary>

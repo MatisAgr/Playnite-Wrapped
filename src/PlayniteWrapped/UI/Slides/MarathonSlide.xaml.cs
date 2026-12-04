@@ -22,6 +22,7 @@ namespace PlayniteWrapped.UI.Slides
             Featured = lib.Find(l.GameId);
             var art = ArtCache.Cover(Featured);
             Cover.Background = art != null ? new ImageBrush(art) { Stretch = Stretch.UniformToFill } : ArtCache.CoverBrush(Featured);
+            Opens(Cover, Featured);
             Lead.Text = Loc.Get("LOCWrapped_Marathon_Lead");
             Length.Text = Format.Duration(l.Duration);
             GameName.Text = Featured?.Name;

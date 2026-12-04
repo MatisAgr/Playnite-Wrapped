@@ -32,11 +32,11 @@ namespace PlayniteWrapped.UI.Slides
             var w = games.Count <= 2 ? 330 : games.Count <= 6 ? 250 : 190;
             Covers.MaxWidth = games.Count <= 2 ? 2 * (w + 24) : games.Count <= 6 ? 3 * (w + 24) : 4 * (w + 24);
             foreach (var g in games)
-                Covers.Children.Add(new Border
+                Covers.Children.Add(Opens(new Border
                 {
                     Width = w, Height = w * 4 / 3, Margin = new Thickness(12), CornerRadius = new CornerRadius(12),
                     Background = ArtCache.CoverBrush(g), ToolTip = g.Name
-                });
+                }, g));
         }
 
         public override void PlayIn()

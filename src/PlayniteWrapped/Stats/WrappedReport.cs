@@ -10,6 +10,8 @@ namespace PlayniteWrapped.Stats
         public TimeSpan Time { get; set; }
         public int Sessions { get; set; }
         public double Share { get; set; }
+        public DateTime FirstLocal { get; set; }
+        public DateTime LastLocal { get; set; }
     }
 
     public sealed class SessionHighlight
@@ -55,6 +57,8 @@ namespace PlayniteWrapped.Stats
         /// <summary>Each game's longest session, longest first (top 5).</summary>
         public IReadOnlyList<SessionHighlight> Marathons { get; set; } = Array.Empty<SessionHighlight>();
         public IReadOnlyList<GameStat> TopGames { get; set; } = Array.Empty<GameStat>();
+        /// <summary>Every game played in the period, most time first (TopGames is its first five).</summary>
+        public IReadOnlyList<GameStat> Games { get; set; } = Array.Empty<GameStat>();
         /// <summary>Every known game played in the period, most played first.</summary>
         public IReadOnlyList<Guid> PlayedGames { get; set; } = Array.Empty<Guid>();
         public IReadOnlyList<Guid> FirstTimeGames { get; set; } = Array.Empty<Guid>();
