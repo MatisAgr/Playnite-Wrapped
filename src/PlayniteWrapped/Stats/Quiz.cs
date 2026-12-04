@@ -140,7 +140,6 @@ namespace PlayniteWrapped.Stats
             ["TopGenre"] = (d, r) => TopShare("TopGenre", d, g => g.Genres, null, r),
             ["TopPlatform"] = (d, r) => TopShare("TopPlatform", d, g => g.Platforms, FallbackPlatforms, r),
             ["TopDeveloper"] = (d, r) => TopShare("TopDeveloper", d, g => g.Developers, null, r),
-            ["TopPublisher"] = (d, r) => TopShare("TopPublisher", d, g => g.Publishers, null, r),
             ["TopSource"] = (d, r) => TopShare("TopSource", d, g => string.IsNullOrEmpty(g.Source) ? new string[0] : new[] { g.Source }, FallbackSources, r),
             ["NeverLaunched"] = (d, r) =>
             {

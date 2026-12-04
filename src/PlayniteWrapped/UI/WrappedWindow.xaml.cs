@@ -27,6 +27,8 @@ namespace PlayniteWrapped.UI
         private readonly Dictionary<int, Rectangle> progressFills = new Dictionary<int, Rectangle>();
         private LibrarySnapshot snap;
         private PeriodPickerView picker;
+        private QuizView quiz;
+        private CalcOptions opts;
         private IReadOnlyList<ISlide> slides;
         private SlideDeck deck;
         private UIElement current;
@@ -80,10 +82,25 @@ namespace PlayniteWrapped.UI
                         Loc.Get("LOCWrapped_NeedGameActivity_Button"), () => Process.Start(GameActivityUrl)));
                     return;
                 }
-                var opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek };
+                opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek };
                 picker = new PeriodPickerView(snap, opts, FirstDayOfWeek, SetBackdrop, initial);
                 picker.Launch += StartStory;
+                picker.QuizRequested += OpenQuiz;
                 ShowScreen(picker);
+        }
+
+        private void OpenQuiz()
+        {
+            quiz = new QuizView(QuizData.From(snap.Sessions, snap.Achievements, snap.Library, opts), snap.Library, SetBackdrop);
+            quiz.Back += CloseQuiz;
+            ShowScreen(quiz);
+        }
+
+        private void CloseQuiz()
+        {
+            quiz = null;
+            ShowScreen(picker);
+            picker.Refresh(true);
         }
 
         private void OnWrappedException(object sender, DispatcherUnhandledExceptionEventArgs e)
@@ -303,13 +320,13 @@ namespace PlayniteWrapped.UI
         {
             if (e.Key == Key.Escape)
             {
-                if (InStory && picker != null) StopStory(); else Close();
+                if (InStory && picker != null) StopStory(); else if (quiz != null) CloseQuiz(); else Close();
                 e.Handled = true;
                 return;
             }
             if (!InStory)
             {
-                e.Handled = picker != null && picker.IsVisible && picker.HandleKey(e.Key);
+                e.Handled = quiz != null ? quiz.HandleKey(e.Key) : picker != null && picker.IsVisible && picker.HandleKey(e.Key);
                 if (!e.Handled) base.OnPreviewKeyDown(e);
                 return;
             }
