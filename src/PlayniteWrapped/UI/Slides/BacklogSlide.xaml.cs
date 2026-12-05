@@ -30,7 +30,7 @@ namespace PlayniteWrapped.UI.Slides
             var hasPile = r.Backlog.Count > 0;
             Left.Visibility = hasPile ? Visibility.Visible : Visibility.Collapsed;
             Lead.Text = Loc.Get("LOCWrapped_Backlog_Lead");
-            Count.Text = r.Backlog.Count.ToString("N0");
+            Count.Text = r.Backlog.Count.ToString("N0", Loc.Culture);
             Unit.Text = Loc.Get(r.Backlog.Count == 1 ? "LOCWrapped_Backlog_Unit_One" : "LOCWrapped_Backlog_Unit_Many");
             var owned = lib.Values.Count(g => !g.Hidden);
             Share.Text = owned == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Share", Format.Percent(r.Backlog.Count / (double)owned));

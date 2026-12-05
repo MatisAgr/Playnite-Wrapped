@@ -49,11 +49,11 @@ namespace PlayniteWrapped.UI
             var statSize = wide ? 60 : 76;
             var labelSize = wide ? 24 : 30;
             stats.Children.Add(Stat(Format.HoursShort(r.TotalTime), Loc.Get("LOCWrapped_Summary_Played"), statSize, labelSize));
-            stats.Children.Add(Stat(r.DistinctGames.ToString("N0"), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
-            stats.Children.Add(Stat(r.SessionCount.ToString("N0"), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"), statSize, labelSize));
-            stats.Children.Add(Stat(r.ActiveDays.ToString("N0"), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days), statSize, labelSize));
-            if (r.LongestStreakDays > 1) stats.Children.Add(Stat(r.LongestStreakDays.ToString("N0"), Loc.Get("LOCWrapped_Streak_Day_Many"), statSize, labelSize));
-            if (r.UnlockCount > 0) stats.Children.Add(Stat(r.UnlockCount.ToString("N0"), Loc.Get(r.UnlockCount == 1 ? "LOCWrapped_Ach_Unit_One" : "LOCWrapped_Ach_Unit_Many"), statSize, labelSize));
+            stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
+            stats.Children.Add(Stat(r.SessionCount.ToString("N0", Loc.Culture), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"), statSize, labelSize));
+            stats.Children.Add(Stat(r.ActiveDays.ToString("N0", Loc.Culture), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days), statSize, labelSize));
+            if (r.LongestStreakDays > 1) stats.Children.Add(Stat(r.LongestStreakDays.ToString("N0", Loc.Culture), Loc.Get("LOCWrapped_Streak_Day_Many"), statSize, labelSize));
+            if (r.UnlockCount > 0) stats.Children.Add(Stat(r.UnlockCount.ToString("N0", Loc.Culture), Loc.Get(r.UnlockCount == 1 ? "LOCWrapped_Ach_Unit_One" : "LOCWrapped_Ach_Unit_Many"), statSize, labelSize));
 
             var identity = new UniformGrid { Columns = 3 };
             var idSize = wide ? 38 : 48;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PlayniteWrapped.Data;
+using PlayniteWrapped.Localization;
 
 namespace PlayniteWrapped.Stats
 {
@@ -113,7 +114,7 @@ namespace PlayniteWrapped.Stats
                 var rare = d.Unlocks.Where(u => u.GlobalPercent.HasValue).OrderBy(u => u.GlobalPercent).FirstOrDefault();
                 if (rare == null) return null;
                 var pool = d.Unlocks.Select(u => u.GameId).Distinct().Concat(d.Top.Take(10)).Cast<object>();
-                return Q("RarestGame", rare.GameId, pool, r, args: new object[] { rare.Name }, explain: new object[] { rare.GameId, rare.GlobalPercent.Value.ToString("0.#") }, game: rare.GameId);
+                return Q("RarestGame", rare.GameId, pool, r, args: new object[] { rare.Name }, explain: new object[] { rare.GameId, rare.GlobalPercent.Value.ToString("0.#", Loc.Culture) }, game: rare.GameId);
             },
             ["FirstEver"] = (d, r) => Pick4("FirstEver", d.Top.Take(15), g => -d.First[g].Ticks, d, r, g => new object[] { g, d.First[g] }),
             ["LongestSessionGame"] = (d, r) =>

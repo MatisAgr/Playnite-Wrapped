@@ -29,7 +29,7 @@ namespace PlayniteWrapped.UI.Slides
             When.Text = Loc.Format("LOCWrapped_Marathon_When", Format.Day(l.StartLocal), l.StartLocal.ToString("t", Loc.Culture));
             var ratio = r.AverageSession.TotalSeconds > 0 ? l.Duration.TotalSeconds / r.AverageSession.TotalSeconds : 0;
             hasFact = ratio >= 2;
-            Fact.Text = hasFact ? Loc.Format("LOCWrapped_Marathon_Fact", Math.Round(ratio).ToString("N0")) : "";
+            Fact.Text = hasFact ? Loc.Format("LOCWrapped_Marathon_Fact", Math.Round(ratio).ToString("N0", Loc.Culture)) : "";
         }
 
         public override void PlayIn()

@@ -50,7 +50,7 @@ namespace PlayniteWrapped.UI.Slides
                 Grid.SetColumn(text, 1);
                 row.Children.Add(text);
 
-                var pct = Text(u.GlobalPercent.Value.ToString(u.GlobalPercent < 1 ? "0.0#" : "0.#") + " %", "Hero", 72);
+                var pct = Text(u.GlobalPercent.Value.ToString(u.GlobalPercent < 1 ? "0.0#" : "0.#", Loc.Culture) + " %", "Hero", 72);
                 pct.VerticalAlignment = VerticalAlignment.Center;
                 Grid.SetColumn(pct, 2);
                 row.Children.Add(pct);

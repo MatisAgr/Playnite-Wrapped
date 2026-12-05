@@ -39,7 +39,7 @@ namespace PlayniteWrapped.UI.Slides
                 var key = delta >= 0 ? "LOCWrapped_Trend_Up" : "LOCWrapped_Trend_Down";
                 // "8 931 % de plus" reads as noise: past ×4, say how many times more.
                 TrendText.Text = (delta >= 0 ? "▲  " : "▼  ") + (delta >= 3
-                    ? Loc.Format("LOCWrapped_Trend_Times", (r.TotalTime.TotalSeconds / prev.TotalSeconds).ToString("N0"), Format.PreviousLabel(r.Period))
+                    ? Loc.Format("LOCWrapped_Trend_Times", (r.TotalTime.TotalSeconds / prev.TotalSeconds).ToString("N0", Loc.Culture), Format.PreviousLabel(r.Period))
                     : Loc.Format(key, Format.Percent(Math.Abs(delta)), Format.PreviousLabel(r.Period)));
                 var accent = ArtCache.Accent(Featured);
                 Trend.Background = new SolidColorBrush(ArtCache.Mix(accent, Colors.White, 0.35));
@@ -51,8 +51,8 @@ namespace PlayniteWrapped.UI.Slides
         private static string Describe(FunFact f, PeriodKind kind)
         {
             var key = "LOCWrapped_Fact_" + f.Key + (f.Key == "PeriodShare" ? "_" + kind : "");
-            var value = f.IsFraction ? f.Value.ToString(f.Value < 0.1 ? "P1" : "P0")
-                : f.Value >= 10 ? Math.Round(f.Value).ToString("N0") : f.Value.ToString("0.#");
+            var value = f.IsFraction ? f.Value.ToString(f.Value < 0.1 ? "P1" : "P0", Loc.Culture)
+                : f.Value >= 10 ? Math.Round(f.Value).ToString("N0", Loc.Culture) : f.Value.ToString("0.#", Loc.Culture);
             return Loc.Format(key, value);
         }
 

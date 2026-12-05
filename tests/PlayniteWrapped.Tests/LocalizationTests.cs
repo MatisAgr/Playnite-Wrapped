@@ -42,6 +42,18 @@ namespace PlayniteWrapped.Tests
             Assert.Equal(used, PlayniteWrapped.Localization.Loc.Resolve(asked));
 
         [Fact]
+        public void Numbers_are_formatted_in_wrappeds_language_not_windows()
+        {
+            // ToString("N0") alone uses Windows' culture: "1 001" and "0,4 %" in an English Wrapped on a French Windows.
+            var src = Path.Combine(Folder(), "..");
+            var bare = Directory.GetFiles(src, "*.cs", SearchOption.AllDirectories)
+                .SelectMany(f => File.ReadAllLines(f).Select((l, i) => new { f, i, l }))
+                .Where(x => Regex.IsMatch(x.l, "ToString\\((\"[^\"]*\"|[^,()\"]*\\? \"[^\"]*\" : \"[^\"]*\")\\)"))
+                .Select(x => Path.GetFileName(x.f) + ":" + (x.i + 1)).ToList();
+            Assert.True(bare.Count == 0, "Format with Loc.Culture: " + string.Join(", ", bare));
+        }
+
+        [Fact]
         public void Every_slide_has_a_name_for_the_progress_bar()
         {
             // The progress bar's tooltip reads LOCWrapped_Part_<slide class>; a missing one shows the raw key.

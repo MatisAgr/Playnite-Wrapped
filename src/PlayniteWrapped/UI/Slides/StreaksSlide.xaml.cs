@@ -25,7 +25,7 @@ namespace PlayniteWrapped.UI.Slides
             Featured = r.TopGames.Skip(2).Concat(r.TopGames).Select(t => lib.Find(t.GameId)).FirstOrDefault(g => g != null);
             var accent = ArtCache.Mix(ArtCache.Accent(Featured), Colors.White, 0.35);
             Lead.Text = Loc.Get("LOCWrapped_Streak_Lead");
-            Days.Text = r.LongestStreakDays.ToString("N0");
+            Days.Text = r.LongestStreakDays.ToString("N0", Loc.Culture);
             Unit.Text = Loc.Get(r.LongestStreakDays == 1 ? "LOCWrapped_Streak_Day_One" : "LOCWrapped_Streak_Day_Many");
             var start = r.LongestStreakStart ?? r.Period.Start;
             var end = start.AddDays(r.LongestStreakDays - 1);

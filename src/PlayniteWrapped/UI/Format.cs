@@ -38,7 +38,7 @@ namespace PlayniteWrapped.UI
         /// <summary>"3 h 05" or "42 min".</summary>
         public static string Duration(TimeSpan t) => t.TotalMinutes < 60
             ? Loc.Format("LOCWrapped_Duration_M", t > TimeSpan.Zero ? Math.Max(1, (int)Math.Round(t.TotalMinutes)) : 0)
-            : Loc.Format("LOCWrapped_Duration_HM", (int)t.TotalHours, t.Minutes.ToString("00"));
+            : Loc.Format("LOCWrapped_Duration_HM", (int)t.TotalHours, t.Minutes.ToString("00", Loc.Culture));
 
         public static string Day(DateTime d) => d.ToString("dddd d MMMM", C);
         public static string Date(DateTime d) => d.ToString("d MMMM yyyy", C);

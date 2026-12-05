@@ -23,7 +23,7 @@ namespace PlayniteWrapped.UI.Slides
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             Lead.Text = Loc.Get("LOCWrapped_Ach_Lead");
-            Count.Text = r.UnlockCount.ToString("N0");
+            Count.Text = r.UnlockCount.ToString("N0", Loc.Culture);
             Unit.Text = Loc.Get(r.UnlockCount == 1 ? "LOCWrapped_Ach_Unit_One" : "LOCWrapped_Ach_Unit_Many");
             var extra = new List<string>();
             var most = r.MostUnlocksGame.HasValue ? lib.Find(r.MostUnlocksGame.Value) : null;
@@ -49,7 +49,7 @@ namespace PlayniteWrapped.UI.Slides
                 RareGame.Text = lib.Find(rare.GameId)?.Name;
                 RareDesc.Text = rare.Description?.Trim() ?? "";
                 RareDesc.Visibility = string.IsNullOrWhiteSpace(rare.Description) ? Visibility.Collapsed : Visibility.Visible;
-                RarePercent.Text = rare.GlobalPercent.Value.ToString(rare.GlobalPercent < 1 ? "0.0#" : "0.#") + " %";
+                RarePercent.Text = rare.GlobalPercent.Value.ToString(rare.GlobalPercent < 1 ? "0.0#" : "0.#", Loc.Culture) + " %";
                 RarePercentText.Text = Loc.Get("LOCWrapped_Ach_RarePercent");
             }
 

@@ -20,7 +20,7 @@ namespace PlayniteWrapped.UI.Slides
             var firstTime = r.FirstTimeGames.Count > 0;
             var ids = firstTime ? r.FirstTimeGames : r.AddedGames;
             Lead.Text = Loc.Get(firstTime ? "LOCWrapped_Discoveries_Lead" : "LOCWrapped_Discoveries_AddedLead");
-            Count.Text = ids.Count.ToString("N0");
+            Count.Text = ids.Count.ToString("N0", Loc.Culture);
             Detail.Text = Loc.Get(firstTime
                 ? (ids.Count == 1 ? "LOCWrapped_Discoveries_FirstTime_One" : "LOCWrapped_Discoveries_FirstTime_Many")
                 : (ids.Count == 1 ? "LOCWrapped_Discoveries_Added_One" : "LOCWrapped_Discoveries_Added_Many"));

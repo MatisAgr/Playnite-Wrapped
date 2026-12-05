@@ -18,7 +18,7 @@ namespace PlayniteWrapped.UI.Slides
         {
             var count = r.Milestones.Sum(m => m.Games.Count);
             Lead.Text = Loc.Get("LOCWrapped_Milestones_Lead");
-            Count.Text = count.ToString("N0");
+            Count.Text = count.ToString("N0", Loc.Culture);
             Unit.Text = Loc.Get(count == 1 ? "LOCWrapped_Milestones_Unit_One" : "LOCWrapped_Milestones_Unit_Many");
             Vs.Text = Loc.Format("LOCWrapped_Milestones_Vs", r.PreviousMilestoneCount, Format.PreviousLabel(r.Period));
 
