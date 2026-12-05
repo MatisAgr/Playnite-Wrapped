@@ -10,6 +10,8 @@ namespace PlayniteWrapped.Stats
     public struct QuizHours { public double Hours; }
     public struct QuizMonth { public DateTime Start; }
     public struct QuizDays { public int Days; }
+    public struct QuizPercent { public double Share; }
+    public struct QuizHour { public int Hour; }
 
     /// <summary>One question: text and explanation are LOCWrapped_Quiz_{Key} and LOCWrapped_Quiz_{Key}_A.</summary>
     public sealed class QuizQuestion
@@ -40,6 +42,7 @@ namespace PlayniteWrapped.Stats
         public List<Unlock> Unlocks;
         public IReadOnlyDictionary<Guid, int> Totals;
         public List<Guid> Backlog;
+        public int LibraryCount;
         public int NowYear;
 
         public static QuizData From(IReadOnlyList<Session> sessions, AchievementData ach, LibraryView lib, CalcOptions o)
@@ -59,6 +62,7 @@ namespace PlayniteWrapped.Stats
             d.Top = d.Sec.OrderByDescending(kv => kv.Value).Select(kv => kv.Key).ToList();
             d.Unlocks = ach.Unlocks.Where(u => visible(u.GameId)).ToList();
             d.Backlog = lib.Values.Where(g => visible(g.Id) && !d.Sec.ContainsKey(g.Id) && g.Playtime == TimeSpan.Zero).Select(g => g.Id).ToList();
+            d.LibraryCount = lib.Values.Count(g => visible(g.Id));
             return d;
         }
 
@@ -281,6 +285,106 @@ namespace PlayniteWrapped.Stats
                 for (var i = 1; i < days.Count; i++) gap = Math.Max(gap, (days[i] - days[i - 1]).Days - 1);
                 return gap < 3 ? null : Num("LongestBreak", gap, r);
             },
+            ["LongestWait"] = (d, r) => Pick4("LongestWait", d.Top.Take(30).Where(g => Wait(d, g) >= 1),
+                g => Shown(Wait(d, g)), d, r, g => new object[] { g, new QuizDays { Days = Wait(d, g) } }),
+            ["OldAtLaunch"] = (d, r) => Pick4("OldAtLaunch", d.Top.Take(20).Where(g => d.Lib.Find(g).ReleaseYear < d.First[g].Year),
+                g => d.First[g].Year - d.Lib.Find(g).ReleaseYear.Value, d, r,
+                g => new object[] { g, new QuizDays { Days = 365 * (d.First[g].Year - d.Lib.Find(g).ReleaseYear.Value) }, d.Lib.Find(g).ReleaseYear.Value.ToString() }),
+            ["FavoriteReleaseYear"] = (d, r) =>
+            {
+                var byYear = new Dictionary<int, double>();
+                foreach (var kv in d.Sec) { var y = d.Lib.Find(kv.Key).ReleaseYear; if (y.HasValue) QuizData.Add(byYear, y.Value, kv.Value); }
+                if (byYear.Count < 4) return null;
+                var best = byYear.OrderByDescending(kv => kv.Value).First();
+                return Q("FavoriteReleaseYear", best.Key.ToString(), byYear.Keys.Select(y => (object)y.ToString()), r,
+                    explain: new object[] { best.Key.ToString(), H(best.Value) }, note: y => H(byYear[int.Parse((string)y)]));
+            },
+            ["BestScore"] = (d, r) => Pick4("BestScore", d.Top.Take(20).Where(g => d.Lib.Find(g).Score.HasValue),
+                g => d.Lib.Find(g).Score.Value, d, r, g => new object[] { g, d.Lib.Find(g).Score.Value }),
+            ["NeverLaunchedShare"] = (d, r) =>
+            {
+                if (d.Backlog.Count == 0 || d.LibraryCount < 10) return null;
+                var p = (int)Math.Round(100.0 * d.Backlog.Count / d.LibraryCount);
+                var pool = new[] { -20, -12, -6, 6, 12, 20 }.Select(x => p + x).Where(x => x > 0 && x < 100).Select(x => (object)new QuizPercent { Share = x / 100.0 });
+                return Q("NeverLaunchedShare", new QuizPercent { Share = p / 100.0 }, pool, r, explain: new object[] { d.Backlog.Count, d.LibraryCount });
+            },
+            ["EmulatedGame"] = (d, r) =>
+            {
+                var emu = d.Top.Where(g => d.Lib.Find(g).IsEmulated).ToList();
+                if (emu.Count < 4) return null;
+                return Q("EmulatedGame", emu[0], emu.Skip(1).Take(8).Cast<object>(), r, explain: new object[] { emu[0], H(d.Sec[emu[0]]) }, game: emu[0],
+                    note: g => H(d.Sec[(Guid)g]));
+            },
+            ["LoyalCompanion"] = (d, r) =>
+            {
+                var months = d.ByMonth.SelectMany(kv => kv.Value.Keys).GroupBy(g => g).ToDictionary(g => g.Key, g => g.Count());
+                return Pick4("LoyalCompanion", d.Top.Take(15), g => months[g], d, r, g => new object[] { g, months[g] });
+            },
+            ["FirstWeek"] = (d, r) =>
+            {
+                var week = new Dictionary<Guid, double>();
+                foreach (var s in d.Sessions) if (s.StartLocal < d.First[s.GameId].AddDays(7)) QuizData.Add(week, s.GameId, s.Seconds);
+                return Pick4("FirstWeek", d.Top.Take(15), g => H(week[g]).Hours, d, r, g => new object[] { g, H(week[g]) });
+            },
+            ["OneShot"] = (d, r) =>
+            {
+                var n = d.Sessions.GroupBy(s => s.GameId).ToDictionary(g => g.Key, g => g.Count());
+                var once = n.Where(kv => kv.Value == 1).Select(kv => kv.Key).ToList();
+                if (once.Count == 0) return null;
+                var g1 = once[r.Next(once.Count)];
+                return Q("OneShot", g1, d.Top.Take(20).Where(id => n[id] >= 3).Cast<object>(), r, explain: new object[] { g1, d.First[g1].Date }, game: g1,
+                    note: g => n[(Guid)g]);
+            },
+            ["FirstSessionHour"] = (d, r) =>
+            {
+                // A gaming day runs from 5:00 to 5:00: a session after midnight belongs to the evening before.
+                var first = new Dictionary<DateTime, double>();
+                foreach (var s in d.Sessions) // in time order
+                {
+                    var t = s.StartLocal.AddHours(-5);
+                    if (!first.ContainsKey(t.Date)) first[t.Date] = t.TimeOfDay.TotalHours + 5;
+                }
+                if (first.Count < 10) return null;
+                var h = (int)Math.Round(first.Values.Average()) % 24;
+                var pool = new[] { -6, -4, -2, 2, 4, 6 }.Select(x => (object)new QuizHour { Hour = (h + x + 24) % 24 });
+                return Q("FirstSessionHour", new QuizHour { Hour = h }, pool, r, explain: new object[] { new QuizHour { Hour = h } });
+            },
+            ["Holiday"] = (d, r) =>
+            {
+                var day = d.ByDay.Keys.Where(x => x.Month == 12 && (x.Day == 24 || x.Day == 25 || x.Day == 31)).OrderByDescending(x => x).Cast<DateTime?>().FirstOrDefault();
+                if (day == null) return null;
+                var games = d.ByDay[day.Value];
+                var best = games.OrderByDescending(kv => kv.Value).First().Key;
+                // Games also played that day would be right too: they are not offered.
+                return Q("Holiday", best, d.Top.Where(g => !games.ContainsKey(g)).Take(8).Cast<object>(), r, args: new object[] { day.Value },
+                    explain: new object[] { best, H(games[best]) }, game: best);
+            },
+            ["UnlockRecordDay"] = (d, r) =>
+            {
+                var day = d.Unlocks.GroupBy(u => u.UnlockLocal.Date).OrderByDescending(g => g.Count()).FirstOrDefault();
+                if (day == null || day.Count() < 3) return null;
+                var best = day.GroupBy(u => u.GameId).OrderByDescending(g => g.Count()).First();
+                var that = day.Select(u => u.GameId).ToList();
+                var pool = d.Unlocks.Select(u => u.GameId).Distinct().Concat(d.Top.Take(10)).Where(g => !that.Contains(g)).Cast<object>();
+                return Q("UnlockRecordDay", best.Key, pool, r, args: new object[] { day.Key, day.Count() }, explain: new object[] { best.Key, best.Count() }, game: best.Key);
+            },
+            ["FastestUnlocker"] = (d, r) =>
+            {
+                var n = Unlocked(d);
+                Func<Guid, TimeSpan> per = g => Five(d.Sec[g] / n[g]);
+                return Pick4("FastestUnlocker", n.Keys.Where(g => d.Sec.ContainsKey(g) && d.Sec[g] >= 3600), g => -per(g).Ticks, d, r, g => new object[] { g, per(g) });
+            },
+            ["AlmostDone"] = (d, r) =>
+            {
+                var n = Unlocked(d);
+                Func<Guid, int> count = g => { n.TryGetValue(g, out var c); return c; };
+                Func<Guid, double> share = g => Math.Floor(100.0 * count(g) / d.Totals[g]) / 100; // floored: never "100 %" when one is missing
+                var open = d.Totals.Where(kv => kv.Value > 0 && count(kv.Key) < kv.Value && d.Lib.Find(kv.Key) != null).Select(kv => kv.Key).ToList();
+                var best = open.OrderByDescending(share).FirstOrDefault();
+                if (best == Guid.Empty || share(best) < 0.5) return null; // "almost there" must be true
+                return Q("AlmostDone", best, open.Where(g => share(g) < share(best)).Cast<object>(), r,
+                    explain: new object[] { best, new QuizPercent { Share = share(best) } }, game: best, note: g => new QuizPercent { Share = share((Guid)g) });
+            },
         };
 
         public static IReadOnlyList<string> Keys => Templates.Keys.ToList();
@@ -382,6 +486,19 @@ namespace PlayniteWrapped.Stats
         }
 
         private static TimeSpan Five(double seconds) => TimeSpan.FromMinutes(Math.Max(5, Math.Round(seconds / 300) * 5));
+
+        /// <summary>Days between adding a game to the library and its first session; -1 without an added date.</summary>
+        private static int Wait(QuizData d, Guid g)
+        {
+            var added = d.Lib.Find(g).AddedLocal;
+            return added.HasValue ? (d.First[g].Date - added.Value.Date).Days : -1;
+        }
+
+        /// <summary>Days as QuizDays reads them (whole years, then months), so two waits that read the same never compete.</summary>
+        private static int Shown(int days) => days >= 365 ? days / 365 * 365 : days >= 60 ? days / 30 * 30 : days;
+
+        private static Dictionary<Guid, int> Unlocked(QuizData d) =>
+            d.Unlocks.GroupBy(u => u.GameId).ToDictionary(g => g.Key, g => g.Select(u => u.Name).Distinct().Count());
 
         private static int Part(int hour) => hour < 5 ? 3 : hour < 12 ? 0 : hour < 18 ? 1 : 2;
     }

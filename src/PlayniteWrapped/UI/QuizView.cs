@@ -201,6 +201,8 @@ namespace PlayniteWrapped.UI
             if (o is QuizHours) return Format.HoursShort(TimeSpan.FromHours(((QuizHours)o).Hours));
             if (o is QuizMonth) return c.TextInfo.ToTitleCase(((QuizMonth)o).Start.ToString("MMMM yyyy", c));
             if (o is QuizDays) return Format.Away(((QuizDays)o).Days);
+            if (o is QuizPercent) return ((QuizPercent)o).Share.ToString("P0", c);
+            if (o is QuizHour) return DateTime.Today.AddHours(((QuizHour)o).Hour).ToString("t", c);
             if (o is TimeSpan) return Format.Duration((TimeSpan)o);
             if (o is DateTime) return ((DateTime)o).ToString("d MMMM yyyy", c);
             if (o is DayOfWeek) return c.TextInfo.ToTitleCase(c.DateTimeFormat.GetDayName((DayOfWeek)o));

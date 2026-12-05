@@ -31,7 +31,7 @@ smooth, and adds no browser engine to your memory.
   background with progress and Cancel, or a summary card as PNG (landscape or portrait).
 - **Click any cover** for its game sheet: your time on it, sessions, achievements, trailer
   and screenshots, and a button to show it in Playnite.
-- **A 48-question quiz** on your all-time data, with every choice's value shown once you answer.
+- **A 62-question quiz** on your all-time data, with every choice's value shown once you answer.
 - **6 languages**: English, French, Spanish, German, Italian, Brazilian Portuguese.
 
 ## The story
