@@ -226,6 +226,7 @@ namespace PlayniteWrapped.UI
             current = null;
             BuildProgress();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Visible;
+            PlaceSoundButtons(story: true);
             var leaving = picker;
             leaving.IsHitTestVisible = false;
             Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
@@ -351,6 +352,7 @@ namespace PlayniteWrapped.UI
             Audio.Duck(false);
             SlideHost.Children.Clear();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
+            PlaceSoundButtons(story: false);
             picker.BeginAnimation(OpacityProperty, null);
             picker.RenderTransform = null; // drop the slide-out offset
             picker.Visibility = Visibility.Visible;
@@ -497,6 +499,15 @@ namespace PlayniteWrapped.UI
         {
             settings.Plugin?.SavePluginSettings(settings);
             ShowSound();
+        }
+
+        /// <summary>In the story the sound buttons sit next to Pause; in the picker they leave room for its "?" button.</summary>
+        private void PlaceSoundButtons(bool story)
+        {
+            var right = story ? 98 : 130;
+            EffectsButton.Margin = new Thickness(0, 52, right, 0);
+            MusicButton.Margin = new Thickness(0, 52, right + 54, 0);
+            MusicBubble.Margin = new Thickness(0, 46, right + 110, 0);
         }
 
         /// <summary>The bubble beside the music button: what plays, read when the mouse arrives so it is never stale.</summary>
