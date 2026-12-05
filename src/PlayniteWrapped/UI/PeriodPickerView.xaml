@@ -36,9 +36,17 @@
                 <TextBlock x:Name="Hint" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,32,0,0" MaxWidth="900" HorizontalAlignment="Left" />
             </StackPanel>
 
-            <!-- The logo, facing the "?" / trophies / settings column. -->
+            <!-- The logo in its gold (docs/logo/logo-color.svg), facing the "?" / trophies / settings column. -->
             <ContentControl x:Name="Logo" Width="56" Height="56" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="64,48,0,0"
-                            Foreground="{StaticResource Paper}" IsHitTestVisible="False" Focusable="False" />
+                            IsHitTestVisible="False" Focusable="False">
+                <ContentControl.Foreground>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Offset="0" Color="#FBE7A1" />
+                        <GradientStop Offset="0.45" Color="#E2B65A" />
+                        <GradientStop Offset="1" Color="#B07E26" />
+                    </LinearGradientBrush>
+                </ContentControl.Foreground>
+            </ContentControl>
 
             <TextBlock x:Name="Keys" Style="{StaticResource Small}" Opacity="0.55" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="150,0,0,40" />
 
