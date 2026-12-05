@@ -181,4 +181,9 @@ Wrapped follows Playnite's language by default; you can pick another one in its 
 | 🇧🇷 Portuguese (Brazil) | Complete, AI translation |
 
 AI translations have not all been checked by native speakers: corrections are very
-welcome. To fix a language or add a new one, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
+welcome. To fix a language or add a new one, see [Adding a language](docs/wiki/Adding-a-language.md).
+
+## Contributing
+
+New quiz questions, fun facts and translations are welcome: the [contributor wiki](docs/wiki/Home.md)
+explains each one step by step.

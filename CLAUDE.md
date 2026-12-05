@@ -15,7 +15,7 @@ Playnite GenericPlugin: a "Wrapped"-style story (week / month / year) built from
 - Deploy to the local Playnite (closes it, installs, restarts it): `powershell -NoProfile -File tools/redeploy.ps1`.
 - Package: `tools/pack.ps1`.
 - Add strings: `python tools/addloc.py strings.json` with `[{fr...}, {en...}]`, keys without the `LOCWrapped_` prefix. Existing keys are skipped.
-- Translations (es, de, it, pt_BR, any new one): `python tools/checkloc.py [lang]` lists missing texts and errors; `addloc.py` only writes fr and en, others fall back to English. Contributor guide: `docs/TRANSLATING.md`.
+- Translations (es, de, it, pt_BR, any new one): `python tools/checkloc.py [lang]` lists missing texts and errors; `addloc.py` only writes fr and en, others fall back to English. Contributor wiki: `docs/wiki/` (quiz questions, fun facts, languages).
 
 ## Constraints
 
