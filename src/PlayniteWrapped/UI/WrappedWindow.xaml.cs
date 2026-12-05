@@ -613,7 +613,8 @@ namespace PlayniteWrapped.UI
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            Gamepad.SetInUse(false);            if (HandleKey(e.Key)) e.Handled = true;
+            Gamepad.SetInUse(false);
+            if (HandleKey(e.Key)) e.Handled = true;
             else base.OnPreviewKeyDown(e);
             KeepFocusLater();
         }
