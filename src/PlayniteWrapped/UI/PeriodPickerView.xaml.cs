@@ -55,6 +55,7 @@ namespace PlayniteWrapped.UI
                 tabs[k] = tab;
                 Tabs.Children.Add(tab);
             }
+            Logo.Content = WrappedPlugin.CreateLogoIcon();
             LaunchButton.Content = Loc.Get("LOCWrapped_Picker_Launch");
             QuizButton.Content = Loc.Get("LOCWrapped_Picker_Quiz");
             QuizButton.Visibility = available[PeriodKind.Year].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
