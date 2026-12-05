@@ -39,7 +39,15 @@ namespace PlayniteWrapped.UI
                 });
 
             var head = new StackPanel();
-            head.Children.Add(Text("Playnite Wrapped", "Lead", wide ? 28 : 34));
+            var brandSize = wide ? 28 : 34;
+            var logo = new ContentControl { Width = brandSize * 1.2, Height = brandSize * 1.2, Margin = new Thickness(0, 0, 12, 0), Content = WrappedPlugin.CreateLogoIcon() };
+            logo.SetResourceReference(Control.ForegroundProperty, "LogoGold");
+            var brandName = Text("Playnite Wrapped", "Lead", brandSize);
+            brandName.VerticalAlignment = VerticalAlignment.Center;
+            var brand = new StackPanel { Orientation = Orientation.Horizontal };
+            brand.Children.Add(logo);
+            brand.Children.Add(brandName);
+            head.Children.Add(brand);
             var big = wide ? 100 : 130;
             head.Children.Add(Text(Format.PeriodLabel(r.Period), "Hero", r.Period.Kind == PeriodKind.Week ? big * 0.77 : big, new Thickness(0, 8, 0, 0)));
 

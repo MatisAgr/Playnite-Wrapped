@@ -7,6 +7,12 @@
     <SolidColorBrush x:Key="Ink" Color="#140F2E" />
     <SolidColorBrush x:Key="Paper" Color="#F7F4FF" />
     <SolidColorBrush x:Key="Muted" Color="#C2BBE4" />
+    <!-- The logo's gold, as in docs/logo/logo-color.svg. -->
+    <LinearGradientBrush x:Key="LogoGold" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#FBE7A1" />
+        <GradientStop Offset="0.45" Color="#E2B65A" />
+        <GradientStop Offset="1" Color="#B07E26" />
+    </LinearGradientBrush>
     <FontFamily x:Key="DisplayFont">Bahnschrift</FontFamily>
     <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI</FontFamily>
 
