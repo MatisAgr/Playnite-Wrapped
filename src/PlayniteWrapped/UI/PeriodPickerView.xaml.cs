@@ -34,7 +34,7 @@ namespace PlayniteWrapped.UI
         private readonly Dictionary<Period, WrappedReport> reports = new Dictionary<Period, WrappedReport>();
         private readonly Dictionary<PeriodKind, Button> tabs = new Dictionary<PeriodKind, Button>();
         private IReadOnlyList<Period> page = new Period[0];
-        private PeriodKind kind = PeriodKind.Month;
+        private PeriodKind kind = PeriodKind.Year;
         private int index; // 0 = newest period of the kind
 
         public PeriodPickerView(LibrarySnapshot snap, WrappedSettings settings, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo, bool> setBackdrop, Period? initial = null)

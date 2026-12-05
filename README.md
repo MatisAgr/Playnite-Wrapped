@@ -15,7 +15,7 @@ taken from your own game covers.
 drawn and animated by WPF itself, on the GPU, inside Playnite. It opens instantly, stays
 smooth, and adds no browser engine to your memory.
 
-![Period picker](docs/screenshots/4-choix-periode.jpg)
+![Intro](docs/screenshots/intro.jpg)
 
 ## Highlights
 
@@ -53,7 +53,7 @@ smooth, and adds no browser engine to your memory.
 
 | | |
 |---|---|
-| ![Intro](docs/screenshots/intro.jpg) | ![Total time](docs/screenshots/2-temps-de-jeu.jpg) |
+| ![Period picker](docs/screenshots/4-choix-periode.jpg) | ![Total time](docs/screenshots/2-temps-de-jeu.jpg) |
 | ![Game of the year](docs/screenshots/top-game.jpg) | ![Top 5](docs/screenshots/6-top5.jpg) |
 | ![Marathon](docs/screenshots/marathon.jpg) | ![Play periods](docs/screenshots/gantt.jpg) |
 | ![Timeline](docs/screenshots/timeline.jpg) | ![Genres and player profile](docs/screenshots/genres-profile.jpg) |
