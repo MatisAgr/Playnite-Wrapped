@@ -201,6 +201,7 @@
     <sys:String x:Key="LOCWrapped_Backlog_Reason">{1} : {0} de ton temps de jeu.</sys:String>
     <sys:String x:Key="LOCWrapped_AndMore">et {0} autres</sys:String>
     <sys:String x:Key="LOCWrapped_Pause_Tip">Pause ou lecture (Espace)</sys:String>
+    <sys:String x:Key="LOCWrapped_Close_Tip">Fermer (Échap)</sys:String>
     <sys:String x:Key="LOCWrapped_Part_IntroSlide">Ouverture</sys:String>
     <sys:String x:Key="LOCWrapped_Part_TotalTimeSlide">Temps de jeu</sys:String>
     <sys:String x:Key="LOCWrapped_Part_RhythmSlide">Ton rythme</sys:String>
@@ -461,6 +462,10 @@
     <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} i/s)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Language">Langue</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">Celle de Playnite</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilCovers">Montrer les covers des périodes pas encore regardées</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilStats">Montrer les stats des périodes pas encore regardées</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilHint">Décochés, l'accueil les cache (« ? ») jusqu'à ce que tu regardes ce Wrapped jusqu'au bout.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_PreviewHidden">Tes stats t'attendent dans ce Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeen">Remettre toutes les périodes à découvrir</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeenHint">Les covers du sélecteur repassent en « ? » jusqu'à ce que tu regardes chaque Wrapped jusqu'au bout. Appliqué à l'enregistrement.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Open">Paramètres de Wrapped</sys:String>

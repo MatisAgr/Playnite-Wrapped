@@ -61,7 +61,8 @@ namespace PlayniteWrapped.UI
             body.Children.Clear();
             choiceButtons.Clear();
             choiceNotes.Clear();
-            if (q.Game.HasValue) setBackdrop(lib.Find(q.Game.Value));
+            // A game among the choices is the answer: its artwork and music wait for the answer.
+            if (q.Game.HasValue && !q.Choices.Contains(q.Game.Value)) setBackdrop(lib.Find(q.Game.Value));
 
             body.Children.Add(Text(Loc.Format("LOCWrapped_Quiz_Counter", index + 1, questions.Count) + "   ·   " + Loc.Format("LOCWrapped_Quiz_Score", score), "Lead", 28));
             var title = Text(Loc.Format("LOCWrapped_Quiz_" + q.Key, q.Args.Select(Show).ToArray()), "Headline", 64);
@@ -115,6 +116,7 @@ namespace PlayniteWrapped.UI
             var q = questions[index];
             var right = pick == q.Answer;
             if (right) { score++; Audio.Play(Sfx.Reveal); }
+            if (q.Game.HasValue && q.Choices.Contains(q.Game.Value)) setBackdrop(lib.Find(q.Game.Value));
             for (var i = 0; i < choiceButtons.Count; i++)
             {
                 var b = choiceButtons[i];

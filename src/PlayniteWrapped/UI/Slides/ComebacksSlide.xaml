@@ -12,7 +12,7 @@
                 <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="40" />
                 <TextBlock x:Name="GameName" Style="{DynamicResource Headline}" FontSize="80" LineHeight="86" Margin="0,30,0,0" TextWrapping="Wrap" MaxHeight="180" />
                 <TextBlock x:Name="After" Style="{DynamicResource Lead}" Margin="0,24,0,0" />
-                <TextBlock x:Name="Away" Style="{DynamicResource Hero}" FontSize="220" LineHeight="200" />
+                <TextBlock x:Name="Away" Style="{DynamicResource Hero}" FontSize="220" LineHeight="200" Margin="0,40,0,0" />
                 <StackPanel x:Name="Others" Margin="0,40,0,0" />
             </StackPanel>
             <Border x:Name="BigCover" Grid.Column="1" Width="420" Height="560" CornerRadius="18" Margin="0,0,150,0" VerticalAlignment="Center" />

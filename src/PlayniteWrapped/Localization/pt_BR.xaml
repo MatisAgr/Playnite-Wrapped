@@ -201,6 +201,7 @@
     <sys:String x:Key="LOCWrapped_Backlog_Reason">{1}: {0} do seu tempo de jogo.</sys:String>
     <sys:String x:Key="LOCWrapped_AndMore">e mais {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Pause_Tip">Pausar ou continuar (Espaço)</sys:String>
+    <sys:String x:Key="LOCWrapped_Close_Tip">Fechar (Esc)</sys:String>
     <sys:String x:Key="LOCWrapped_Part_IntroSlide">Abertura</sys:String>
     <sys:String x:Key="LOCWrapped_Part_TotalTimeSlide">Tempo de jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Part_RhythmSlide">Seu ritmo</sys:String>
@@ -461,6 +462,10 @@
     <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} fps)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Language">Idioma</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">O mesmo do Playnite</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilCovers">Mostrar as capas dos períodos ainda não assistidos</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilStats">Mostrar as estatísticas dos períodos ainda não assistidos</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilHint">Desmarcadas, a tela inicial as esconde ("?") até você assistir a esse Wrapped até o fim.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_PreviewHidden">Suas estatísticas esperam por você neste Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeen">Marcar todos os períodos como não vistos</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeenHint">As capas do seletor voltam a "?" até você assistir cada Wrapped até o fim. Aplicado ao salvar.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Open">Configurações do Wrapped</sys:String>

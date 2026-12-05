@@ -40,8 +40,8 @@ smooth, and adds no browser engine to your memory.
 | ![Marathon](docs/screenshots/marathon.jpg) | ![Play periods](docs/screenshots/gantt.jpg) |
 | ![Timeline](docs/screenshots/timeline.jpg) | ![Summary card](docs/screenshots/summary.jpg) |
 
-The home screen does **not spoil your podium**: covers stay hidden behind "?" until you have
-watched that period's Wrapped to the end. It also has a **quiz** on your all-time data; once you answer, every choice shows its value.
+The home screen does **not spoil your podium**: covers and hours stay hidden behind "?" until you have
+watched that period's Wrapped to the end (two settings show them anyway). It also has a **quiz** on your all-time data; once you answer, every choice shows its value.
 
 ![Quiz](docs/screenshots/quiz.jpg)
 

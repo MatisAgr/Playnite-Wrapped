@@ -24,6 +24,9 @@ namespace PlayniteWrapped
         public DateTime? LastNotifiedYear { get; set; }
         /// <summary>Periods watched up to the summary (Period.ToString()); the picker shows their podium.</summary>
         public List<string> SeenPeriods { get; set; } = new List<string>();
+        /// <summary>Off: the picker hides the covers / the hours of a period until it is watched.</summary>
+        public bool SpoilCovers { get; set; }
+        public bool SpoilStats { get; set; }
         public bool HelpSeen { get; set; }
         public bool SettingsSeen { get; set; }
         /// <summary>Music Wrapped asked UniPlaySong to download older than 3 days is deleted.</summary>
@@ -72,6 +75,8 @@ namespace PlayniteWrapped
             GameMusic = editing.GameMusic;
             TemporaryMusic = editing.TemporaryMusic;
             SeenPeriods = editing.SeenPeriods;
+            SpoilCovers = editing.SpoilCovers;
+            SpoilStats = editing.SpoilStats;
             Language = editing.Language; // puts the previous language back
         }
 

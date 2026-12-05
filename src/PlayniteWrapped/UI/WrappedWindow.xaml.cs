@@ -50,6 +50,7 @@ namespace PlayniteWrapped.UI
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
+            CloseButton.ToolTip = Loc.Get("LOCWrapped_Close_Tip");
             // Hovering a sound button opens its bubble: what plays, and the volume, straight from the settings.
             musicBubble = new SoundBubble(MusicButton, () => settings.MusicVolume, v =>
             {
@@ -87,7 +88,6 @@ namespace PlayniteWrapped.UI
             var pad = gamepad ? new Gamepad(HandleKey) : null;
             Audio.Start(settings);
             // Hand the focus back before closing: after the close Windows may pick any other window instead of Playnite.
-            Closing += (_, __) => Owner?.Activate();
             Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
             Loaded += async (_, __) =>
             {
@@ -245,7 +245,7 @@ namespace PlayniteWrapped.UI
             SlideHost.Children.Clear();
             current = null;
             BuildProgress();
-            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Visible;
+            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = CloseButton.Visibility = Visibility.Visible;
             PlaceSoundButtons(story: true);
             var leaving = picker;
             leaving.IsHitTestVisible = false;
@@ -403,7 +403,7 @@ namespace PlayniteWrapped.UI
             Audio.CancelPending();
             Audio.Duck(false);
             SlideHost.Children.Clear();
-            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
+            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = CloseButton.Visibility = Visibility.Collapsed;
             PlaceSoundButtons(story: false);
             picker.BeginAnimation(OpacityProperty, null);
             picker.RenderTransform = null; // drop the slide-out offset
@@ -541,6 +541,7 @@ namespace PlayniteWrapped.UI
         }
 
         private void Pause_Click(object sender, RoutedEventArgs e) => TogglePause();
+        private void Close_Click(object sender, RoutedEventArgs e) => HandleKey(Key.Escape);
 
         private void Effects_Click(object sender, RoutedEventArgs e) => ToggleEffects();
         private void Music_Click(object sender, RoutedEventArgs e) => ToggleMusic();
@@ -554,10 +555,10 @@ namespace PlayniteWrapped.UI
             ShowSound();
         }
 
-        /// <summary>In the story the sound buttons sit next to Pause; in the picker they leave room for its "?" button.</summary>
+        /// <summary>In the story the sound buttons sit next to Pause and Close; in the picker they leave room for its "?" button.</summary>
         private void PlaceSoundButtons(bool story)
         {
-            var right = story ? 98 : 130;
+            var right = story ? 152 : 130;
             EffectsButton.Margin = new Thickness(0, 52, right, 0);
             MusicButton.Margin = new Thickness(0, 52, right + 54, 0);
             effectsBubble.Margin = new Thickness(0, 104, right, 0);

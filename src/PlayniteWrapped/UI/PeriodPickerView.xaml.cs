@@ -167,7 +167,8 @@ namespace PlayniteWrapped.UI
             PeriodText.Text = Format.PeriodLabel(p.Value);
             var hours = Format.HoursShort(r.TotalTime);
             var games = Format.Count("LOCWrapped_Games", r.DistinctGames);
-            Preview.Text = r.TotalTime == TimeSpan.Zero
+            Preview.Text = !Shows(p.Value, settings.SpoilStats) ? Loc.Get("LOCWrapped_Picker_PreviewHidden")
+                : r.TotalTime == TimeSpan.Zero
                 ? Loc.Format("LOCWrapped_Picker_PreviewUnlocksOnly", Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
                 : r.UnlockCount > 0
                 ? Loc.Format("LOCWrapped_Picker_PreviewUnlocks", hours, games, Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
@@ -175,7 +176,7 @@ namespace PlayniteWrapped.UI
 
             var played = r.PlayedGames.Select(snap.Library.Find).Where(g => g != null).ToList();
             var covers = played.Where(g => ArtCache.Cover(g) != null).Take(3).ToList();
-            var seen = settings.SeenPeriods.Contains(p.Value.ToString());
+            var seen = Shows(p.Value, settings.SpoilCovers);
             if (seen) setBackdrop(covers.FirstOrDefault() ?? played.FirstOrDefault(), true);
             else
             {
@@ -209,7 +210,7 @@ namespace PlayniteWrapped.UI
             PageNext.IsEnabled = list.Any(x => x.Start >= page[page.Count - 1].End);
 
             var has = new HashSet<Period>(list);
-            var max = page.Where(has.Contains).Select(x => Total(x).TotalHours).DefaultIfEmpty(0).Max();
+            var max = page.Where(x => has.Contains(x) && Shows(x, settings.SpoilStats)).Select(x => Total(x).TotalHours).DefaultIfEmpty(0).Max();
             Tiles.Columns = Math.Min(6, Math.Max(1, page.Count));
             var paper = ((SolidColorBrush)FindResource("Paper")).Color;
             var ink = (Brush)FindResource("Ink");
@@ -220,8 +221,10 @@ namespace PlayniteWrapped.UI
                 var label = kind == PeriodKind.Year ? t.Start.Year.ToString(c)
                     : kind == PeriodKind.Month ? c.TextInfo.ToTitleCase(t.Start.ToString("MMM", c))
                     : t.Start.ToString("d MMM", c);
-                var hours = data ? Format.HoursShort(Total(t)) : "–";
-                var intensity = data && max > 0 ? Total(t).TotalHours / max : 0;
+                var shown = Shows(t, settings.SpoilStats);
+                var hours = !data ? "–" : shown ? Format.HoursShort(Total(t)) : "?";
+                // A hidden period gets a middle tint: its heat would give its hours away.
+                var intensity = !data ? 0 : !shown ? 0.4 : max > 0 ? Total(t).TotalHours / max : 0;
 
                 var head = new TextBlock { Text = label, FontSize = 24, FontWeight = FontWeights.SemiBold };
                 var sub = new TextBlock { Text = hours, FontSize = 18, Opacity = 0.8, Margin = new Thickness(0, 2, 0, 0) };
@@ -246,6 +249,8 @@ namespace PlayniteWrapped.UI
                 Tiles.Children.Add(tile);
             }
         }
+
+        private bool Shows(Period p, bool spoil) => spoil || settings.SeenPeriods.Contains(p.ToString());
 
         /// <summary>Fan slots drawn back to front: 0 and 1 are behind, 2 (the period's top game) is in front.</summary>
         public static int[] FanSlots(int covers) =>

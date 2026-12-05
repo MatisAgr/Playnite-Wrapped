@@ -201,6 +201,7 @@
     <sys:String x:Key="LOCWrapped_Backlog_Reason">{1}: {0} of your play time.</sys:String>
     <sys:String x:Key="LOCWrapped_AndMore">and {0} more</sys:String>
     <sys:String x:Key="LOCWrapped_Pause_Tip">Pause or play (Space)</sys:String>
+    <sys:String x:Key="LOCWrapped_Close_Tip">Close (Esc)</sys:String>
     <sys:String x:Key="LOCWrapped_Part_IntroSlide">Opening</sys:String>
     <sys:String x:Key="LOCWrapped_Part_TotalTimeSlide">Play time</sys:String>
     <sys:String x:Key="LOCWrapped_Part_RhythmSlide">Your rhythm</sys:String>
@@ -461,6 +462,10 @@
     <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} fps)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Language">Language</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">Same as Playnite</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilCovers">Show the covers of periods not watched yet</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilStats">Show the stats of periods not watched yet</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_SpoilHint">Unticked, the home screen hides them ("?") until you watch that Wrapped to the end.</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_PreviewHidden">Your stats are waiting in this Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeen">Mark every period as not watched</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeenHint">The picker's covers turn back into "?" until you watch each Wrapped to the end. Applied when you save.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Open">Wrapped settings</sys:String>
