@@ -613,8 +613,7 @@ namespace PlayniteWrapped.UI
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            Gamepad.SetInUse(false);
-            if (HandleKey(e.Key)) e.Handled = true;
+            Gamepad.SetInUse(false);            if (HandleKey(e.Key)) e.Handled = true;
             else base.OnPreviewKeyDown(e);
             KeepFocusLater();
         }
@@ -683,6 +682,8 @@ namespace PlayniteWrapped.UI
         /// <summary>Keyboard and controller input: true when the key did something.</summary>
         private bool HandleKey(Key key)
         {
+            // Once a quiz question is answered there is nothing left to pick: → turns to the next one, like a story page.
+            if (key == Key.Right && quiz != null && quiz.Answered && SheetHost.Children.Count == 0) return quiz.HandleKey(key);
             if ((key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down) && MoveFocus(key)) return true;
             if (key == Key.Enter && focus.Current != null && FocusCandidates().Contains(focus.Current)) return focus.Activate();
             if (SheetHost.Children.Count > 0)

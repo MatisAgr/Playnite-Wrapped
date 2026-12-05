@@ -178,6 +178,9 @@ namespace PlayniteWrapped.UI
             Anim.FadeUp(buttons, 500, 20, 600);
         }
 
+        /// <summary>A question is answered and waits for "next".</summary>
+        public bool Answered => answered && !finished;
+
         public bool HandleKey(Key key)
         {
             if (finished)
