@@ -572,8 +572,9 @@ namespace PlayniteWrapped.UI
         /// <summary>In the story the sound buttons sit next to Pause and Close; in the picker Close tops its trophies / settings column and the sound buttons sit left of its "?".</summary>
         private void PlaceSoundButtons(bool story)
         {
-            CloseButton.Margin = story ? new Thickness(0, 52, 44, 0) : new Thickness(0, 54, 70, 0);
-            var right = story ? 152 : 204;
+            // In the story Pause sits between close and effects; on the home screen "?" heads the column right of close.
+            CloseButton.Margin = new Thickness(0, 52, story ? 44 : 144, 0);
+            var right = story ? 152 : 198;
             EffectsButton.Margin = new Thickness(0, 52, right, 0);
             MusicButton.Margin = new Thickness(0, 52, right + 54, 0);
             effectsBubble.Margin = new Thickness(0, 104, right, 0);
