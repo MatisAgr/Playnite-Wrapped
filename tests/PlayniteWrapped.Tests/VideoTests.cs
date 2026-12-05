@@ -46,6 +46,31 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void A_frame_is_drawn_again_only_when_something_moved_since_the_last_one()
+        {
+            Recording(rec =>
+            {
+                var move = new TranslateTransform();
+                move.Restart(TranslateTransform.YProperty, Anim.To(0, 100, 1000, 500, Anim.Linear));
+                Assert.True(rec.Moved); // a new animation
+                rec.Seek(0.1);
+                rec.MarkDrawn();
+                rec.Seek(0.4);
+                Assert.False(rec.Moved); // still waiting for its delay
+                rec.Seek(1.0);
+                Assert.True(rec.Moved);
+                rec.MarkDrawn();
+                rec.Seek(1.0000001);
+                Assert.False(rec.Moved); // below what a pixel shows
+                rec.Seek(2.0);
+                Assert.True(rec.Moved); // reaches its end
+                rec.MarkDrawn();
+                rec.Seek(3.0);
+                Assert.False(rec.Moved); // holds it
+            });
+        }
+
+        [Fact]
         public void Restarting_a_property_replaces_its_recorded_animation()
         {
             Recording(rec =>

@@ -80,6 +80,8 @@ namespace PlayniteWrapped.UI
             var work = System.Diagnostics.Stopwatch.StartNew();
             var slice = System.Diagnostics.Stopwatch.StartNew();
             var frame = 0;
+            var drawn = 0;
+            var entered = true; // a slide was just added: its first frame is drawn whatever the clock says
             using (var writer = gif ? new GifWriter(path, rate) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, fps, mix != null))
             {
                 async Task Frame(double t, UIElement gone)
@@ -87,8 +89,15 @@ namespace PlayniteWrapped.UI
                     cancel.ThrowIfCancellationRequested();
                     Recorded(() => clock.Seek(t));
                     if (gone != null) host.Children.Remove(gone);
-                    stage.UpdateLayout();
-                    bitmap.Render(stage); // the stage is opaque: no Clear needed
+                    // Drawing is most of the work: when nothing moved, the bitmap still holds this very frame.
+                    if (entered || gone != null || clock.Moved)
+                    {
+                        stage.UpdateLayout();
+                        bitmap.Render(stage); // the stage is opaque: no Clear needed
+                        clock.MarkDrawn();
+                        entered = false;
+                        drawn++;
+                    }
                     writer.Write(bitmap);
                     if (mix != null) WriteSound(t);
                     progress?.Report(t / total);
@@ -133,6 +142,7 @@ namespace PlayniteWrapped.UI
                         backdrop.Show(slide.Featured);
                         slide.PlayIn();
                     });
+                    entered = true;
                     var end = start + slide.Duration.TotalSeconds;
                     if (gif)
                     {
@@ -154,7 +164,7 @@ namespace PlayniteWrapped.UI
                 }
                 if (mix != null) WriteSound(total);
             }
-            Playnite.SDK.LogManager.GetLogger().Info($"Video export: {frame} frames in {work.ElapsedMilliseconds} ms of work");
+            Playnite.SDK.LogManager.GetLogger().Info($"Video export: {frame} frames ({drawn} drawn) in {work.ElapsedMilliseconds} ms of work");
         }
 
         /// <summary>The music each slide plays on screen, from its start for each change of track, cross-faded as live.</summary>
