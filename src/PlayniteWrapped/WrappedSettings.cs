@@ -37,6 +37,9 @@ namespace PlayniteWrapped
         public bool AutoDownloadMusic { get; set; }
         /// <summary>Off: Wrapped plays only its own music and never touches UniPlaySong's tracks.</summary>
         public bool GameMusic { get; set; } = true;
+        /// <summary>The last game track played and its game: a game without music keeps it instead of the default music.</summary>
+        public string LastMusic { get; set; }
+        public string LastMusicGame { get; set; }
 
         private string language = "";
         /// <summary>A code from Loc.Languages, or empty to follow Playnite's language. Applied as soon as it is picked, so the settings page changes language too.</summary>

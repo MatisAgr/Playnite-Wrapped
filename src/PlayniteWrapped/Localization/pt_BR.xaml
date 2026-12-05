@@ -169,7 +169,7 @@
     <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Sua semana, em períodos de jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Seu mês, em períodos de jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Seu ano, em períodos de jogo</sys:String>
-    <sys:String x:Key="LOCWrapped_Gantt_Hint">Role a roda do mouse para percorrer a lista</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Hint">Role a roda do mouse ou arraste para percorrer a lista</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Marcos alcançados</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">jogo passou de um marco</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">jogos passaram de um marco</sys:String>
@@ -208,6 +208,7 @@
     <sys:String x:Key="LOCWrapped_Part_TopGameSlide">Seu jogo nº 1</sys:String>
     <sys:String x:Key="LOCWrapped_Part_Top5Slide">Seu top 5</sys:String>
     <sys:String x:Key="LOCWrapped_Part_TimelineSlide">Linha do tempo</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_GanttSlide">Períodos de jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Part_MilestonesSlide">Marcos</sys:String>
     <sys:String x:Key="LOCWrapped_Part_DiscoveriesSlide">Descobertas</sys:String>
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Retornos</sys:String>

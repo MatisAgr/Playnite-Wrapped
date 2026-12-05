@@ -11,6 +11,10 @@ Your gaming recap, "Wrapped"-style, for a **week**, a **month** or a **year**, a
 platform in your Playnite library. It plays as a full-screen animated story, with colours
 taken from your own game covers.
 
+**100 % native WPF, no web.** No embedded browser, no HTML, no JavaScript: every slide is
+drawn and animated by WPF itself, on the GPU, inside Playnite. It opens instantly, stays
+smooth, and adds no browser engine to your memory.
+
 ![Period picker](docs/screenshots/4-choix-periode.jpg)
 
 ## The story
@@ -20,7 +24,8 @@ taken from your own game covers.
 - **Your rhythm**: sessions, days played and average session, compared to last year.
 - **Guess the podium**, then your **#1 game** and your **top 5**.
 - **Marathon**: your longest session in one go, then the top 5 games by longest session.
-- Timeline, milestones, discoveries and comebacks.
+- Timeline, then your **play periods** (a Gantt chart of when each game kept you), milestones,
+  discoveries and comebacks.
 - Genres and player profile, game generations, **studios** (developers, with hours and the
   games you played from each).
 - Platforms and stores, when you play (hour × day heat map), and your **longest streak**

@@ -169,7 +169,7 @@
     <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Your week, in play periods</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Your month, in play periods</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Your year, in play periods</sys:String>
-    <sys:String x:Key="LOCWrapped_Gantt_Hint">Scroll to browse the list</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Hint">Scroll or drag to browse the list</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Milestones reached</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">game passed a milestone</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">games passed a milestone</sys:String>
@@ -208,6 +208,7 @@
     <sys:String x:Key="LOCWrapped_Part_TopGameSlide">Your #1 game</sys:String>
     <sys:String x:Key="LOCWrapped_Part_Top5Slide">Your top 5</sys:String>
     <sys:String x:Key="LOCWrapped_Part_TimelineSlide">Timeline</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_GanttSlide">Play periods</sys:String>
     <sys:String x:Key="LOCWrapped_Part_MilestonesSlide">Milestones</sys:String>
     <sys:String x:Key="LOCWrapped_Part_DiscoveriesSlide">Discoveries</sys:String>
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Comebacks</sys:String>

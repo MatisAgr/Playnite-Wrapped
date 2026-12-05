@@ -438,7 +438,8 @@ namespace PlayniteWrapped.UI
             if (slide.Featured != null) Backdrop.Show(slide.Featured);
             // The music matches a cover on screen; a slide without one keeps the previous game's.
             if (PodiumPending) Audio.Follow(null);
-            else if (slide.Music != null) Audio.Follow(slide.Music);
+            // The slide's game, else another cover on screen that has music, else the last game music keeps playing.
+            else if (slide.Music != null) Audio.Follow(new[] { slide.Music }.Concat(slide.Shown).FirstOrDefault(Audio.HasTrack) ?? slide.Music);
             else Audio.Keep();
             slide.PlayIn();
             StartProgress(index, slide.Duration);

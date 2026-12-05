@@ -26,8 +26,8 @@ namespace PlayniteWrapped.UI.Slides
         private readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
         private readonly TranslateTransform scroll = new TranslateTransform(), head = new TranslateTransform();
         private readonly RectangleGeometry uncovered = new RectangleGeometry();
-        private double shift, targetY, contentH;
-        private bool exploring;
+        private double shift, targetY, contentH, dragFromMouse, dragFromY;
+        private bool exploring, dragging, dragged;
 
         private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
 
@@ -107,13 +107,15 @@ namespace PlayniteWrapped.UI.Slides
             Bars.Children.Add(path);
             // One clip grows behind the playhead: a single animation uncovers every bar, however many there are.
             contentH = entries.Count * RowH;
+            uncovered.Rect = new Rect(0, 0, X0, contentH); // an Empty rect cannot be animated from
             Bars.Clip = uncovered;
             shift = Math.Max(0, contentH - ViewH);
         }
 
         public override void PlayIn()
         {
-            exploring = false;
+            exploring = dragging = false;
+            Cursor = shift > 0 ? Cursors.ScrollNS : null;
             clock.Restart();
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(Title, 100);
@@ -136,7 +138,7 @@ namespace PlayniteWrapped.UI.Slides
             var y = scroll.Y;
             scroll.BeginAnimation(TranslateTransform.YProperty, null);
             scroll.Y = targetY = y;
-            uncovered.Restart(RectangleGeometry.RectProperty, new RectAnimation(new Rect(0, 0, X1 + MinBar, contentH), TimeSpan.FromMilliseconds(400)));
+            uncovered.Restart(RectangleGeometry.RectProperty, new RectAnimation(uncovered.Rect, new Rect(0, 0, X1 + MinBar, contentH), TimeSpan.FromMilliseconds(400)));
             Playhead.Restart(OpacityProperty, Anim.To(Playhead.Opacity, 0, 400, 0, Anim.Soft));
             var now = clock.Elapsed.TotalMilliseconds;
             foreach (var kv in pops) if (kv.Value > now) Anim.Reveal(kv.Key, 0, 0.8, 400);
@@ -144,14 +146,54 @@ namespace PlayniteWrapped.UI.Slides
             RequestPause();
         }
 
+        private double Clamp(double y) => Math.Max(-shift, Math.Min(0, y));
+
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
             base.OnMouseWheel(e);
             if (shift <= 0) return;
             Explore();
-            targetY = Math.Max(-shift, Math.Min(0, targetY + e.Delta * 1.5));
+            targetY = Clamp(targetY + e.Delta * 1.5);
             scroll.Restart(TranslateTransform.YProperty, Anim.To(scroll.Y, targetY, 300));
             e.Handled = true;
+        }
+
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+        {
+            base.OnMouseLeftButtonDown(e);
+            if (shift <= 0 || e.Handled) return; // a cover took the press: it opens its sheet
+            dragging = true;
+            dragged = false;
+            dragFromMouse = e.GetPosition(Stage).Y;
+            dragFromY = scroll.Y;
+            CaptureMouse();
+            e.Handled = true; // no press-and-hold pause here; a plain click still navigates on release
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (dragging) DragTo(e.GetPosition(Stage).Y);
+        }
+
+        private void DragTo(double mouseY)
+        {
+            var dy = mouseY - dragFromMouse;
+            if (!dragged && Math.Abs(dy) < 6) return;
+            if (!dragged) { Explore(); dragFromY = scroll.Y; }
+            dragged = true;
+            scroll.BeginAnimation(TranslateTransform.YProperty, null);
+            scroll.Y = targetY = Clamp(dragFromY + dy);
+        }
+
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            base.OnMouseLeftButtonUp(e);
+            if (!dragging) return;
+            DragTo(e.GetPosition(Stage).Y); // a fast drag can arrive with no move event in between
+            dragging = false;
+            ReleaseMouseCapture();
+            if (dragged) e.Handled = true;
         }
     }
 }

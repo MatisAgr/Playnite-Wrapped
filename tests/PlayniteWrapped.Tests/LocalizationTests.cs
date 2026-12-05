@@ -42,6 +42,17 @@ namespace PlayniteWrapped.Tests
             Assert.Equal(used, PlayniteWrapped.Localization.Loc.Resolve(asked));
 
         [Fact]
+        public void Every_slide_has_a_name_for_the_progress_bar()
+        {
+            // The progress bar's tooltip reads LOCWrapped_Part_<slide class>; a missing one shows the raw key.
+            var en = Read(Path.Combine(Folder(), "en_US.xaml"));
+            var missing = typeof(PlayniteWrapped.UI.Slides.SlideBase).Assembly.GetTypes()
+                .Where(t => t.IsSubclassOf(typeof(PlayniteWrapped.UI.Slides.SlideBase)) && !t.IsAbstract)
+                .Select(t => "LOCWrapped_Part_" + t.Name).Where(k => !en.ContainsKey(k)).ToList();
+            Assert.Empty(missing);
+        }
+
+        [Fact]
         public void Every_translation_file_can_be_chosen() =>
             Assert.Equal(Directory.GetFiles(Folder(), "*.xaml").Select(Path.GetFileNameWithoutExtension).OrderBy(x => x),
                 PlayniteWrapped.Localization.Loc.Languages.OrderBy(x => x));

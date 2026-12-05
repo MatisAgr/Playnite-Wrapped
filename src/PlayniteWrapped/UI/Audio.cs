@@ -56,6 +56,7 @@ namespace PlayniteWrapped.UI
             music = null;
             fader?.Stop();
             fader = null;
+            settings?.Plugin?.SavePluginSettings(settings); // keeps the last game music for the next Wrapped
             settings = null;
             if (holdingUniPlaySong) HoldUniPlaySong(false);
         }
@@ -96,15 +97,31 @@ namespace PlayniteWrapped.UI
             p.Play();
         }
 
-        /// <summary>Plays the featured game's own music, else the default music: what plays always matches the game on screen.</summary>
+        /// <summary>
+        /// Plays the game's own music. A game without one keeps the last game music played (even from a previous
+        /// Wrapped): the default music only plays before any game music, or when asked for with null (podium, hidden covers).
+        /// </summary>
         public static void Follow(GameInfo game)
         {
             if (settings == null || !settings.Music) return;
-            var path = GameTrack(game) ?? fallback;
+            var path = GameTrack(game);
+            var name = game?.Name;
+            if (path == null && game != null && LastGameMusic() != null) { path = settings.LastMusic; name = settings.LastMusicGame; }
+            Play(path ?? fallback, path == null ? null : name);
+        }
+
+        public static bool HasTrack(GameInfo game) => GameTrack(game) != null;
+
+        private static string LastGameMusic() =>
+            settings.GameMusic && !string.IsNullOrEmpty(settings.LastMusic) && System.IO.File.Exists(settings.LastMusic) ? settings.LastMusic : null;
+
+        private static void Play(string path, string game)
+        {
             if (music != null && music.Path == path) return;
+            if (game != null) { settings.LastMusic = path; settings.LastMusicGame = game; } // saved with the settings when the story closes
             if (music != null) music.Dying = true;
             var p = new MediaPlayer { Volume = 0 };
-            var track = new Track { Player = p, Path = path, Game = path == fallback ? null : game?.Name };
+            var track = new Track { Player = p, Path = path, Game = game };
             p.MediaEnded += (_, __) => { p.Position = TimeSpan.Zero; p.Play(); };
             p.Open(new Uri(path));
             p.Play();
@@ -112,8 +129,13 @@ namespace PlayniteWrapped.UI
             music = track;
         }
 
-        /// <summary>Keeps the music playing; starts the default one when none plays yet.</summary>
-        public static void Keep() { if (music == null) Follow(null); }
+        /// <summary>Keeps the music playing; starts the last game music, else the default one, when none plays yet.</summary>
+        public static void Keep()
+        {
+            if (music != null || settings == null || !settings.Music) return;
+            var last = LastGameMusic();
+            Play(last ?? fallback, last == null ? null : settings.LastMusicGame);
+        }
 
         /// <summary>What plays, for the music button's tooltip: the game and its track's file name; null for the generated music.</summary>
         public static string PlayingGame => music?.Game;
