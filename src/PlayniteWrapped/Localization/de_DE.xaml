@@ -228,7 +228,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} Sitzung</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} Sitzungen</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} im Schnitt</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ wählen · Tab Woche, Monat oder Jahr · G Raster · Enter starten · Q Quiz · H Hilfe · T Trophäen · M Musik · E Effekte</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ bewegen · Enter auswählen · Tab Woche, Monat oder Jahr · G Raster · Q Quiz · H Hilfe · T Trophäen · M Musik · E Effekte</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Deine Jahre</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Keine Daten</sys:String>
@@ -238,7 +238,7 @@
     <sys:String x:Key="LOCWrapped_Podium_Rank">Nr. {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Podium_Result">{0} von 3 auf dem Podium, {1} am richtigen Platz · {2} von 6 Punkten</sys:String>
     <sys:String x:Key="LOCWrapped_Podium_Perfect">Fehlerfrei: 6 von 6 Punkten!</sys:String>
-    <sys:String x:Key="LOCWrapped_Quiz_Keys">1 bis 4 antworten · Enter nächste Frage · Esc zurück</sys:String>
+    <sys:String x:Key="LOCWrapped_Quiz_Keys">← → ↑ ↓ bewegen · Enter auswählen · 1 bis 4 antworten · Esc zurück</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Counter">Frage {0} / {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Score">{0} Pkt.</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Next">Nächste Frage</sys:String>
@@ -472,4 +472,10 @@
     <sys:String x:Key="LOCWrapped_Settings_Hint">Musik, Sprache, Video: hier</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_TemporaryMusic">Für Wrapped heruntergeladene Musik nach 3 Tagen löschen</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_TemporaryMusicHint">Ein Titel ist etwa 6 MB groß. Gelöscht werden nur die, die Wrapped bei UniPlaySong angefragt hat (beim Start von Playnite); beim nächsten Wrapped kommen sie wieder.</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Move">Bewegen</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Select">Auswählen</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Back">Zurück</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Close">Schließen</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Slides">Folien</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Home">Start</sys:String>
 </ResourceDictionary>

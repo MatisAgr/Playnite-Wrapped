@@ -228,7 +228,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} sessão</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessões</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} em média</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ escolher · Tab semana, mês ou ano · G grade · Enter começar · Q quiz · H ajuda · T troféus · M música · E efeitos</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ mover · Enter confirmar · Tab semana, mês ou ano · G grade · Q quiz · H ajuda · T troféus · M música · E efeitos</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Seus anos</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Sem dados</sys:String>
@@ -238,7 +238,7 @@
     <sys:String x:Key="LOCWrapped_Podium_Rank">nº {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Podium_Result">{0} de 3 no pódio, {1} no lugar certo · {2} de 6 pontos</sys:String>
     <sys:String x:Key="LOCWrapped_Podium_Perfect">Perfeito: 6 de 6 pontos!</sys:String>
-    <sys:String x:Key="LOCWrapped_Quiz_Keys">1-4 responder · Enter próxima pergunta · Esc voltar</sys:String>
+    <sys:String x:Key="LOCWrapped_Quiz_Keys">← → ↑ ↓ mover · Enter confirmar · 1-4 responder · Esc voltar</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Counter">Pergunta {0} / {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Score">{0} pts</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Next">Próxima pergunta</sys:String>
@@ -472,4 +472,10 @@
     <sys:String x:Key="LOCWrapped_Settings_Hint">Música, idioma, vídeo: aqui</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_TemporaryMusic">Apagar após 3 dias as músicas baixadas para o Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_TemporaryMusicHint">Uma faixa tem cerca de 6 MB. Só as que o Wrapped pediu ao UniPlaySong são apagadas (ao iniciar o Playnite); elas voltam no próximo Wrapped.</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Move">Mover</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Select">Confirmar</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Back">Voltar</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Close">Fechar</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Slides">Slides</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Home">Início</sys:String>
 </ResourceDictionary>

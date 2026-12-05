@@ -27,7 +27,7 @@ namespace PlayniteWrapped.UI
         private readonly List<Button> choiceButtons = new List<Button>();
         private readonly List<TextBlock> choiceNotes = new List<TextBlock>();
         private IReadOnlyList<QuizQuestion> questions;
-        private int index, score, cursor = -1; // cursor: choice picked with arrows or a controller
+        private int index, score;
         private bool answered, finished;
         private Button next;
 
@@ -41,6 +41,7 @@ namespace PlayniteWrapped.UI
             keys.VerticalAlignment = VerticalAlignment.Bottom;
             keys.Margin = new Thickness(150, 0, 0, 40);
             Content = new Viewbox { Child = new Grid { Width = 1920, Height = 1080, Children = { body, keys } } };
+            PadHints.Swap(keys, PadHints.Build(32, PadHints.DPad, "LOCWrapped_Pad_Move", PadHints.A, "LOCWrapped_Pad_Select", PadHints.B, "LOCWrapped_Pad_Back"));
             Start();
         }
 
@@ -57,7 +58,6 @@ namespace PlayniteWrapped.UI
         {
             var q = questions[index];
             answered = false;
-            cursor = -1;
             body.Children.Clear();
             choiceButtons.Clear();
             choiceNotes.Clear();
@@ -121,7 +121,6 @@ namespace PlayniteWrapped.UI
             {
                 var b = choiceButtons[i];
                 b.IsHitTestVisible = false;
-                b.Effect = null;
                 if (i == q.Answer) { b.Background = new SolidColorBrush(Good); b.SetResourceReference(ForegroundProperty, "Ink"); }
                 else if (i == pick) { b.Background = new SolidColorBrush(Wrong); b.SetResourceReference(ForegroundProperty, "Ink"); }
                 else b.Opacity = 0.55;
@@ -190,23 +189,8 @@ namespace PlayniteWrapped.UI
                 : key >= Key.NumPad1 && key <= Key.NumPad4 ? key - Key.NumPad1
                 : key >= Key.A && key <= Key.D ? key - Key.A : -1;
             if (pick >= 0 && pick < choiceButtons.Count) { Answer(pick); return true; }
-            if (!answered && choiceButtons.Count > 0)
-            {
-                var move = key == Key.Left ? -1 : key == Key.Right ? 1 : key == Key.Up ? -2 : key == Key.Down ? 2 : 0;
-                if (move != 0) { MoveCursor(move); return true; }
-                if ((key == Key.Enter || key == Key.Space) && cursor >= 0) { Answer(cursor); return true; }
-            }
             if (key == Key.Enter || key == Key.Right || key == Key.Space) { Advance(); return true; }
             return false;
-        }
-
-        private void MoveCursor(int move)
-        {
-            var next = cursor < 0 ? 0 : cursor + move;
-            if (next < 0 || next >= choiceButtons.Count) return;
-            if (cursor >= 0) Gamepad.SetSelected(choiceButtons[cursor], false);
-            cursor = next;
-            Gamepad.SetSelected(choiceButtons[cursor], true);
         }
 
         /// <summary>How an argument or a choice reads on screen.</summary>

@@ -89,23 +89,17 @@
         </Setter>
     </Style>
 
-    <!-- The controller's cursor: a glowing Paper ring around the item that has ui:Gamepad.Selected (the ring sits inside it and inherits it). -->
+    <!-- The free focus (arrows or a controller): a glowing Paper ring that PadFocus lays over the focused item. -->
     <Style x:Key="CursorRing" TargetType="Border">
         <Setter Property="Margin" Value="-8" />
         <Setter Property="BorderThickness" Value="4" />
         <Setter Property="BorderBrush" Value="{StaticResource Paper}" />
         <Setter Property="IsHitTestVisible" Value="False" />
-        <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect Color="White" ShadowDepth="0" BlurRadius="28" Opacity="0.9" />
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-            <Trigger Property="ui:Gamepad.Selected" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-            </Trigger>
-        </Style.Triggers>
     </Style>
 
     <!-- Picker grid tile: Background (heat tint) and Foreground come from code. -->
@@ -115,18 +109,11 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}"
-                                BorderThickness="2" BorderBrush="Transparent">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                        </Border>
-                        <Border Style="{StaticResource CursorRing}" CornerRadius="24" />
-                    </Grid>
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}"
+                            BorderThickness="2" BorderBrush="Transparent">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                    </Border>
                     <ControlTemplate.Triggers>
-                        <!-- Above its neighbours, so their tiles do not cover the ring. -->
-                        <Trigger Property="ui:Gamepad.Selected" Value="True">
-                            <Setter Property="Panel.ZIndex" Value="1" />
-                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="#80FFFFFF" />
                         </Trigger>

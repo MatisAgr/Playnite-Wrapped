@@ -41,6 +41,8 @@ namespace PlayniteWrapped.UI
         private static CancellationTokenSource exporting; // static: the export outlives the window that started it
 
         private bool InStory => deck != null;
+        private readonly PadFocus focus;
+        private readonly StackPanel storyHint;
 
         public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false)
         {
@@ -84,11 +86,20 @@ namespace PlayniteWrapped.UI
             // Safety net: an exception thrown by Wrapped's own code while this window is open shows a message
             // here instead of reaching Playnite's crash handler.
             Dispatcher.UnhandledException += OnWrappedException;
-            // Fullscreen mode is driven from the couch: a controller works like the keyboard.
-            var pad = gamepad ? new Gamepad(HandleKey) : null;
+            // Fullscreen mode is driven from the couch: the controller moves a free focus, like the arrow keys.
+            focus = new PadFocus(this);
+            storyHint = PadHints.Build(30, PadHints.Bumpers, "LOCWrapped_Pad_Slides", PadHints.DPad, "LOCWrapped_Pad_Move", PadHints.A, "LOCWrapped_Pad_Select", PadHints.B, "LOCWrapped_Pad_Home");
+            storyHint.HorizontalAlignment = HorizontalAlignment.Left;
+            storyHint.VerticalAlignment = VerticalAlignment.Bottom;
+            storyHint.Margin = new Thickness(44, 0, 0, 40);
+            storyHint.Opacity = 0.85;
+            Root.Children.Insert(Root.Children.IndexOf(SheetHost), storyHint);
+            UpdateStoryHint();
+            Gamepad.InUseChanged += UpdateStoryHint;
+            var pad = gamepad ? new Gamepad(PadPress) : null;
             Audio.Start(settings);
             // Hand the focus back before closing: after the close Windows may pick any other window instead of Playnite.
-            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
+            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; Gamepad.InUseChanged -= UpdateStoryHint; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
             Loaded += async (_, __) =>
             {
                 if (exporting != null) ShowExportChip(); // a video from an earlier Wrapped is still rendering
@@ -246,6 +257,7 @@ namespace PlayniteWrapped.UI
             current = null;
             BuildProgress();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Visible;
+            UpdateStoryHint();
             PlaceSoundButtons(story: true);
             var leaving = picker;
             leaving.IsHitTestVisible = false;
@@ -404,6 +416,7 @@ namespace PlayniteWrapped.UI
             Audio.Duck(false);
             SlideHost.Children.Clear();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
+            UpdateStoryHint();
             PlaceSoundButtons(story: false);
             picker.BeginAnimation(OpacityProperty, null);
             picker.RenderTransform = null; // drop the slide-out offset
@@ -443,6 +456,7 @@ namespace PlayniteWrapped.UI
 
         private void Show(int index)
         {
+            focus.Clear(); // each slide starts with nothing focused: left / right turn the pages
             if (current != null)
             {
                 var old = current;
@@ -598,13 +612,78 @@ namespace PlayniteWrapped.UI
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
+            Gamepad.SetInUse(false);
             if (HandleKey(e.Key)) e.Handled = true;
             else base.OnPreviewKeyDown(e);
+            KeepFocusLater();
+        }
+
+        /// <summary>Controller: the D-pad or stick moves the focus, A activates it, B goes back, LB / RB turn the story's pages.</summary>
+        private void PadPress(Key key)
+        {
+            var reading = InStory && SheetHost.Children.Count == 0;
+            if (key == Key.PageUp || key == Key.PageDown)
+            {
+                if (reading) { if (key == Key.PageUp) Previous(); else Next(); }
+            }
+            // A first shows where the focus is rather than running whatever the screen does on Enter; a story slide just goes on.
+            else if (key == Key.Enter && focus.Current == null && !reading && PreferredFocus(FocusCandidates()) is FrameworkElement first) focus.Set(first);
+            else HandleKey(key);
+            KeepFocusLater();
+        }
+
+        private void UpdateStoryHint() => storyHint.Visibility = InStory && Gamepad.InUse ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>What the focus can go to: the open game sheet, else the open help card, else the whole window.</summary>
+        private List<FrameworkElement> FocusCandidates()
+        {
+            FrameworkElement root = SheetHost.Children.Count > 0 ? SheetHost
+                : picker != null && picker.IsVisible && picker.HelpOpen ? picker.HelpLayer : (FrameworkElement)Root;
+            return focus.Candidates(root);
+        }
+
+        /// <summary>Where the focus starts: the home screen's launch button, else what is nearest the middle of the screen, on the slide first.</summary>
+        private FrameworkElement PreferredFocus(List<FrameworkElement> all)
+        {
+            if (picker != null && all.Contains(picker.LaunchButton)) return picker.LaunchButton;
+            var middle = new Point(ActualWidth / 2, ActualHeight / 2);
+            return focus.Nearest(middle, all.Where(f => SlideHost.IsAncestorOf(f)), double.MaxValue) ?? focus.Nearest(middle, all, double.MaxValue);
+        }
+
+        /// <summary>Arrows: true when the focus moved or stayed put; false lets a story slide turn instead.</summary>
+        private bool MoveFocus(Key key)
+        {
+            var dx = key == Key.Left ? -1 : key == Key.Right ? 1 : 0;
+            var dy = key == Key.Up ? -1 : key == Key.Down ? 1 : 0;
+            var all = FocusCandidates();
+            var moved = focus.Move(dx, dy, all);
+            // In a story, left / right with nothing focused, or past the last item, turn the page.
+            if (!moved && InStory && SheetHost.Children.Count == 0 && dx != 0) { focus.Clear(); return false; }
+            if (!moved && focus.Current == null) focus.Set(PreferredFocus(all));
+            // Browsing a slide holds it, like hovering it with the mouse; the next slide starts the clock again.
+            if (InStory && focus.Current != null) { hoverPaused = true; UpdateClock(); }
+            return true;
+        }
+
+        private void KeepFocusLater() => Dispatcher.BeginInvoke(new Action(KeepFocus), DispatcherPriority.Loaded);
+
+        /// <summary>After an action rebuilt the screen (a new grid page, the quiz's next question, a sheet), the focus finds its feet again.</summary>
+        private void KeepFocus()
+        {
+            if (!focus.Engaged) return;
+            var all = FocusCandidates();
+            if (focus.Current != null && all.Contains(focus.Current)) return;
+            var near = focus.Nearest(PadFocus.Center(focus.Last), all, 40);
+            if (near != null) focus.Set(near);
+            else if (!InStory || SheetHost.Children.Count > 0) focus.Set(PreferredFocus(all));
+            else focus.Clear();
         }
 
         /// <summary>Keyboard and controller input: true when the key did something.</summary>
         private bool HandleKey(Key key)
         {
+            if ((key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down) && MoveFocus(key)) return true;
+            if (key == Key.Enter && focus.Current != null && FocusCandidates().Contains(focus.Current)) return focus.Activate();
             if (SheetHost.Children.Count > 0)
             {
                 if (key == Key.Escape || key == Key.Back || key == Key.Enter) CloseSheet();
@@ -618,10 +697,9 @@ namespace PlayniteWrapped.UI
             if (key == Key.M) { ToggleMusic(); return true; }
             if (key == Key.E) { ToggleEffects(); return true; }
             if (!InStory) return quiz != null ? quiz.HandleKey(key) : picker != null && picker.IsVisible && picker.HandleKey(key);
-            if (slides[deck.Current] is PodiumGuessSlide podium && podium.HandleKey(key)) return true;
             switch (key)
             {
-                case Key.Right: case Key.Enter: Next(); return true;
+                case Key.Right: case Key.Enter: case Key.PageDown: Next(); return true;
                 case Key.Space: TogglePause(); return true;
                 case Key.Left: case Key.Back: case Key.PageUp: Previous(); return true;
                 case Key.S: Skip_Click(this, null); return true;

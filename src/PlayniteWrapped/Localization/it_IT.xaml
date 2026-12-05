@@ -228,7 +228,7 @@
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} sessione</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessioni</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} in media</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ scegli · Tab settimana, mese o anno · G griglia · Invio avvia · Q quiz · H aiuto · T trofei · M musica · E effetti</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ muoviti · Invio conferma · Tab settimana, mese o anno · G griglia · Q quiz · H aiuto · T trofei · M musica · E effetti</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">I tuoi anni</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Nessun dato</sys:String>
@@ -238,7 +238,7 @@
     <sys:String x:Key="LOCWrapped_Podium_Rank">n. {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Podium_Result">{0} su 3 sul podio, {1} al posto giusto · {2} punti su 6</sys:String>
     <sys:String x:Key="LOCWrapped_Podium_Perfect">Perfetto: 6 punti su 6!</sys:String>
-    <sys:String x:Key="LOCWrapped_Quiz_Keys">1-4 rispondi · Invio domanda successiva · Esc indietro</sys:String>
+    <sys:String x:Key="LOCWrapped_Quiz_Keys">← → ↑ ↓ muoviti · Invio conferma · 1-4 rispondi · Esc indietro</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Counter">Domanda {0} / {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Score">{0} pt</sys:String>
     <sys:String x:Key="LOCWrapped_Quiz_Next">Domanda successiva</sys:String>
@@ -472,4 +472,10 @@
     <sys:String x:Key="LOCWrapped_Settings_Hint">Musica, lingua, video: qui</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_TemporaryMusic">Elimina dopo 3 giorni la musica scaricata per Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_TemporaryMusicHint">Una traccia pesa circa 6 MB. Vengono eliminate solo quelle che Wrapped ha chiesto a UniPlaySong (all'avvio di Playnite); tornano con il prossimo Wrapped.</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Move">Muoviti</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Select">Conferma</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Back">Indietro</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Close">Chiudi</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Slides">Slide</sys:String>
+    <sys:String x:Key="LOCWrapped_Pad_Home">Home</sys:String>
 </ResourceDictionary>

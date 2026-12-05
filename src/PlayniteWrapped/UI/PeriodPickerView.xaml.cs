@@ -78,6 +78,7 @@ namespace PlayniteWrapped.UI
                 Pulse(SettingsButton);
             }
             Keys.Text = Loc.Get("LOCWrapped_Picker_Keys");
+            PadHints.Swap(Keys, PadHints.Build(34, PadHints.DPad, "LOCWrapped_Pad_Move", PadHints.A, "LOCWrapped_Pad_Select", PadHints.B, "LOCWrapped_Pad_Close"));
             Hint.Text = snap.HasAchievements ? "" : Loc.Get("LOCWrapped_AchievementsHint");
             Hint.Visibility = snap.HasAchievements ? Visibility.Collapsed : Visibility.Visible;
             if (initial.HasValue && available[initial.Value.Kind].Contains(initial.Value))
@@ -127,14 +128,6 @@ namespace PlayniteWrapped.UI
             var i = available[kind].ToList().IndexOf(p);
             if (i < 0 || i == index) return;
             index = i;
-            Refresh(true);
-        }
-
-        private void Step(int delta)
-        {
-            var next = index + delta;
-            if (next < 0 || next >= available[kind].Count) return;
-            index = next;
             Refresh(true);
         }
 
@@ -243,7 +236,6 @@ namespace PlayniteWrapped.UI
                     ToolTip = Format.PeriodLabel(t) + (data ? "" : "\n" + Loc.Get("LOCWrapped_Picker_NoData")),
                 };
                 tile.SetResourceReference(StyleProperty, "Tile");
-                Gamepad.SetSelected(tile, on);
                 ToolTipService.SetShowOnDisabled(tile, true);
                 var captured = t;
                 tile.Click += (_, __) => Select(captured);
@@ -483,15 +475,6 @@ namespace PlayniteWrapped.UI
             if (e.OriginalSource == HelpLayer) CloseHelp(); // a click outside the card
         }
 
-        /// <summary>Moves by a whole row of the grid, onto a tile that has data.</summary>
-        private void MoveRow(int direction)
-        {
-            var p = Selected;
-            if (!p.HasValue) return;
-            var i = page.ToList().IndexOf(p.Value) + direction * Tiles.Columns;
-            if (i >= 0 && i < page.Count) Select(page[i]);
-        }
-
         private void JumpPage(int direction)
         {
             var list = available[kind];
@@ -508,10 +491,6 @@ namespace PlayniteWrapped.UI
             if (HelpOpen) { if (key == Key.Enter || key == Key.Space) CloseHelp(); return true; }
             switch (key)
             {
-                case Key.Left: Step(1); return true;
-                case Key.Right: Step(-1); return true;
-                case Key.Up: MoveRow(-1); return true;
-                case Key.Down: MoveRow(1); return true;
                 case Key.PageUp: JumpPage(-1); return true;
                 case Key.PageDown: JumpPage(1); return true;
                 case Key.Tab:
