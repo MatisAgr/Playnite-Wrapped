@@ -2,7 +2,7 @@
 
 # Playnite Wrapped — Playnite extension
 
-  <img src="icon.png" width=160/>
+  <img src="docs/logo/logo-color.svg" width=160 alt="Playnite Wrapped logo"/>
 
 </div>
 </br>

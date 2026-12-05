@@ -95,6 +95,17 @@ namespace PlayniteWrapped.UI
                 if (trophies != null) stack.Children.Add(trophies);
                 root.Children.Add(stack);
             }
+
+            // The logo: bottom left of the wide card, top right of the tall one.
+            var logo = new ContentControl
+            {
+                Width = wide ? 64 : 96, Height = wide ? 64 : 96, Content = WrappedPlugin.CreateLogoIcon(),
+                HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+                VerticalAlignment = wide ? VerticalAlignment.Bottom : VerticalAlignment.Top,
+                Margin = wide ? new Thickness(80, 0, 0, 56) : new Thickness(0, 90, 80, 0)
+            };
+            logo.SetResourceReference(Control.ForegroundProperty, "LogoGold");
+            root.Children.Add(logo);
             return root;
         }
 

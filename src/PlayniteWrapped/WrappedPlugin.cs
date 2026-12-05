@@ -83,7 +83,21 @@ namespace PlayniteWrapped
             }
         }
 
-        private string IconPath => Path.Combine(Path.GetDirectoryName(GetType().Assembly.Location), "icon.png");
+        // Same path as docs/logo/logo-mono.svg (24×24, even-odd).
+        public const string LogoGeometry = "M13.82 1.66 A10.5 10.5 0 0 1 21.87 8.41 L18.58 9.61 A7 7 0 0 0 13.22 5.11 Z M22.5 12 A10.5 10.5 0 0 1 8.41 21.87 L9.61 18.58 A7 7 0 0 0 19 12 Z M5.25 20.04 A10.5 10.5 0 0 1 10.18 1.66 L10.78 5.11 A7 7 0 0 0 7.5 17.36 Z M16.6 12 L9.7 15.98 L9.7 8.02 Z";
+
+        // A one-colour glyph painted with the inherited text colour, so it follows the theme and the sidebar's hover / selected states like icon-font glyphs do.
+        public static FrameworkElement CreateLogoIcon()
+        {
+            var icon = new System.Windows.Shapes.Path { Data = System.Windows.Media.Geometry.Parse(LogoGeometry), Stretch = System.Windows.Media.Stretch.Uniform };
+            icon.SetBinding(System.Windows.Shapes.Shape.FillProperty, new System.Windows.Data.Binding
+            {
+                Path = new PropertyPath(System.Windows.Documents.TextElement.ForegroundProperty),
+                RelativeSource = System.Windows.Data.RelativeSource.Self,
+                FallbackValue = Application.Current?.TryFindResource("TextBrush")
+            });
+            return icon;
+        }
 
         public override IEnumerable<SidebarItem> GetSidebarItems()
         {
@@ -91,7 +105,7 @@ namespace PlayniteWrapped
             {
                 Title = "Wrapped",
                 Type = SiderbarItemType.Button,
-                Icon = IconPath,
+                Icon = CreateLogoIcon(),
                 Activated = OpenWrapped
             };
         }

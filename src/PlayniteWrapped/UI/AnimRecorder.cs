@@ -20,6 +20,7 @@ namespace PlayniteWrapped.UI
             public AnimationTimeline Animation;
             public double Start;
             public object From;
+            public object Drawn; // the value in the last frame drawn
         }
 
         private readonly List<Track> tracks = new List<Track>();
@@ -27,9 +28,20 @@ namespace PlayniteWrapped.UI
         /// <summary>Seconds since recording began; animations started now begin at this time.</summary>
         public double Now { get; private set; }
 
+        /// <summary>Something changed on screen since <see cref="MarkDrawn"/>: the next frame must be drawn, not reused.</summary>
+        public bool Moved { get; private set; } = true;
+
+        /// <summary>The current values are on screen: what stays the same until the next change can reuse that frame.</summary>
+        public void MarkDrawn()
+        {
+            Moved = false;
+            foreach (var t in tracks) t.Drawn = t.Target.GetValue(t.Property);
+        }
+
         internal void Add(IAnimatable target, DependencyProperty property, AnimationTimeline animation)
         {
             var d = (DependencyObject)target;
+            Moved = true; // removing the previous animation may already change the value shown
             tracks.RemoveAll(t => t.Target == d && t.Property == property);
             tracks.Add(new Track
             {
@@ -44,7 +56,9 @@ namespace PlayniteWrapped.UI
             foreach (var t in tracks.ToArray())
             {
                 if (seconds < t.Start) continue;
-                t.Target.SetValue(t.Property, ValueAt(t, seconds - t.Start, out var ended));
+                var value = ValueAt(t, seconds - t.Start, out var ended);
+                t.Target.SetValue(t.Property, value);
+                if (!Same(value, t.Drawn)) Moved = true;
                 if (ended) tracks.Remove(t); // holds its last value: nothing left to compute
             }
         }
@@ -84,6 +98,10 @@ namespace PlayniteWrapped.UI
                     throw new NotSupportedException(a.GetType().Name + " cannot be recorded");
             }
         }
+
+        // A ten-thousandth is under a fifth of a pixel for a scale on a 1920-pixel picture, and invisible in an opacity.
+        private static bool Same(object a, object b) =>
+            a is double x && b is double y ? Math.Abs(x - y) < 1e-4 : Equals(a, b);
 
         private static double Ease(IEasingFunction f, double p) => f?.Ease(p) ?? p;
     }
