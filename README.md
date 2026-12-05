@@ -11,7 +11,6 @@
   </p>
   <p>
     <a href="https://github.com/MatisAgr/Playnite-Wrapped/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/MatisAgr/Playnite-Wrapped/total?style=for-the-badge&label=total%20downloads&color=9c27b0"></a>
-    <a href="https://github.com/MatisAgr/Playnite-Wrapped/releases/latest"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/MatisAgr/Playnite-Wrapped/latest/total?style=for-the-badge&label=latest%20release%20downloads&color=2e8ae6"></a>
   </p>
 
 </div>
