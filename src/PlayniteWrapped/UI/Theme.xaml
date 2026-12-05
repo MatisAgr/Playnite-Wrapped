@@ -1,5 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:PlayniteWrapped.UI">
+    <ui:HalfConverter x:Key="Half" />
     <!-- Ink is a deep violet, not neutral black: every slide tints it with its game's colour. -->
     <Color x:Key="InkColor">#140F2E</Color>
     <SolidColorBrush x:Key="Ink" Color="#140F2E" />
@@ -50,9 +52,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <!-- A Rectangle clamps its radius to half its height: a true pill or circle at any size, where a Border's oversized radius bulges. -->
+                    <!-- Both radii at half the height: round ends at any size (a Border's oversized radius bulges, two clamped radii make an ellipse). -->
                     <Grid>
-                        <Rectangle x:Name="Bd" Fill="#26FFFFFF" RadiusX="999" RadiusY="999" />
+                        <Rectangle x:Name="Bd" Fill="#26FFFFFF" RadiusX="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource Half}}" RadiusY="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource Half}}" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -127,7 +129,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="Root">
-                        <Rectangle x:Name="Bd" Fill="{TemplateBinding Background}" RadiusX="999" RadiusY="999" />
+                        <Rectangle x:Name="Bd" Fill="{TemplateBinding Background}" RadiusX="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource Half}}" RadiusY="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource Half}}" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
