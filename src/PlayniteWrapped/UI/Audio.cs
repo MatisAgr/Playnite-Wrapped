@@ -12,7 +12,7 @@ namespace PlayniteWrapped.UI
 {
     /// <summary>
     /// Sound effects and music for the Wrapped window. Music is the game's own track from UniPlaySong
-    /// when it has one, else UniPlaySong's default music, else the generated loop; it follows the game
+    /// when it has one, else the generated loop (never UniPlaySong's default music); it follows the game
     /// on screen with cross-fades. UniPlaySong's own player is paused meanwhile so the two do not overlap.
     /// </summary>
     public static class Audio
@@ -29,7 +29,7 @@ namespace PlayniteWrapped.UI
         private static bool ducked;
         private static DateTime lastTick;
 
-        private sealed class Track { public MediaPlayer Player; public string Path; public bool Dying; }
+        private sealed class Track { public MediaPlayer Player; public string Path; public string Game; public bool Dying; }
 
         public const string UniPlaySongAddon = "UniPlaySong.a1b2c3d4-e5f6-7890-abcd-ef1234567890";
         private static readonly Guid UniPlaySongId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
@@ -39,7 +39,7 @@ namespace PlayniteWrapped.UI
         public static void Start(WrappedSettings s)
         {
             settings = s;
-            fallback = !s.Music ? null : UniPlaySongDefault() ?? File("Music", () => Synth.Wav(Synth.MusicLoop(), Synth.MusicRate));
+            fallback = !s.Music ? null : File("Music", () => Synth.Wav(Synth.MusicLoop(), Synth.MusicRate));
             if (s.Music) HoldUniPlaySong(true);
             fader = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
             fader.Tick += (_, __) => Fade();
@@ -104,13 +104,19 @@ namespace PlayniteWrapped.UI
             if (music != null && music.Path == path) return;
             if (music != null) music.Dying = true;
             var p = new MediaPlayer { Volume = 0 };
-            var track = new Track { Player = p, Path = path };
+            var track = new Track { Player = p, Path = path, Game = path == fallback ? null : game?.Name };
             p.MediaEnded += (_, __) => { p.Position = TimeSpan.Zero; p.Play(); };
             p.Open(new Uri(path));
             p.Play();
             tracks.Add(track);
             music = track;
         }
+
+        /// <summary>Keeps the music playing; starts the default one when none plays yet.</summary>
+        public static void Keep() { if (music == null) Follow(null); }
+
+        /// <summary>What plays, for the music button's tooltip: the game and its track's file name; null for the generated music.</summary>
+        public static string NowPlaying => music?.Game == null ? null : music.Game + "\n" + Path.GetFileNameWithoutExtension(music.Path);
 
         /// <summary>Lowers the music while the story is paused.</summary>
         public static void Duck(bool on) => ducked = on;
@@ -215,26 +221,6 @@ namespace PlayniteWrapped.UI
         {
             try { Playnite.SDK.API.Instance.MainView.OpenPluginSettings(UniPlaySongId); }
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not open UniPlaySong's settings"); }
-        }
-
-        /// <summary>UniPlaySong's default music (a custom file, else its bundled pick), read from its live settings; null when none.</summary>
-        private static string UniPlaySongDefault()
-        {
-            try
-            {
-                var plugin = UniPlaySong();
-                var s = plugin?.GetType().GetProperty("Settings")?.GetValue(plugin);
-                if (s == null || !(s.GetType().GetProperty("EnableDefaultMusic")?.GetValue(s) is bool on && on)) return null;
-                string Text(string name) => s.GetType().GetProperty(name)?.GetValue(s) as string;
-                var bundled = Text("SelectedBundledPreset");
-                var candidates = new[]
-                {
-                    Text("DefaultMusicPath"),
-                    string.IsNullOrEmpty(bundled) ? null : Path.Combine(Path.GetDirectoryName(plugin.GetType().Assembly.Location), "DefaultMusic", bundled),
-                };
-                return candidates.FirstOrDefault(f => !string.IsNullOrEmpty(f) && Playable.Contains(Path.GetExtension(f).ToLowerInvariant()) && System.IO.File.Exists(f));
-            }
-            catch (Exception) { return null; }
         }
 
         /// <summary>Generated sounds are written once to the temp folder: WPF's player reads files, not memory.</summary>

@@ -26,6 +26,7 @@ namespace PlayniteWrapped.UI.Slides
             report = r;
             this.lib = lib;
             Featured = r.TopGames.Select(t => lib.Find(t.GameId)).FirstOrDefault(g => g != null);
+            Music = Featured;
             Title.Text = Loc.Get("LOCWrapped_Summary_Title");
             Sub.Text = Loc.Get("LOCWrapped_Summary_Sub");
             ExportButton.Content = Loc.Get("LOCWrapped_Summary_Export");

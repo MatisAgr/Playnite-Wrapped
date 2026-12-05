@@ -36,6 +36,7 @@ namespace PlayniteWrapped.UI.Slides
             Share.Text = owned == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Share", Format.Percent(r.Backlog.Count / (double)owned));
             foreach (var g in r.Backlog.Select(lib.Find).Where(g => g?.CoverPath != null).Take(PileCovers))
             {
+                Shows(g);
                 var c = CoverTile(g, 150, 10, opens: false); // background texture
                 c.Margin = new Thickness(10);
                 Pile.Children.Add(c);
@@ -63,6 +64,8 @@ namespace PlayniteWrapped.UI.Slides
             var idea = ideas[index];
             var pick = lib.Find(idea.GameId);
             TryCover.Background = ArtCache.CoverBrush(pick);
+            Music = pick;
+            PlayMusicOf(pick);
             TryName.Text = pick.Name;
             var because = idea.Because.Select(id => lib.Find(id)?.Name).Where(n => n != null).ToList();
             TryWhy.Text = because.Count == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Because", string.Join(" " + Loc.Get("LOCWrapped_And") + " ", because));

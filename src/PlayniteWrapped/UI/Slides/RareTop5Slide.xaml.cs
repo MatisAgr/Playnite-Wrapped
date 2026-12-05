@@ -20,6 +20,7 @@ namespace PlayniteWrapped.UI.Slides
         {
             Title.Text = Loc.Get("LOCWrapped_RareTop5_Title");
             Featured = lib.Find(r.RarestUnlocks[0].GameId);
+            Music = Featured; // no cover here: the list's first game
             foreach (var u in r.RarestUnlocks)
             {
                 var game = lib.Find(u.GameId);

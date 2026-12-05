@@ -10,6 +10,12 @@ namespace PlayniteWrapped.UI
         void Bind(WrappedReport r, LibraryView lib);
         /// <summary>Game whose artwork and colour dress the backdrop; null keeps the previous one.</summary>
         GameInfo Featured { get; }
+        /// <summary>Game whose music plays: one whose cover is on the slide; null keeps the music already playing.</summary>
+        GameInfo Music { get; }
+        /// <summary>Covers drawn on the slide.</summary>
+        System.Collections.Generic.List<GameInfo> Shown { get; }
+        /// <summary>The slide asks for a game's music now (a hovered cover).</summary>
+        event Action<GameInfo> MusicRequested;
         void PlayIn();
         TimeSpan Duration { get; }
         /// <summary>True while the slide waits for the user (the story clock holds and clicks don't navigate).</summary>

@@ -22,6 +22,7 @@ namespace PlayniteWrapped.UI.Slides
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             Featured = r.TopGames.Select(t => lib.Find(t.GameId)).FirstOrDefault(g => g != null);
+            Music = Featured;
             var accent = ArtCache.Accent(Featured);
             Title.Text = Loc.Get("LOCWrapped_Awards_Title");
             Sub.Text = Format.Count("LOCWrapped_Awards_Count", r.Awards.Count);

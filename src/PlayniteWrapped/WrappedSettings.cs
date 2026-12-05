@@ -59,6 +59,7 @@ namespace PlayniteWrapped
             VideoHeight = editing.VideoHeight;
             VideoFps = editing.VideoFps;
             AutoDownloadMusic = editing.AutoDownloadMusic;
+            SeenPeriods = editing.SeenPeriods;
             Language = editing.Language; // puts the previous language back
         }
 

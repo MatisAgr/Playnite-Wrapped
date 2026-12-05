@@ -322,8 +322,8 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped legge i dati di altre estensioni di Playnite e non li modifica mai.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obbligatoria. Registra le tue sessioni di gioco: tutto il Wrapped nasce da lì.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facoltativa. Aggiunge la diapositiva degli obiettivi, la top 5 degli obiettivi più rari e i trofei degli obiettivi.</sys:String>
-    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facoltativa. Fa suonare la musica dei tuoi giochi durante la storia, altrimenti la sua musica predefinita; si mette in pausa mentre il Wrapped è aperto.</sys:String>
-    <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configuralo per una buona esperienza: senza yt-dlp e FFmpeg nelle sue impostazioni non può scaricare la musica dei tuoi giochi, e Wrapped suona la sua musica predefinita.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facoltativo. Suona la musica dei tuoi giochi durante la storia, altrimenti una musica di Wrapped; si mette in pausa mentre Wrapped è aperto.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configuralo per una buona esperienza: senza yt-dlp e FFmpeg nelle sue impostazioni non può scaricare la musica dei tuoi giochi, e Wrapped suona la propria musica.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Apri le sue impostazioni</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Installed">Installata</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Mancante</sys:String>
@@ -340,11 +340,13 @@
     <sys:String x:Key="LOCWrapped_Trend_Times">{0} volte più che nel {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Effetti sonori</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Musica</sys:String>
-    <sys:String x:Key="LOCWrapped_Settings_MusicHint">Ogni slide suona la musica del gioco in evidenza, dall'estensione UniPlaySong; altrimenti la musica predefinita di UniPlaySong, altrimenti una musica generata da Wrapped.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_MusicHint">Ogni slide suona la musica di un gioco di cui si vede la copertina (il primo di una classifica), dall'estensione UniPlaySong; altrimenti una musica generata da Wrapped. Una slide senza copertina tiene la musica precedente.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Scarica la musica dei giochi del Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">Wrapped chiede a UniPlaySong la musica dei giochi in evidenza che non ne hanno; la scarica in background. UniPlaySong deve poter scaricare: yt-dlp e FFmpeg impostati nelle sue impostazioni.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Attiva o disattiva gli effetti sonori (E)</sys:String>
     <sys:String x:Key="LOCWrapped_Music_Tip">Attiva o disattiva la musica (M)</sys:String>
+    <sys:String x:Key="LOCWrapped_Music_NowPlaying">In riproduzione: {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Music_Generated">In riproduzione: la musica di Wrapped (nessuna musica UniPlaySong per questo gioco)</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Wide">Orizzontale</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Tall">Verticale</sys:String>
     <sys:String x:Key="LOCWrapped_LaterTag">Wrapped: per dopo</sys:String>
@@ -450,4 +452,6 @@
     <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} fps)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Language">Lingua</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">Come Playnite</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_ResetSeen">Segna tutti i periodi come non visti</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_ResetSeenHint">Le copertine del selettore tornano a «?» finché non guardi ogni Wrapped fino alla fine. Applicato al salvataggio.</sys:String>
 </ResourceDictionary>

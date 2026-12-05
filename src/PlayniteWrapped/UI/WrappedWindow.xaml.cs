@@ -51,7 +51,10 @@ namespace PlayniteWrapped.UI
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
             EffectsButton.ToolTip = Loc.Get("LOCWrapped_Effects_Tip");
-            MusicButton.ToolTip = Loc.Get("LOCWrapped_Music_Tip");
+            var musicTip = new TextBlock();
+            MusicButton.ToolTip = musicTip;
+            MusicButton.ToolTipOpening += (_, __) => musicTip.Text = Loc.Get("LOCWrapped_Music_Tip") + "\n\n"
+                + (Audio.NowPlaying is string now ? Loc.Format("LOCWrapped_Music_NowPlaying", now) : Loc.Get("LOCWrapped_Music_Generated"));
             ShowSound();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
@@ -207,6 +210,7 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
+                s.MusicRequested += g => { if (InStory && slides[deck.Current] == slide) Audio.Follow(g); };
                 if (s is SummarySlide summary)
                 {
                     summary.VideoRequested += ExportVideo;
@@ -225,7 +229,9 @@ namespace PlayniteWrapped.UI
             if (settings.Music && settings.AutoDownloadMusic)
             {
                 // Once the story is on screen: whatever UniPlaySong does with the request cannot hold the launch.
-                var wanted = slides.Where(s => s.HasData(report) && s.Featured != null).Select(s => s.Featured.Id).Concat(report.TopGames.Select(g => g.GameId)).Distinct().ToList();
+                // The podium's every choice: a choice without music would sound like a decoy.
+                var wanted = slides.Where(s => s.HasData(report)).SelectMany(s => s is PodiumGuessSlide ? s.Shown : new List<GameInfo> { s.Music })
+                    .Where(g => g != null).Select(g => g.Id).Concat(report.TopGames.Select(g => g.GameId)).Distinct().ToList();
                 Dispatcher.BeginInvoke(new Action(() => Audio.DownloadMissing(wanted)), DispatcherPriority.ApplicationIdle);
             }
         }
@@ -404,7 +410,11 @@ namespace PlayniteWrapped.UI
                 settings.SeenPeriods.Add(storyPeriod);
                 settings.Plugin?.SavePluginSettings(settings);
             }
-            if (slide.Featured != null) SetBackdrop(slide.Featured, !PodiumPending);
+            if (slide.Featured != null) Backdrop.Show(slide.Featured);
+            // The music matches a cover on screen; a slide without one keeps the previous game's.
+            if (PodiumPending) Audio.Follow(null);
+            else if (slide.Music != null) Audio.Follow(slide.Music);
+            else Audio.Keep();
             slide.PlayIn();
             StartProgress(index, slide.Duration);
         }

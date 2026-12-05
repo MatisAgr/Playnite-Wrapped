@@ -51,5 +51,7 @@
             </ComboBox>
         </StackPanel>
         <TextBlock Text="{DynamicResource LOCWrapped_Settings_VideoHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+        <Button x:Name="ResetSeen" Content="{DynamicResource LOCWrapped_Settings_ResetSeen}" Click="ResetSeen_Click" HorizontalAlignment="Left" Margin="0,24,0,6" Padding="14,6" />
+        <TextBlock Text="{DynamicResource LOCWrapped_Settings_ResetSeenHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
     </StackPanel>
 </UserControl>
