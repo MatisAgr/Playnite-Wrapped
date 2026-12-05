@@ -64,8 +64,16 @@ namespace PlayniteWrapped.UI
         /// <summary>Set while a video is rendered off screen: its slides must not make noise.</summary>
         public static bool Silent;
 
+        /// <summary>Set while a video is rendered: takes the effects the slides play (kind, delay in ms) for its soundtrack.</summary>
+        public static Action<Sfx, double> Recording;
+
+        /// <summary>A video's effect and music volumes, from the settings; 0 when off. The mute buttons only silence the live story.</summary>
+        public static double EffectsGain => settings == null || !settings.SoundEffects ? 0 : Level(settings.EffectsVolume);
+        public static double MusicGain => settings == null || !settings.Music ? 0 : Level(settings.MusicVolume);
+
         public static void Play(Sfx kind, double delayMs = 0)
         {
+            if (Recording != null) { if (EffectsGain > 0) Recording(kind, delayMs); return; }
             if (Silent || settings == null || !settings.SoundEffects || settings.EffectsMuted) return;
             if (kind == Sfx.Tick)
             {
@@ -111,6 +119,23 @@ namespace PlayniteWrapped.UI
         }
 
         public static bool HasTrack(GameInfo game) => GameTrack(game) != null;
+
+        /// <summary>The last game music played, from this Wrapped or a previous one, when it still exists.</summary>
+        public static string LastTrack => settings == null ? null : LastGameMusic();
+
+        /// <summary>
+        /// The music the story plays on a slide, chosen as on screen (Show, Follow, Keep), for a video's soundtrack.
+        /// <paramref name="current"/>: the music playing so far; <paramref name="lastGame"/>: the last game music, kept up to date.
+        /// </summary>
+        public static string VideoTrack(ISlide slide, string current, ref string lastGame)
+        {
+            var generated = File("Music", () => Synth.Wav(Synth.MusicLoop(), Synth.MusicRate));
+            if (slide.Music == null) return current ?? lastGame ?? generated;
+            var game = new[] { slide.Music }.Concat(slide.Shown).FirstOrDefault(HasTrack) ?? slide.Music;
+            var path = GameTrack(game) ?? lastGame;
+            if (path != null) lastGame = path;
+            return path ?? generated;
+        }
 
         private static string LastGameMusic() =>
             settings.GameMusic && !string.IsNullOrEmpty(settings.LastMusic) && System.IO.File.Exists(settings.LastMusic) ? settings.LastMusic : null;

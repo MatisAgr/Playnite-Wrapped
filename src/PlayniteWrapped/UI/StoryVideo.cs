@@ -31,14 +31,30 @@ namespace PlayniteWrapped.UI
             var rate = gif ? 1 / GifSlideSeconds : fps;
             var scale = gif ? 0.5 : height / 1080.0;
             var clock = new AnimRecorder();
+            // The soundtrack (MP4 only): the effects the slides play, caught at their time, over the music the story plays.
+            // The louder of the two plays at 0.8 (headroom for an effect over the music), the other keeps the settings' balance: the live volumes are set
+            // for speakers already turned up, and would leave a video near silent.
+            var effectsGain = gif ? 0 : Audio.EffectsGain;
+            var musicGain = gif ? 0 : Audio.MusicGain;
+            var loudest = Math.Max(effectsGain, musicGain);
+            if (loudest > 0) { effectsGain *= 0.8 / loudest; musicGain *= 0.8 / loudest; }
+            var queued = new List<KeyValuePair<double, Sfx>>();
+            var lastTick = double.MinValue;
+            void Queue(Sfx kind, double delayMs)
+            {
+                var at = clock.Now + delayMs / 1000;
+                if (kind == Sfx.Tick) { if (at - lastTick < 0.08) return; lastTick = at; } // as on screen: a count-up ticks, it does not buzz
+                queued.Add(new KeyValuePair<double, Sfx>(at, kind));
+            }
             // Recording is switched on only while export code runs: between frames Wrapped's own screens keep
             // animating and making sound, since the export runs in the background.
             void Recorded(Action a)
             {
                 Anim.Recorder = clock;
                 Audio.Silent = true;
+                if (effectsGain > 0) Audio.Recording = Queue;
                 try { a(); }
-                finally { Anim.Recorder = null; Audio.Silent = false; }
+                finally { Anim.Recorder = null; Audio.Silent = false; Audio.Recording = null; }
             }
 
             var slides = story.Where(s => s.HasData(report)).ToList();
@@ -56,11 +72,15 @@ namespace PlayniteWrapped.UI
             stage.Measure(new Size(1920, 1080));
             stage.Arrange(new Rect(0, 0, 1920, 1080));
             var bitmap = new RenderTargetBitmap((int)(1920 * scale), (int)(1080 * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            var mix = effectsGain > 0 || musicGain > 0 ? new AudioMix(total) : null;
+            if (musicGain > 0) AddMusic(mix, slides, musicGain);
+            var sounds = new Dictionary<Sfx, float[]>();
+            double written = 0;
 
             var work = System.Diagnostics.Stopwatch.StartNew();
             var slice = System.Diagnostics.Stopwatch.StartNew();
             var frame = 0;
-            using (var writer = gif ? new GifWriter(path, rate) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, fps))
+            using (var writer = gif ? new GifWriter(path, rate) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, fps, mix != null))
             {
                 async Task Frame(double t, UIElement gone)
                 {
@@ -70,6 +90,7 @@ namespace PlayniteWrapped.UI
                     stage.UpdateLayout();
                     bitmap.Render(stage); // the stage is opaque: no Clear needed
                     writer.Write(bitmap);
+                    if (mix != null) WriteSound(t);
                     progress?.Report(t / total);
                     frame++;
                     // Hand the thread back to Wrapped every few frames, not every frame: each hand-back waits for a screen refresh.
@@ -82,12 +103,27 @@ namespace PlayniteWrapped.UI
                     }
                 }
 
+                // Effects due before t are final (a later one is never due earlier than the clock): mix them, write the sound up to t.
+                void WriteSound(double t)
+                {
+                    foreach (var e in queued.Where(e => e.Key < t).ToList())
+                    {
+                        if (!sounds.ContainsKey(e.Value)) sounds[e.Value] = Synth.Effect(e.Value);
+                        mix.AddEffect(sounds[e.Value], Synth.EffectRate, e.Key, effectsGain);
+                        queued.Remove(e);
+                    }
+                    ((Mp4Writer)writer).WriteAudio(mix.Pcm16(written, t));
+                    written = t;
+                }
+
                 double start = 0;
                 UIElement leaving = null;
                 foreach (var slide in slides)
                 {
                     var el = (UIElement)slide;
                     var from = leaving;
+                    queued.RemoveAll(e => e.Key >= start); // the slide left drops its late sounds, as Audio.CancelPending does
+                    if (effectsGain > 0) queued.Add(new KeyValuePair<double, Sfx>(start, Sfx.Turn));
                     Recorded(() =>
                     {
                         clock.Seek(start);
@@ -116,8 +152,35 @@ namespace PlayniteWrapped.UI
                     leaving = el;
                     start = end;
                 }
+                if (mix != null) WriteSound(total);
             }
             Playnite.SDK.LogManager.GetLogger().Info($"Video export: {frame} frames in {work.ElapsedMilliseconds} ms of work");
+        }
+
+        /// <summary>The music each slide plays on screen, from its start for each change of track, cross-faded as live.</summary>
+        private static void AddMusic(AudioMix mix, IList<ISlide> slides, double gain)
+        {
+            string current = null, lastGame = Audio.LastTrack;
+            double from = 0, at = 0;
+            void Add(double to)
+            {
+                if (current == null) return;
+                float[] samples; int channels, rate;
+                try { samples = Mp4Writer.ReadAudio(current, to - from + AudioMix.FadeSeconds, out channels, out rate); }
+                catch (Exception e)
+                {
+                    Playnite.SDK.LogManager.GetLogger().Warn(e, "Video export: cannot read " + current);
+                    return;
+                }
+                mix.AddMusic(samples, channels, rate, from, to, gain, true);
+            }
+            foreach (var slide in slides)
+            {
+                var track = Audio.VideoTrack(slide, current, ref lastGame);
+                if (track != current) { Add(at); current = track; from = at; }
+                at += slide.Duration.TotalSeconds;
+            }
+            Add(at);
         }
 
         private static void HideButtons(DependencyObject d)

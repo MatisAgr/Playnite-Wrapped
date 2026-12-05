@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -140,6 +141,76 @@ namespace PlayniteWrapped.Tests
                 Assert.Equal("ftyp", Encoding.ASCII.GetString(bytes, 4, 4));
                 Assert.True(bytes.Length > 1000);
             });
+        }
+
+        [Fact]
+        public void An_mp4_carries_the_soundtrack()
+        {
+            Sta(() =>
+            {
+                if (!Mp4Writer.Available) return;
+                var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".mp4");
+                var mix = new AudioMix(1);
+                mix.AddEffect(Synth.Effect(Sfx.Reveal), Synth.EffectRate, 0.1, 1);
+                using (var mp4 = new Mp4Writer(path, 64, 64, 30, audio: true))
+                    for (var i = 0; i < 30; i++)
+                    {
+                        mp4.Write(Solid(Colors.Red, 64, 64));
+                        mp4.WriteAudio(mix.Pcm16(i / 30.0, (i + 1) / 30.0));
+                    }
+                var back = Mp4Writer.ReadAudio(path, 10, out var channels, out var rate);
+                File.Delete(path);
+                Assert.Equal(2, channels);
+                Assert.Equal(AudioMix.Rate, rate);
+                Assert.InRange(back.Length / 2.0 / rate, 0.9, 1.1);
+                Assert.True(back.Max(Math.Abs) > 0.05f, "the reveal can be heard");
+            });
+        }
+
+        [Fact]
+        public void A_generated_wav_reads_back_at_its_own_rate()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
+            File.WriteAllBytes(path, Synth.Wav(Synth.Effect(Sfx.Turn), Synth.EffectRate));
+            var back = Mp4Writer.ReadAudio(path, 10, out var channels, out var rate);
+            File.Delete(path);
+            Assert.Equal(Synth.EffectRate, rate);
+            Assert.Equal(Synth.Effect(Sfx.Turn).Length, back.Length / channels);
+        }
+
+        [Fact]
+        public void An_effect_lands_at_its_time_and_volume()
+        {
+            var mix = new AudioMix(2);
+            var fx = new[] { 1f, 0.5f };
+            mix.AddEffect(fx, AudioMix.Rate, 1.0, 0.5);
+            var pcm = mix.Samples;
+            var at = AudioMix.Rate * 2; // stereo frame of 1.0 s
+            Assert.Equal(0f, pcm[at - 2]);
+            Assert.Equal(0.5, pcm[at], 3);
+            Assert.Equal(0.5, pcm[at + 1], 3); // mono on both channels
+            Assert.Equal(0.25, pcm[at + 2], 3);
+        }
+
+        [Fact]
+        public void Music_loops_and_fades_out_after_its_end()
+        {
+            var mix = new AudioMix(4);
+            var loop = Enumerable.Repeat(1f, AudioMix.Rate / 10).ToArray(); // 0.1 s of full level
+            mix.AddMusic(loop, 1, AudioMix.Rate, 0, 2, 1, fadeIn: false);
+            double At(double s) => mix.Samples[2 * (int)(s * AudioMix.Rate)];
+            Assert.Equal(1, At(1.55), 2); // looped
+            Assert.Equal(0.5, At(2 + AudioMix.FadeSeconds / 2), 2);
+            Assert.Equal(0, At(3.5));
+        }
+
+        [Fact]
+        public void Pcm16_clips_instead_of_wrapping()
+        {
+            var mix = new AudioMix(1);
+            mix.AddEffect(new[] { 3f }, AudioMix.Rate, 0, 1);
+            var pcm = mix.Pcm16(0, 0.001);
+            Assert.Equal(short.MaxValue, BitConverter.ToInt16(pcm, 0));
         }
     }
 }
