@@ -65,6 +65,19 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Every_quiz_question_and_fun_fact_has_an_english_text()
+        {
+            var en = Read(Path.Combine(Folder(), "en_US.xaml"));
+            var year = PlayniteWrapped.Stats.Period.Containing(PlayniteWrapped.Stats.PeriodKind.Year, new DateTime(2026, 6, 1), DayOfWeek.Monday);
+            var keys = PlayniteWrapped.Stats.Quiz.Keys.SelectMany(k => new[] { "LOCWrapped_Quiz_" + k, "LOCWrapped_Quiz_" + k + "_A" })
+                .Concat(PlayniteWrapped.Stats.FunFacts.For(TimeSpan.FromHours(100000), year) // long enough for every fact
+                    .SelectMany(f => f.Key == "PeriodShare"
+                        ? new[] { "Year", "Month", "Week" }.Select(p => "LOCWrapped_Fact_PeriodShare_" + p)
+                        : new[] { "LOCWrapped_Fact_" + f.Key }));
+            Assert.Empty(keys.Where(k => !en.ContainsKey(k)));
+        }
+
+        [Fact]
         public void Every_translation_file_can_be_chosen() =>
             Assert.Equal(Directory.GetFiles(Folder(), "*.xaml").Select(Path.GetFileNameWithoutExtension).OrderBy(x => x),
                 PlayniteWrapped.Localization.Loc.Languages.OrderBy(x => x));

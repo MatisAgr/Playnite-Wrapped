@@ -12,7 +12,7 @@ English, so a partial translation is welcome too.
 | Italiano | `it_IT.xaml` |
 | Português (Brasil) | `pt_BR.xaml` |
 
-All files live in [`src/PlayniteWrapped/Localization/`](../src/PlayniteWrapped/Localization/).
+All files live in [`src/PlayniteWrapped/Localization/`](../../src/PlayniteWrapped/Localization/).
 
 ## Add a language
 
@@ -20,7 +20,16 @@ All files live in [`src/PlayniteWrapped/Localization/`](../src/PlayniteWrapped/L
    `ru_RU.xaml`, `zh_CN.xaml`, `ja_JP.xaml`, `pt_PT.xaml`… The name must match exactly, or
    Wrapped will not find the file.
 2. Translate the text between `>` and `</sys:String>`. Leave the `x:Key="…"` part as it is.
-3. Open a pull request with the file.
+3. Make Wrapped offer it (skip this if you only send the file in an issue):
+   - add the code to `Languages` in
+     [`src/PlayniteWrapped/Localization/Loc.cs`](../../src/PlayniteWrapped/Localization/Loc.cs);
+   - add a line to the language list of
+     [`src/PlayniteWrapped/WrappedSettingsView.xaml`](../../src/PlayniteWrapped/WrappedSettingsView.xaml),
+     with the language's own name: `<ComboBoxItem Tag="pl_PL" Content="Polski" />`;
+   - add a row to the *Translations* table of the [README](../../README.md).
+
+   Without the first step the file is never loaded; the tests catch it.
+4. Open a pull request with the changes.
 
 No Git? Open an issue and attach the file: it will be added for you.
 

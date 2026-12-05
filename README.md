@@ -4,6 +4,16 @@
 
   <img src="docs/logo/logo-color.svg" width=160 alt="Playnite Wrapped logo"/>
 
+  <p>
+    <a href="https://github.com/MatisAgr/Playnite-Wrapped/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/MatisAgr/Playnite-Wrapped?style=for-the-badge&logo=github&label=release&color=b5653a"></a>
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/MatisAgr/Playnite-Wrapped?style=for-the-badge&color=a3b1c2"></a>
+    <a href="https://api.playnite.link/docs/"><img alt="Playnite SDK 6.19.0" src="https://img.shields.io/badge/Playnite%20SDK-6.19.0-d4a02c?style=for-the-badge"></a>
+  </p>
+  <p>
+    <a href="https://github.com/MatisAgr/Playnite-Wrapped/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/MatisAgr/Playnite-Wrapped/total?style=for-the-badge&label=total%20downloads&color=9c27b0"></a>
+    <a href="https://github.com/MatisAgr/Playnite-Wrapped/releases/latest"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/MatisAgr/Playnite-Wrapped/latest/total?style=for-the-badge&label=latest%20release%20downloads&color=2e8ae6"></a>
+  </p>
+
 </div>
 </br>
 
@@ -181,4 +191,13 @@ Wrapped follows Playnite's language by default; you can pick another one in its 
 | 🇧🇷 Portuguese (Brazil) | Complete, AI translation |
 
 AI translations have not all been checked by native speakers: corrections are very
-welcome. To fix a language or add a new one, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
+welcome. To fix a language or add a new one, see [Adding a language](docs/wiki/Adding-a-language.md).
+
+## Contributing
+
+New quiz questions, fun facts and translations are welcome: the [contributor wiki](docs/wiki/Home.md)
+explains each one step by step.
+
+## License
+
+[MIT](LICENSE)
