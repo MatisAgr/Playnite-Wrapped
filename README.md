@@ -1,6 +1,6 @@
 <div align="center">
 
-# Playnite Wrapped — Playnite extension
+# Playnite Wrapped
 
   <img src="docs/logo/logo-color.svg" width=160 alt="Playnite Wrapped logo"/>
 
