@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using PlayniteWrapped.Data;
@@ -11,6 +13,24 @@ namespace PlayniteWrapped.UI.Slides
         public virtual bool HasData(WrappedReport r) => true;
         public virtual void Bind(WrappedReport r, LibraryView lib) { }
         public GameInfo Featured { get; protected set; }
+
+        /// <summary>Covers drawn on the slide, in order: a list draws its first ranked game first.</summary>
+        public List<GameInfo> Shown { get; } = new List<GameInfo>();
+
+        /// <summary>The game whose music plays: set by the slide, else its first cover; null keeps the music already playing.</summary>
+        public GameInfo Music { get => music ?? Shown.FirstOrDefault(); protected set => music = value; }
+        private GameInfo music;
+
+        /// <summary>Asks the window to put a game in the spotlight now: its music and its artwork behind the slide.</summary>
+        /// <remarks>The flag: the music follows too (a hovered cover); false changes only the artwork (the timeline's playhead).</remarks>
+        public event Action<GameInfo, bool> Spotlighted;
+        protected void Spotlight(GameInfo g, bool music = true) { if (g != null) Spotlighted?.Invoke(g, music); }
+
+        /// <summary>Hovering the element spotlights the game.</summary>
+        protected T Spotlights<T>(T element, GameInfo g) where T : UIElement { element.MouseEnter += (_, __) => Spotlight(g); return element; }
+
+        /// <summary>Records a cover drawn without <see cref="Opens"/>.</summary>
+        protected void Shows(GameInfo g) { if (g != null && !Shown.Contains(g)) Shown.Add(g); }
         public virtual void PlayIn() { }
         public virtual TimeSpan Duration => TimeSpan.FromSeconds(7);
         public bool Blocking { get; protected set; }
@@ -35,6 +55,7 @@ namespace PlayniteWrapped.UI.Slides
         protected T Opens<T>(T element, GameInfo g) where T : FrameworkElement
         {
             if (g == null) return element;
+            Shows(g);
             element.Cursor = System.Windows.Input.Cursors.Hand;
             // Handling the press too keeps the window's press-and-hold pause from starting.
             element.MouseLeftButtonDown += (_, e) => e.Handled = true;

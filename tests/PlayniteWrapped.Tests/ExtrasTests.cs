@@ -186,6 +186,27 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Timeline_spans_merge_sessions_less_than_a_day_apart_in_a_month()
+        {
+            var a = G("A");
+            var r = B.Calc(March, B.Lib(a),
+                B.S(a, "2026-03-02 20:00", 60), B.S(a, "2026-03-03 10:00", 60), B.S(a, "2026-03-10 20:00", 30));
+            var spans = r.Timeline[0].Spans;
+            Assert.Equal(2, spans.Count);
+            Assert.Equal(new DateTime(2026, 3, 2, 20, 0, 0), spans[0].Start);
+            Assert.Equal(new DateTime(2026, 3, 3, 11, 0, 0), spans[0].End);
+            Assert.Equal(new DateTime(2026, 3, 10, 20, 30, 0), spans[1].End);
+        }
+
+        [Fact]
+        public void Timeline_spans_stop_at_the_period_end()
+        {
+            var a = G("A");
+            var r = B.Calc(March, B.Lib(a), B.S(a, "2026-03-31 23:00", 180));
+            Assert.Equal(March.End, r.Timeline[0].Spans[0].End);
+        }
+
+        [Fact]
         public void Rarest_unlocks_are_the_five_lowest_percentages_in_the_period()
         {
             var a = G("A");

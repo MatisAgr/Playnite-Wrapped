@@ -21,7 +21,7 @@ namespace PlayniteWrapped.Tests
 
         [Theory]
         [InlineData(Sfx.Tick)]
-        [InlineData(Sfx.Whoosh)]
+        [InlineData(Sfx.Turn)]
         [InlineData(Sfx.Reveal)]
         [InlineData(Sfx.Badge)]
         public void Every_effect_is_audible_and_never_clips(Sfx kind)

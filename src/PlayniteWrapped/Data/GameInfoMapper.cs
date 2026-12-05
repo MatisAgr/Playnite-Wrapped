@@ -6,6 +6,8 @@ namespace PlayniteWrapped.Data
 {
     public static class GameInfoMapper
     {
+        private static readonly System.Guid SteamLibrary = new System.Guid("cb91dfc9-b977-43bf-8e70-55f46e410fab");
+
         public static GameInfo From(Game g, IPlayniteAPI api) => new GameInfo
         {
             Id = g.Id,
@@ -16,6 +18,7 @@ namespace PlayniteWrapped.Data
             Tags = g.Tags?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
             Platforms = g.Platforms?.Select(x => x.Name).ToList() ?? new System.Collections.Generic.List<string>(),
             Source = g.Source?.Name,
+            SteamAppId = g.PluginId == SteamLibrary ? g.GameId : null,
             AddedLocal = g.Added?.ToLocalTime(),
             Hidden = g.Hidden,
             IsEmulated = g.GameActions?.Any(a => a.Type == GameActionType.Emulator) == true,

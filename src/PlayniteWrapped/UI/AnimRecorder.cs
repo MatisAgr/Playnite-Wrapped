@@ -75,6 +75,11 @@ namespace PlayniteWrapped.UI
                     var e = Ease(ca.EasingFunction, p);
                     byte Mix(byte x, byte y) => (byte)Math.Round(x + (y - x) * e);
                     return Color.FromArgb(Mix(c0.A, c1.A), Mix(c0.R, c1.R), Mix(c0.G, c1.G), Mix(c0.B, c1.B));
+                case RectAnimation ra:
+                    var r0 = ra.From ?? (Rect)t.From;
+                    var r1 = ra.To ?? r0;
+                    var k = Ease(ra.EasingFunction, p);
+                    return new Rect(r0.X + (r1.X - r0.X) * k, r0.Y + (r1.Y - r0.Y) * k, r0.Width + (r1.Width - r0.Width) * k, r0.Height + (r1.Height - r0.Height) * k);
                 default:
                     throw new NotSupportedException(a.GetType().Name + " cannot be recorded");
             }

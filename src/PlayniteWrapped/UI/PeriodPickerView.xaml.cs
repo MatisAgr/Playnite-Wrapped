@@ -29,15 +29,15 @@ namespace PlayniteWrapped.UI
         private readonly WrappedSettings settings;
         private readonly CalcOptions opts;
         private readonly DayOfWeek firstDay;
-        private readonly Action<GameInfo> setBackdrop;
+        private readonly Action<GameInfo, bool> setBackdrop; // the flag: may the music follow the game
         private readonly Dictionary<PeriodKind, IReadOnlyList<Period>> available = new Dictionary<PeriodKind, IReadOnlyList<Period>>();
         private readonly Dictionary<Period, WrappedReport> reports = new Dictionary<Period, WrappedReport>();
         private readonly Dictionary<PeriodKind, Button> tabs = new Dictionary<PeriodKind, Button>();
         private IReadOnlyList<Period> page = new Period[0];
-        private PeriodKind kind = PeriodKind.Month;
+        private PeriodKind kind = PeriodKind.Year;
         private int index; // 0 = newest period of the kind
 
-        public PeriodPickerView(LibrarySnapshot snap, WrappedSettings settings, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo> setBackdrop, Period? initial = null)
+        public PeriodPickerView(LibrarySnapshot snap, WrappedSettings settings, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo, bool> setBackdrop, Period? initial = null)
         {
             InitializeComponent();
             this.snap = snap;
@@ -60,15 +60,25 @@ namespace PlayniteWrapped.UI
             QuizButton.Visibility = available[PeriodKind.Year].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             MoreButton.Content = Loc.Get("LOCWrapped_Picker_More");
             HelpButton.ToolTip = Loc.Get("LOCWrapped_Help_Title");
+            TrophiesButton.ToolTip = Loc.Get("LOCWrapped_Trophies_Title");
+            TrophiesButton.Content = AwardIcons.Line(AwardIcons.Parse(AwardIcons.Trophy), 1.8, 17);
             if (!settings.HelpSeen)
             {
                 // First launch: point at the help until it has been opened once.
                 HelpHint.Text = Loc.Get("LOCWrapped_Help_Hint");
                 HelpHint.Visibility = Visibility.Visible;
-                HelpButton.Restart(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(800))
-                    { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever, EasingFunction = Anim.Soft });
+                Pulse(HelpButton);
+            }
+            SettingsButton.ToolTip = Loc.Get("LOCWrapped_Settings_Open");
+            if (!settings.SettingsSeen)
+            {
+                // First launch too: Wrapped's settings are a click away, not only in Playnite's add-ons menu.
+                SettingsHint.Text = Loc.Get("LOCWrapped_Settings_Hint");
+                SettingsHint.Visibility = Visibility.Visible;
+                Pulse(SettingsButton);
             }
             Keys.Text = Loc.Get("LOCWrapped_Picker_Keys");
+            PadHints.Swap(Keys, PadHints.Build(34, PadHints.DPad, "LOCWrapped_Pad_Move", PadHints.A, "LOCWrapped_Pad_Select", PadHints.B, "LOCWrapped_Pad_Close"));
             Hint.Text = snap.HasAchievements ? "" : Loc.Get("LOCWrapped_AchievementsHint");
             Hint.Visibility = snap.HasAchievements ? Visibility.Collapsed : Visibility.Visible;
             if (initial.HasValue && available[initial.Value.Kind].Contains(initial.Value))
@@ -80,6 +90,14 @@ namespace PlayniteWrapped.UI
         }
 
         private Period? Selected => available[kind].Count == 0 ? (Period?)null : available[kind][index];
+
+        private readonly Dictionary<Period, TimeSpan> totals = new Dictionary<Period, TimeSpan>();
+
+        private TimeSpan Total(Period p)
+        {
+            if (!totals.TryGetValue(p, out var t)) totals[p] = t = WrappedCalculator.TotalTime(p, snap.Sessions, snap.Library, opts);
+            return t;
+        }
 
         private WrappedReport Report(Period p)
         {
@@ -113,14 +131,6 @@ namespace PlayniteWrapped.UI
             Refresh(true);
         }
 
-        private void Step(int delta)
-        {
-            var next = index + delta;
-            if (next < 0 || next >= available[kind].Count) return;
-            index = next;
-            Refresh(true);
-        }
-
         /// <summary>Re-applies the backdrop when the story closes and the picker comes back.</summary>
         public void Refresh(bool animate)
         {
@@ -150,7 +160,8 @@ namespace PlayniteWrapped.UI
             PeriodText.Text = Format.PeriodLabel(p.Value);
             var hours = Format.HoursShort(r.TotalTime);
             var games = Format.Count("LOCWrapped_Games", r.DistinctGames);
-            Preview.Text = r.TotalTime == TimeSpan.Zero
+            Preview.Text = !Shows(p.Value, settings.SpoilStats) ? Loc.Get("LOCWrapped_Picker_PreviewHidden")
+                : r.TotalTime == TimeSpan.Zero
                 ? Loc.Format("LOCWrapped_Picker_PreviewUnlocksOnly", Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
                 : r.UnlockCount > 0
                 ? Loc.Format("LOCWrapped_Picker_PreviewUnlocks", hours, games, Format.Count("LOCWrapped_Unlocks", r.UnlockCount))
@@ -158,13 +169,13 @@ namespace PlayniteWrapped.UI
 
             var played = r.PlayedGames.Select(snap.Library.Find).Where(g => g != null).ToList();
             var covers = played.Where(g => ArtCache.Cover(g) != null).Take(3).ToList();
-            var seen = settings.SeenPeriods.Contains(p.Value.ToString());
-            if (seen) setBackdrop(covers.FirstOrDefault() ?? played.FirstOrDefault());
+            var seen = Shows(p.Value, settings.SpoilCovers);
+            if (seen) setBackdrop(covers.FirstOrDefault() ?? played.FirstOrDefault(), true);
             else
             {
-                // Not watched yet: the podium stays hidden, and the backdrop is any game of the period but the top 3.
+                // Not watched yet: the podium stays hidden, the backdrop is any game of the period but the top 3, and the default music plays.
                 var pool = played.Count > 3 ? played.Skip(3).ToList() : played;
-                if (pool.Count > 0) setBackdrop(pool[new Random(p.Value.Start.GetHashCode()).Next(pool.Count)]);
+                if (pool.Count > 0) setBackdrop(pool[new Random(p.Value.Start.GetHashCode()).Next(pool.Count)], false);
             }
             BuildFan(covers, hidden: !seen);
 
@@ -182,7 +193,7 @@ namespace PlayniteWrapped.UI
 
             var oldest = list.Count == 0 ? selected.Value.Start.Year : list.Last().Start.Year;
             page = PickerPages.Page(selected.Value, oldest, firstDay, opts.NowLocal.Year);
-            var c = CultureInfo.CurrentCulture;
+            var c = Loc.Culture;
             PageLabel.Text = kind == PeriodKind.Year ? Loc.Get("LOCWrapped_Picker_Years")
                 : kind == PeriodKind.Month ? selected.Value.Start.Year.ToString(c)
                 : c.TextInfo.ToTitleCase(PickerPages.Month(selected.Value).ToString("MMMM yyyy", c));
@@ -192,7 +203,7 @@ namespace PlayniteWrapped.UI
             PageNext.IsEnabled = list.Any(x => x.Start >= page[page.Count - 1].End);
 
             var has = new HashSet<Period>(list);
-            var max = page.Where(has.Contains).Select(x => Report(x).TotalTime.TotalHours).DefaultIfEmpty(0).Max();
+            var max = page.Where(x => has.Contains(x) && Shows(x, settings.SpoilStats)).Select(x => Total(x).TotalHours).DefaultIfEmpty(0).Max();
             Tiles.Columns = Math.Min(6, Math.Max(1, page.Count));
             var paper = ((SolidColorBrush)FindResource("Paper")).Color;
             var ink = (Brush)FindResource("Ink");
@@ -203,8 +214,10 @@ namespace PlayniteWrapped.UI
                 var label = kind == PeriodKind.Year ? t.Start.Year.ToString(c)
                     : kind == PeriodKind.Month ? c.TextInfo.ToTitleCase(t.Start.ToString("MMM", c))
                     : t.Start.ToString("d MMM", c);
-                var hours = data ? Format.HoursShort(Report(t).TotalTime) : "–";
-                var intensity = data && max > 0 ? Report(t).TotalTime.TotalHours / max : 0;
+                var shown = Shows(t, settings.SpoilStats);
+                var hours = !data ? "–" : shown ? Format.HoursShort(Total(t)) : "?";
+                // A hidden period gets a middle tint: its heat would give its hours away.
+                var intensity = !data ? 0 : !shown ? 0.4 : max > 0 ? Total(t).TotalHours / max : 0;
 
                 var head = new TextBlock { Text = label, FontSize = 24, FontWeight = FontWeights.SemiBold };
                 var sub = new TextBlock { Text = hours, FontSize = 18, Opacity = 0.8, Margin = new Thickness(0, 2, 0, 0) };
@@ -229,6 +242,8 @@ namespace PlayniteWrapped.UI
                 Tiles.Children.Add(tile);
             }
         }
+
+        private bool Shows(Period p, bool spoil) => spoil || settings.SeenPeriods.Contains(p.ToString());
 
         /// <summary>Fan slots drawn back to front: 0 and 1 are behind, 2 (the period's top game) is in front.</summary>
         public static int[] FanSlots(int covers) =>
@@ -285,6 +300,22 @@ namespace PlayniteWrapped.UI
 
         private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
 
+        private static void Pulse(Button b) => b.Restart(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(800))
+            { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever, EasingFunction = Anim.Soft });
+
+        private void Settings_Click(object sender, RoutedEventArgs e)
+        {
+            if (!settings.SettingsSeen)
+            {
+                settings.SettingsSeen = true;
+                settings.Plugin?.SavePluginSettings(settings);
+                SettingsHint.Visibility = Visibility.Collapsed;
+                SettingsButton.Restart(OpacityProperty, Anim.To(SettingsButton.Opacity, 1, 200, 0, Anim.Soft));
+            }
+            try { Playnite.SDK.API.Instance.MainView.OpenPluginSettings(WrappedPlugin.PluginId); }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not open its settings"); }
+        }
+
         private void ShowHelp()
         {
             if (!settings.HelpSeen)
@@ -299,9 +330,10 @@ namespace PlayniteWrapped.UI
             var lead = Line(Loc.Get("LOCWrapped_Help_Lead"), "Lead", 26);
             lead.Margin = new Thickness(0, 12, 0, 20);
             HelpBody.Children.Add(lead);
-            AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", snap.HasGameActivity);
-            AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", snap.HasAchievements);
-            AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", null);
+            AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", "playnite-gameactivity-plugin");
+            AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", "PlayniteAchievements", "playnite-successstory-plugin");
+            AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", Audio.UniPlaySongAddon);
+            if (Audio.UniPlaySongCanDownload() == false) AddSetupNote();
 
             var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 36, 0, 0) };
             var author = Line(Loc.Get("LOCWrapped_Help_Author"), "Lead", 26);
@@ -311,21 +343,76 @@ namespace PlayniteWrapped.UI
             github.SetResourceReference(StyleProperty, "Pill");
             github.Click += (_, __) => System.Diagnostics.Process.Start(WrappedPlugin.GitHubUrl);
             if (!string.IsNullOrEmpty(WrappedPlugin.GitHubUrl)) foot.Children.Add(github);
+            foot.Children.Add(CloseButton());
+            HelpBody.Children.Add(foot);
+            OpenLayer();
+        }
+
+        private Button CloseButton()
+        {
             var close = new Button { Content = Loc.Get("LOCWrapped_Close"), Margin = new Thickness(16, 0, 0, 0), FontSize = 24, Padding = new Thickness(28, 12, 28, 12) };
             close.SetResourceReference(StyleProperty, "Pill");
             close.SetResourceReference(BackgroundProperty, "Paper");
             close.SetResourceReference(ForegroundProperty, "Ink");
             close.Click += (_, __) => CloseHelp();
-            foot.Children.Add(close);
-            HelpBody.Children.Add(foot);
+            return close;
+        }
 
+        private void OpenLayer()
+        {
             HelpLayer.Visibility = Visibility.Visible;
             HelpLayer.Restart(OpacityProperty, Anim.To(0, 1, 250, 0, Anim.Soft));
             Anim.FadeUp(HelpCard, 0, 24, 450);
         }
 
-        private void AddExtension(string name, string roleKey, bool? installed)
+        private void Trophies_Click(object sender, RoutedEventArgs e) => ShowTrophies();
+
+        /// <summary>Every trophy with its rule; those won in the selected period stand out.</summary>
+        private void ShowTrophies()
         {
+            var won = Selected.HasValue ? Report(Selected.Value).Awards : new AwardId[0];
+            HelpBody.Children.Clear();
+            HelpBody.Children.Add(Line(Loc.Get("LOCWrapped_Trophies_Title"), "Headline", 54));
+            var lead = Line(Loc.Get("LOCWrapped_Trophies_Lead"), "Lead", 24);
+            lead.Margin = new Thickness(0, 12, 0, 26);
+            HelpBody.Children.Add(lead);
+            var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
+            var accent = Color.FromRgb(0x8B, 0x6C, 0xF2);
+            foreach (AwardId id in Enum.GetValues(typeof(AwardId)))
+            {
+                var has = won.Contains(id);
+                var text = new StackPanel { Margin = new Thickness(18, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+                var name = Line(Loc.Get("LOCWrapped_Award_" + id) + (has ? "  ·  " + Loc.Get("LOCWrapped_Trophies_Won") : ""), "Lead", 24);
+                name.FontWeight = FontWeights.SemiBold;
+                name.SetResourceReference(TextBlock.ForegroundProperty, "Paper");
+                text.Children.Add(name);
+                text.Children.Add(Line(Rule(id), "Lead", 19));
+                var row = new DockPanel { Margin = new Thickness(0, 0, 24, 18), Opacity = has || won.Count == 0 ? 1 : 0.55 };
+                row.Children.Add(AwardIcons.Medal(id, 64, accent));
+                row.Children.Add(text);
+                grid.Children.Add(row);
+            }
+            HelpBody.Children.Add(grid);
+            var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+            var close = CloseButton();
+            close.Margin = new Thickness(0);
+            foot.Children.Add(close);
+            HelpBody.Children.Add(foot);
+            OpenLayer();
+        }
+
+        // Two rules depend on the period's length: the list spells them out in full.
+        private static string Rule(AwardId id) =>
+            id == AwardId.Explorer ? Loc.Format("LOCWrapped_Trophies_Explorer", Awards.ExplorerGames(PeriodKind.Week), Awards.ExplorerGames(PeriodKind.Month), Awards.ExplorerGames(PeriodKind.Year))
+            : id == AwardId.Regular ? Loc.Format("LOCWrapped_Trophies_Regular", Awards.RegularStreak(PeriodKind.Week), Awards.RegularStreak(PeriodKind.Month))
+            : Loc.Get("LOCWrapped_Award_" + id + "_Desc");
+
+        /// <summary>One extension: installed or not, with a button that opens Playnite's own install page when missing.</summary>
+        /// <param name="addonIds">The extension's addon ids; the first is the one offered for install.</param>
+        private void AddExtension(string name, string roleKey, params string[] addonIds)
+        {
+            var addons = settings.Plugin?.PlayniteApi.Addons;
+            bool? installed = addons == null ? (bool?)null : addonIds.Any(id => addons.Addons.Contains(id) && !addons.DisabledAddons.Contains(id));
             var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
             var title = Line(name, "Lead", 30);
             title.FontWeight = FontWeights.SemiBold;
@@ -340,11 +427,38 @@ namespace PlayniteWrapped.UI
                     Child = Line(Loc.Get(installed.Value ? "LOCWrapped_Help_Installed" : "LOCWrapped_Help_Missing"), "Small", 18),
                 };
                 head.Children.Add(chip);
+                if (!installed.Value)
+                {
+                    var install = new Button { Content = Loc.Get("LOCWrapped_Help_Install"), Margin = new Thickness(14, 0, 0, 0), FontSize = 18, Padding = new Thickness(18, 6, 18, 6), VerticalAlignment = VerticalAlignment.Center };
+                    install.SetResourceReference(StyleProperty, "Pill");
+                    install.Click += (_, e) =>
+                    {
+                        e.Handled = true;
+                        try { System.Diagnostics.Process.Start("playnite://playnite/installaddon/" + addonIds[0]); }
+                        catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not open the add-on page"); }
+                    };
+                    head.Children.Add(install);
+                }
             }
             HelpBody.Children.Add(head);
             var role = Line(Loc.Get(roleKey), "Lead", 24);
             role.Margin = new Thickness(0, 6, 0, 0);
             HelpBody.Children.Add(role);
+        }
+
+        /// <summary>UniPlaySong without yt-dlp and FFmpeg cannot fetch any game's music: say so, with a way to its settings.</summary>
+        private void AddSetupNote()
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+            var open = new Button { Content = Loc.Get("LOCWrapped_Help_UniPlaySongOpen"), FontSize = 18, Padding = new Thickness(18, 6, 18, 6), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            open.SetResourceReference(StyleProperty, "Pill");
+            open.Click += (_, e) => { e.Handled = true; CloseHelp(); Audio.OpenUniPlaySongSettings(); };
+            DockPanel.SetDock(open, Dock.Right);
+            row.Children.Add(open);
+            var note = Line(Loc.Get("LOCWrapped_Help_UniPlaySongSetup"), "Lead", 22);
+            note.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0xC8, 0x6B));
+            row.Children.Add(note);
+            HelpBody.Children.Add(row);
         }
 
         private static TextBlock Line(string text, string style, double size)
@@ -359,15 +473,6 @@ namespace PlayniteWrapped.UI
         private void HelpLayer_MouseUp(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource == HelpLayer) CloseHelp(); // a click outside the card
-        }
-
-        /// <summary>Moves by a whole row of the grid, onto a tile that has data.</summary>
-        private void MoveRow(int direction)
-        {
-            var p = Selected;
-            if (!p.HasValue) return;
-            var i = page.ToList().IndexOf(p.Value) + direction * Tiles.Columns;
-            if (i >= 0 && i < page.Count) Select(page[i]);
         }
 
         private void JumpPage(int direction)
@@ -386,10 +491,6 @@ namespace PlayniteWrapped.UI
             if (HelpOpen) { if (key == Key.Enter || key == Key.Space) CloseHelp(); return true; }
             switch (key)
             {
-                case Key.Left: Step(1); return true;
-                case Key.Right: Step(-1); return true;
-                case Key.Up: MoveRow(-1); return true;
-                case Key.Down: MoveRow(1); return true;
                 case Key.PageUp: JumpPage(-1); return true;
                 case Key.PageDown: JumpPage(1); return true;
                 case Key.Tab:
@@ -399,6 +500,7 @@ namespace PlayniteWrapped.UI
                 case Key.Q: Quiz_Click(this, null); return true;
                 case Key.G: ToggleGrid(GridBox.Visibility != Visibility.Visible); return true;
                 case Key.H: ShowHelp(); return true;
+                case Key.T: ShowTrophies(); return true;
                 case Key.Enter: case Key.Space: Launch_Click(this, null); return true;
                 default: return false;
             }

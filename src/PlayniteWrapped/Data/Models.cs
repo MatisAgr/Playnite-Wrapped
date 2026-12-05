@@ -41,6 +41,8 @@ namespace PlayniteWrapped.Data
         public string Name { get; set; }
         public string CoverPath { get; set; }
         public string BackgroundPath { get; set; }
+        /// <summary>The Steam app id of a game from the Steam library; null otherwise.</summary>
+        public string SteamAppId { get; set; }
         public IReadOnlyList<string> Genres { get; set; } = Array.Empty<string>();
         /// <summary>In Playnite's order: stores list the most voted tags first.</summary>
         public IReadOnlyList<string> Tags { get; set; } = Array.Empty<string>();

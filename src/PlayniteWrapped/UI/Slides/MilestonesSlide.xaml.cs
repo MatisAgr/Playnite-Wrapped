@@ -18,7 +18,7 @@ namespace PlayniteWrapped.UI.Slides
         {
             var count = r.Milestones.Sum(m => m.Games.Count);
             Lead.Text = Loc.Get("LOCWrapped_Milestones_Lead");
-            Count.Text = count.ToString("N0");
+            Count.Text = count.ToString("N0", Loc.Culture);
             Unit.Text = Loc.Get(count == 1 ? "LOCWrapped_Milestones_Unit_One" : "LOCWrapped_Milestones_Unit_Many");
             Vs.Text = Loc.Format("LOCWrapped_Milestones_Vs", r.PreviousMilestoneCount, Format.PreviousLabel(r.Period));
 
@@ -27,7 +27,7 @@ namespace PlayniteWrapped.UI.Slides
                 var row = new Grid { Margin = new Thickness(0, 0, 0, 12) };
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(230) });
                 row.ColumnDefinitions.Add(new ColumnDefinition());
-                row.Children.Add(Text(Loc.Format("LOCWrapped_Hours_Short", m.Hours.ToString("N0", CultureInfo.CurrentCulture)), "Hero", 72));
+                row.Children.Add(Text(Loc.Format("LOCWrapped_Hours_Short", m.Hours.ToString("N0", Loc.Culture)), "Hero", 72));
                 var shown = string.Join(", ", m.Games.Take(3).Select(id => lib.Find(id)?.Name));
                 if (m.Games.Count > 3) shown += " " + Loc.Format("LOCWrapped_AndMore", m.Games.Count - 3);
                 var names = Text(shown, "Lead", 32);

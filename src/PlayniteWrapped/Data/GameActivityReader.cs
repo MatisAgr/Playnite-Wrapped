@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 using Playnite.SDK;
 
@@ -18,25 +19,25 @@ namespace PlayniteWrapped.Data
 
         public static IReadOnlyList<Session> Read(string gameActivityDir)
         {
-            var sessions = new List<Session>();
-            if (!Directory.Exists(gameActivityDir)) return sessions;
+            if (!Directory.Exists(gameActivityDir)) return new List<Session>();
+            // One file per game, often hundreds: parsed in parallel, kept in file order.
+            return Directory.GetFiles(gameActivityDir, "*.json").AsParallel().AsOrdered().SelectMany(ReadFile).ToList();
+        }
 
-            foreach (var file in Directory.EnumerateFiles(gameActivityDir, "*.json"))
+        private static IEnumerable<Session> ReadFile(string file)
+        {
+            if (!Guid.TryParse(Path.GetFileNameWithoutExtension(file), out var gameId)) return Enumerable.Empty<Session>();
+            try
             {
-                if (!Guid.TryParse(Path.GetFileNameWithoutExtension(file), out var gameId)) continue;
-                try
-                {
-                    var dto = JsonConvert.DeserializeObject<FileDto>(File.ReadAllText(file), settings);
-                    if (dto?.Items == null) continue;
-                    foreach (var item in dto.Items)
-                        sessions.Add(new Session { GameId = gameId, StartLocal = item.DateSession.ToLocalTime(), Seconds = item.ElapsedSeconds });
-                }
-                catch (Exception e)
-                {
-                    logger?.Warn(e, $"Wrapped: skipped unreadable GameActivity file {file}");
-                }
+                var dto = JsonConvert.DeserializeObject<FileDto>(File.ReadAllText(file), settings);
+                if (dto?.Items == null) return Enumerable.Empty<Session>();
+                return dto.Items.Select(item => new Session { GameId = gameId, StartLocal = item.DateSession.ToLocalTime(), Seconds = item.ElapsedSeconds }).ToList();
             }
-            return sessions;
+            catch (Exception e)
+            {
+                logger?.Warn(e, $"Wrapped: skipped unreadable GameActivity file {file}");
+                return Enumerable.Empty<Session>();
+            }
         }
     }
 }

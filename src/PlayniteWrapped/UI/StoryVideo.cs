@@ -15,7 +15,7 @@ using PlayniteWrapped.Stats;
 namespace PlayniteWrapped.UI
 {
     /// <summary>
-    /// Plays the story off screen and renders it frame by frame: MP4 at 1080p and 30 fps, or a GIF slideshow at
+    /// Plays the story off screen and renders it frame by frame: an MP4 at the chosen size and frame rate, or a GIF slideshow at
     /// 960×540 with one still per slide, taken once its animations have settled.
     /// </summary>
     public static class StoryVideo
@@ -23,11 +23,13 @@ namespace PlayniteWrapped.UI
         private const double TransitionSeconds = 0.32, GifSlideSeconds = 3;
 
         public static async Task Export(IEnumerable<ISlide> story, WrappedReport report, LibraryView lib, string path,
-            IProgress<double> progress, CancellationToken cancel)
+            int height, int fps, IProgress<double> progress, CancellationToken cancel)
         {
             var gif = path.EndsWith(".gif", StringComparison.OrdinalIgnoreCase);
-            var fps = gif ? 1 / GifSlideSeconds : 30;
-            var scale = gif ? 0.5 : 1;
+            if (!new[] { 720, 1080, 1440, 2160 }.Contains(height)) height = 1080; // a hand-edited settings file
+            if (!new[] { 24, 30, 60 }.Contains(fps)) fps = 30;
+            var rate = gif ? 1 / GifSlideSeconds : fps;
+            var scale = gif ? 0.5 : height / 1080.0;
             var clock = new AnimRecorder();
             // Recording is switched on only while export code runs: between frames Wrapped's own screens keep
             // animating and making sound, since the export runs in the background.
@@ -58,7 +60,7 @@ namespace PlayniteWrapped.UI
             var work = System.Diagnostics.Stopwatch.StartNew();
             var slice = System.Diagnostics.Stopwatch.StartNew();
             var frame = 0;
-            using (var writer = gif ? new GifWriter(path, fps) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, (int)fps))
+            using (var writer = gif ? new GifWriter(path, rate) : (IFrameWriter)new Mp4Writer(path, bitmap.PixelWidth, bitmap.PixelHeight, fps))
             {
                 async Task Frame(double t, UIElement gone)
                 {
@@ -103,9 +105,9 @@ namespace PlayniteWrapped.UI
                         leaving = null;
                     }
                     else
-                        while (frame < Math.Round(end * fps))
+                        while (frame < Math.Round(end * rate))
                         {
-                            var t = frame / fps;
+                            var t = frame / rate;
                             var done = leaving != null && t >= start + TransitionSeconds;
                             await Frame(t, done ? leaving : null);
                             if (done) leaving = null;

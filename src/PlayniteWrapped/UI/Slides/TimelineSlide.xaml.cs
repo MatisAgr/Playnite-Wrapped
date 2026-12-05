@@ -12,7 +12,7 @@ using PlayniteWrapped.Stats;
 
 namespace PlayniteWrapped.UI.Slides
 {
-    /// <summary>A frieze of the period that scrolls slowly; each game pops in when the playhead reaches its first session.</summary>
+    /// <summary>A frieze of the period that scrolls slowly; each game pops in when the playhead reaches its first session. Hovering a cover plays its music over its artwork.</summary>
     public partial class TimelineSlide : SlideBase
     {
         private const double X0 = 150, View = 1620, Axis = 700, CoverW = 100, StartMs = 600, ScrollMs = 9000;
@@ -24,12 +24,26 @@ namespace PlayniteWrapped.UI.Slides
         private readonly TranslateTransform track = new TranslateTransform(), head = new TranslateTransform();
         private double width, shift, targetX, dragFromMouse, dragFromX;
         private bool exploring, dragging, dragged;
+        private readonly List<KeyValuePair<double, GameInfo>> passes = new List<KeyValuePair<double, GameInfo>>(); // when the playhead reaches each game
+        private readonly System.Windows.Threading.DispatcherTimer follow = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        private GameInfo passed;
+        private double passedAt;
+        private int front;
+        /// <summary>The least time a backdrop stays: a library played everywhere would otherwise flash a new one every few frames.</summary>
+        private const double BackdropMs = 1500;
 
-        public TimelineSlide() { InitializeComponent(); }
+        /// <summary>Hovering plays a game only once the frieze stops moving: while it scrolls, the covers slide under a still mouse.</summary>
+        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
+
+        public TimelineSlide()
+        {
+            InitializeComponent();
+            follow.Tick += (_, __) => FollowPlayhead();
+        }
 
         public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;
 
-        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 1500);
+        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 3000); // time to hover or drag once it stops
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
@@ -47,7 +61,7 @@ namespace PlayniteWrapped.UI.Slides
             for (var d = p.Start; d < p.End; d = d.AddDays(1))
             {
                 if (p.Kind == PeriodKind.Year && d.Day != 1) continue;
-                var label = p.Kind == PeriodKind.Week ? d.ToString("ddd d") : p.Kind == PeriodKind.Month ? d.Day.ToString() : d.ToString("MMM");
+                var label = p.Kind == PeriodKind.Week ? d.ToString("ddd d", Loc.Culture) : p.Kind == PeriodKind.Month ? d.Day.ToString() : d.ToString("MMM", Loc.Culture);
                 Place(new Rectangle { Width = 2, Height = 14, Fill = Brushes.White, Opacity = 0.5 }, x(d), Axis - 6);
                 var t = Text(label, "Lead", 22);
                 t.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
@@ -66,7 +80,14 @@ namespace PlayniteWrapped.UI.Slides
                 if (lane < 0) lane = Array.IndexOf(lastRight, lastRight.Min());
                 lastRight[lane] = left + CoverW;
 
-                var cover = CoverTile(lib.Find(e.GameId), CoverW, 8, opens: false); // shortcut: the track is dragged, so its covers do not open the sheet
+                // A cover opens its sheet; the track is dragged from between the covers.
+                var game = lib.Find(e.GameId);
+                var cover = CoverTile(game, CoverW, 8);
+                cover.MouseEnter += (_, __) =>
+                {
+                    Panel.SetZIndex(cover, ++front); // lanes can overlap: the hovered cover comes on top
+                    if (HoverReady) { follow.Stop(); Spotlight(game); }
+                };
                 cover.ToolTip = $"{lib.Find(e.GameId)?.Name}\n{Format.Day(e.FirstLocal)}";
                 Place(cover, left, Lanes[lane]);
                 var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White };
@@ -74,6 +95,7 @@ namespace PlayniteWrapped.UI.Slides
                 var at = StartMs + ScrollMs * (cx - X0) / width;
                 pops.Add(new KeyValuePair<UIElement, double>(cover, at));
                 pops.Add(new KeyValuePair<UIElement, double>(dot, at));
+                if (game != null) passes.Add(new KeyValuePair<double, GameInfo>(at, game));
             }
         }
 
@@ -88,6 +110,8 @@ namespace PlayniteWrapped.UI.Slides
         {
             exploring = dragging = false;
             clock.Restart();
+            passed = null;
+            follow.Start();
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(Title, 100);
             shift = Math.Max(0, width - View);
@@ -98,6 +122,19 @@ namespace PlayniteWrapped.UI.Slides
             foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
             Hint.Opacity = 0;
             if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + ScrollMs, Anim.Soft));
+        }
+
+        /// <summary>While the frieze scrolls, the backdrop shows the game the playhead last passed; the music stays.</summary>
+        private void FollowPlayhead()
+        {
+            var now = clock.Elapsed.TotalMilliseconds;
+            if (exploring) { follow.Stop(); return; }
+            var g = passes.Where(p => p.Key <= now).OrderBy(p => p.Key).LastOrDefault().Value;
+            if (g == null || g == passed) { if (now > StartMs + ScrollMs) follow.Stop(); return; }
+            if (passed != null && now - passedAt < BackdropMs) return; // the last game still shows once the wait is over
+            passed = g;
+            passedAt = now;
+            Spotlight(g, music: false);
         }
 
         /// <summary>First wheel or drag: the automatic scroll stops, every game shows, and the story pauses.</summary>
@@ -130,7 +167,7 @@ namespace PlayniteWrapped.UI.Slides
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonDown(e);
-            if (shift <= 0) return;
+            if (shift <= 0 || e.Handled) return; // a cover took the press: it opens its sheet
             dragging = true;
             dragged = false;
             dragFromMouse = e.GetPosition(Stage).X;

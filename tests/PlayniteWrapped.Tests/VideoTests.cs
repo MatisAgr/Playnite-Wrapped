@@ -72,6 +72,19 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void A_rect_animation_is_recorded()
+        {
+            // The Gantt slide uncovers its bars with one growing clip.
+            Recording(rec =>
+            {
+                var clip = new RectangleGeometry(new System.Windows.Rect(0, 0, 100, 50));
+                clip.Restart(RectangleGeometry.RectProperty, new RectAnimation(new System.Windows.Rect(0, 0, 300, 50), TimeSpan.FromSeconds(1)) { EasingFunction = Anim.Linear });
+                rec.Seek(0.5);
+                Assert.Equal(200, clip.Rect.Width, 3);
+            });
+        }
+
+        [Fact]
         public void A_looping_animation_keeps_looping()
         {
             Recording(rec =>

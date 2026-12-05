@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using PlayniteWrapped.Stats;
 
 namespace PlayniteWrapped.UI
@@ -25,6 +28,27 @@ namespace PlayniteWrapped.UI
         };
 
         public static Geometry Get(AwardId id) => Parse(data[id]);
+
+        /// <summary>The award's round medal, tinted with the given colour.</summary>
+        public static Grid Medal(AwardId id, double size, Color accent)
+        {
+            var medal = new Grid { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left };
+            medal.Children.Add(new Ellipse
+            {
+                Fill = new LinearGradientBrush(ArtCache.Mix(accent, Colors.White, 0.45), ArtCache.Mix(accent, Color.FromRgb(0x14, 0x0F, 0x2E), 0.45), 45),
+                Stroke = new SolidColorBrush(Color.FromArgb(0x66, 255, 255, 255)), StrokeThickness = 3
+            });
+            medal.Children.Add(Line(Get(id), 1.7, size * 0.27));
+            return medal;
+        }
+
+        /// <summary>A white line icon.</summary>
+        public static Path Line(Geometry g, double thickness, double margin = 0) => new Path
+        {
+            Data = g, Stroke = Brushes.White, StrokeThickness = thickness, Stretch = Stretch.Uniform,
+            StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+            Margin = new Thickness(margin)
+        };
 
         public static Geometry Parse(string path)
         {

@@ -1,7 +1,23 @@
 <UserControl x:Class="PlayniteWrapped.WrappedSettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Margin="20">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Playnite gives the page a fixed height: the settings scroll past it. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20,20,20,48">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+            <TextBlock Text="{DynamicResource LOCWrapped_Settings_Language}" VerticalAlignment="Center" Width="184" />
+            <!-- Each language in its own name, so anyone finds theirs. -->
+            <ComboBox SelectedValue="{Binding Language}" SelectedValuePath="Tag" Width="220">
+                <ComboBoxItem Tag="" Content="{DynamicResource LOCWrapped_Settings_LanguageAuto}" />
+                <ComboBoxItem Tag="fr_FR" Content="Français" />
+                <ComboBoxItem Tag="en_US" Content="English" />
+                <ComboBoxItem Tag="es_ES" Content="Español" />
+                <ComboBoxItem Tag="de_DE" Content="Deutsch" />
+                <ComboBoxItem Tag="it_IT" Content="Italiano" />
+                <ComboBoxItem Tag="pt_BR" Content="Português (Brasil)" />
+            </ComboBox>
+        </StackPanel>
         <CheckBox IsChecked="{Binding ExcludeHidden}" Content="{DynamicResource LOCWrapped_Settings_ExcludeHidden}" Margin="0,0,0,12" />
         <CheckBox IsChecked="{Binding NotifyNewPeriod}" Content="{DynamicResource LOCWrapped_Settings_NotifyNewPeriod}" Margin="0,0,0,12" />
         <CheckBox IsChecked="{Binding AutoAdvance}" Content="{DynamicResource LOCWrapped_Settings_AutoAdvance}" Margin="0,0,0,24" />
@@ -16,5 +32,40 @@
             <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" IsSnapToTickEnabled="True" TickFrequency="5" MaxWidth="320" HorizontalAlignment="Left" Width="320" />
         </DockPanel>
         <TextBlock Text="{DynamicResource LOCWrapped_Settings_MusicHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+        <StackPanel IsEnabled="{Binding IsChecked, ElementName=MusicOn}">
+            <CheckBox x:Name="GameMusicOn" IsChecked="{Binding GameMusic}" Content="{DynamicResource LOCWrapped_Settings_GameMusic}" Margin="24,12,0,4" />
+            <TextBlock Text="{DynamicResource LOCWrapped_Settings_GameMusicHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+            <StackPanel IsEnabled="{Binding IsChecked, ElementName=GameMusicOn}">
+                <CheckBox IsChecked="{Binding AutoDownloadMusic}" Content="{DynamicResource LOCWrapped_Settings_AutoDownload}" Margin="24,12,0,4" />
+                <TextBlock Text="{DynamicResource LOCWrapped_Settings_AutoDownloadHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+                <CheckBox IsChecked="{Binding TemporaryMusic}" Content="{DynamicResource LOCWrapped_Settings_TemporaryMusic}" Margin="24,12,0,4" />
+                <TextBlock Text="{DynamicResource LOCWrapped_Settings_TemporaryMusicHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+        <TextBlock Text="{DynamicResource LOCWrapped_Settings_Video}" Margin="0,24,0,8" />
+        <StackPanel Orientation="Horizontal" Margin="24,0,0,6">
+            <TextBlock Text="{DynamicResource LOCWrapped_Settings_VideoQuality}" VerticalAlignment="Center" Width="160" />
+            <ComboBox SelectedItem="{Binding VideoHeight}" ItemStringFormat="{}{0}p" Width="120">
+                <sys:Int32>720</sys:Int32>
+                <sys:Int32>1080</sys:Int32>
+                <sys:Int32>1440</sys:Int32>
+                <sys:Int32>2160</sys:Int32>
+            </ComboBox>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="24,0,0,6">
+            <TextBlock Text="{DynamicResource LOCWrapped_Settings_VideoFps}" VerticalAlignment="Center" Width="160" />
+            <ComboBox SelectedItem="{Binding VideoFps}" Width="120">
+                <sys:Int32>24</sys:Int32>
+                <sys:Int32>30</sys:Int32>
+                <sys:Int32>60</sys:Int32>
+            </ComboBox>
+        </StackPanel>
+        <TextBlock Text="{DynamicResource LOCWrapped_Settings_VideoHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+        <CheckBox IsChecked="{Binding SpoilCovers}" Content="{DynamicResource LOCWrapped_Settings_SpoilCovers}" Margin="0,24,0,6" />
+        <CheckBox IsChecked="{Binding SpoilStats}" Content="{DynamicResource LOCWrapped_Settings_SpoilStats}" Margin="0,0,0,4" />
+        <TextBlock Text="{DynamicResource LOCWrapped_Settings_SpoilHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+        <Button x:Name="ResetSeen" Content="{DynamicResource LOCWrapped_Settings_ResetSeen}" Click="ResetSeen_Click" HorizontalAlignment="Left" Margin="0,24,0,6" Padding="14,6" />
+        <TextBlock Text="{DynamicResource LOCWrapped_Settings_ResetSeenHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
     </StackPanel>
+    </ScrollViewer>
 </UserControl>

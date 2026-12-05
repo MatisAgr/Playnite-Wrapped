@@ -11,7 +11,28 @@ Your gaming recap, "Wrapped"-style, for a **week**, a **month** or a **year**, a
 platform in your Playnite library. It plays as a full-screen animated story, with colours
 taken from your own game covers.
 
-![Period picker](docs/screenshots/4-choix-periode.jpg)
+**100 % native WPF, no web.** No embedded browser, no HTML, no JavaScript: every slide is
+drawn and animated by WPF itself, on the GPU, inside Playnite. It opens instantly, stays
+smooth, and adds no browser engine to your memory.
+
+![Intro](docs/screenshots/intro.jpg)
+
+## Highlights
+
+- **Your games' own music.** With [UniPlaySong](https://github.com/aHuddini/UniPlaySong), each
+  slide plays the music of the game on screen; it can fetch missing tracks for you, and only
+  keep them for 3 days if you like.
+- **No spoilers.** Covers and hours of a period stay hidden until you watch it; the podium
+  is a guessing game, and the quiz only reveals a game's artwork and music once you answer.
+- **Controller-ready in fullscreen mode.** Move freely across every button with the D-pad or
+  stick, see the controller's buttons on screen, A to pick, B to go back, LB/RB to turn the
+  story's pages; Playnite's launcher behind Wrapped stays still.
+- **Share it.** Export the story as an MP4 (up to 4K, 60 fps) or a GIF, rendered in the
+  background with progress and Cancel, or a summary card as PNG (landscape or portrait).
+- **Click any cover** for its game sheet: your time on it, sessions, achievements, trailer
+  and screenshots, and a button to show it in Playnite.
+- **A 62-question quiz** on your all-time data, with every choice's value shown once you answer.
+- **6 languages**: English, French, Spanish, German, Italian, Brazilian Portuguese.
 
 ## The story
 
@@ -20,7 +41,8 @@ taken from your own game covers.
 - **Your rhythm**: sessions, days played and average session, compared to last year.
 - **Guess the podium**, then your **#1 game** and your **top 5**.
 - **Marathon**: your longest session in one go, then the top 5 games by longest session.
-- Timeline, milestones, discoveries and comebacks.
+- Timeline, then your **play periods** (a Gantt chart of when each game kept you), milestones,
+  discoveries and comebacks.
 - Genres and player profile, game generations, **studios** (developers, with hours and the
   games you played from each).
 - Platforms and stores, when you play (hour × day heat map), and your **longest streak**
@@ -29,18 +51,33 @@ taken from your own game covers.
 - A **backlog pick** chosen by similarity to what you played ("because you played X and Y").
 - Wrapped awards, then a 9:16 summary card to export as PNG or copy.
 
-![Top 5](docs/screenshots/6-top5.jpg)
+| | |
+|---|---|
+| ![Period picker](docs/screenshots/4-choix-periode.jpg) | ![Total time](docs/screenshots/2-temps-de-jeu.jpg) |
+| ![Game of the year](docs/screenshots/top-game.jpg) | ![Top 5](docs/screenshots/6-top5.jpg) |
+| ![Marathon](docs/screenshots/marathon.jpg) | ![Play periods](docs/screenshots/gantt.jpg) |
+| ![Timeline](docs/screenshots/timeline.jpg) | ![Genres and player profile](docs/screenshots/genres-profile.jpg) |
+| ![When you play](docs/screenshots/when-you-play.jpg) | ![Achievements](docs/screenshots/achievements.jpg) |
+| ![Wrapped trophies](docs/screenshots/trophies.jpg) | ![Summary](docs/screenshots/summary.jpg) |
 
-The home screen does **not spoil your podium**: covers stay hidden behind "?" until you have
-watched that period's Wrapped to the end. It also has a **quiz** on your all-time data.
+<p align="center"><img src="docs/screenshots/card-portrait.jpg" width="300" alt="Summary card exported as PNG (portrait)"/></p>
+
+The home screen does **not spoil your podium**: covers and hours stay hidden behind "?" until you have
+watched that period's Wrapped to the end (two settings show them anyway). It also has a **quiz** on your all-time data; once you answer, every choice shows its value.
+
+![Quiz](docs/screenshots/quiz.jpg)
 
 ## Requirements
 
-| Extension | Role |
-|---|---|
-| [GameActivity](https://playnite.link/addons.html#playnite-gameactivity-plugin) | **Required.** Records your play sessions; Wrapped tells their story. |
-| PlayniteAchievements or SuccessStory | Optional. Adds the achievement slides and awards. |
-| UniPlaySong | Optional. Game music during the story (planned). |
+| Extension | | Role |
+|---|---|---|
+| [GameActivity](https://github.com/Lacro59/playnite-gameactivity-plugin) ([add-on page](https://playnite.link/addons.html#playnite-gameactivity-plugin)) | **Required** | Records your play sessions; Wrapped tells their story. |
+| [Playnite Achievements](https://github.com/justin-delano/PlayniteAchievements) ([add-on page](https://playnite.link/addons.html#PlayniteAchievements)) | Optional | Achievement slides, rarest achievements and awards. |
+| [SuccessStory](https://github.com/Lacro59/playnite-successstory-plugin) ([add-on page](https://playnite.link/addons.html#playnite-successstory-plugin)) | Optional | Same as above, if you use it instead of (or with) Playnite Achievements. |
+| [UniPlaySong](https://github.com/aHuddini/UniPlaySong) | Optional | Each game's own music during the story and the quiz. Downloading missing music needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/), set in UniPlaySong's settings. |
+| [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) | Optional | Game trailers in the game sheet. |
+
+Without any of the optional ones, Wrapped still works: it skips the slides that have no data.
 
 ## How it works
 
@@ -50,7 +87,7 @@ flowchart LR
     GA[GameActivity<br/>required] -->|play sessions, JSON| Wrapped
     PA[PlayniteAchievements<br/>optional] -->|achievements, SQLite| Wrapped
     SS[SuccessStory<br/>optional] -->|achievements, JSON| Wrapped
-    UPS[UniPlaySong<br/>optional, planned] -.->|game music| Wrapped
+    UPS[UniPlaySong<br/>optional] -.->|game music| Wrapped
     Wrapped[Playnite Wrapped] -->|stats per week / month / year| Story[Full-screen story]
     Wrapped --> Quiz[Quiz]
     Story --> Card[Summary card PNG]
@@ -66,24 +103,56 @@ home screen shows which of them are installed.
 
 - **Desktop mode:** the **W** icon in the sidebar, or Extensions → Wrapped.
 - **Fullscreen mode:** game menu → **Wrapped**. A connected **controller** works there
-  (D-pad to move, A to confirm, B to go back, X to pause, Y for the quiz, LB for the
-  previous slide).
+  (see below).
 - **Notification:** at the start of each week, month or year, Playnite tells you your
   Wrapped is ready (can be turned off in the settings).
 
-| Action | Keyboard / mouse |
+### Keyboard and mouse
+
+| Where | Action | Keyboard | Mouse |
+|---|---|---|---|
+| Everywhere | Move between buttons | Arrow keys | |
+| | Use the highlighted button | Enter | Click |
+| | Back / close | Esc | ✕ button (top right) |
+| | Music on / off | M | ♫ button |
+| | Sound effects on / off | E | 🔊 button |
+| Home screen | Week / month / year | Tab / Shift+Tab | Tabs |
+| | Show / hide the period grid | G | "Pick another period" |
+| | Previous / next page of the grid | Page Up / Page Down | |
+| | Play the selected Wrapped | Enter or Space | "Play my Wrapped" |
+| | Quiz | Q | "Quiz" |
+| | Wrapped trophies | T | 🏆 button |
+| | Help | H | ? button |
+| Story | Next slide | → , Enter or Page Down | Click the right two thirds |
+| | Previous slide | ← , Backspace or Page Up | Click the left third |
+| | Pause / resume | Space | Hold the click, or ⏸ button |
+| | Jump to a slide | | Click a progress bar at the top |
+| | Jump to the summary | S | "Skip to summary" |
+| | Game sheet | Arrows to a cover, then Enter | Click a cover |
+| Quiz | Answer | 1–4 or A–D | Click a choice |
+| | Next question | Enter, → or Space | Click |
+| Game sheet | Close | Esc, Backspace or Enter | Click outside |
+
+### Controller
+
+Works with any XInput controller (Xbox and most PC pads), in desktop and fullscreen mode.
+While Wrapped is open, Playnite's launcher behind it ignores the controller.
+
+| Button | Action |
 |---|---|
-| Next slide | → or Enter, or click the right of the screen |
-| Previous slide | ← or Backspace, or click the left third |
-| Pause | Space, or hold the click |
-| Jump to summary | S |
-| Back to the period picker | Esc |
-| Show / hide the period grid | G |
-| Help | H |
+| D-pad or left stick | Move the highlight over anything clickable (home, grid, quiz, podium, covers, progress bars, game sheet) |
+| A | Use the highlighted button |
+| B | Back / close (story → home, quiz → home, home → close Wrapped) |
+| LB / RB | Previous / next slide in the story |
 
-The progress bars at the top are clickable to jump to a slide.
+As soon as you touch the controller, the help bars show its buttons instead of the keys.
 
-**Settings:** ignore hidden games, the new-period notification, and auto-advance.
+### Settings
+
+Language, ignore hidden games, new-period notification, auto-advance, sound effects and
+music volume, the games' own music through UniPlaySong (with automatic download and
+3-day cleanup), video resolution and frame rate, and showing the covers or hours of
+periods you have not watched yet.
 
 ## Build (development)
 
@@ -100,5 +169,16 @@ Double-click the `.pext` in `dist\` to install it in Playnite.
 
 ## Translations
 
-Wrapped follows Playnite's language: English, French, Spanish, German, Italian and Brazilian
-Portuguese so far. To add or fix a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
+Wrapped follows Playnite's language by default; you can pick another one in its settings.
+
+| Language | Status |
+|---|---|
+| 🇫🇷 French | Original text |
+| 🇬🇧 English | Complete, AI translation |
+| 🇪🇸 Spanish | Complete, AI translation |
+| 🇩🇪 German | Complete, AI translation |
+| 🇮🇹 Italian | Complete, AI translation |
+| 🇧🇷 Portuguese (Brazil) | Complete, AI translation |
+
+AI translations have not all been checked by native speakers: corrections are very
+welcome. To fix a language or add a new one, see [docs/TRANSLATING.md](docs/TRANSLATING.md).

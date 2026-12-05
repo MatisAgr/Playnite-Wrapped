@@ -27,8 +27,8 @@ namespace PlayniteWrapped
         public WrappedPlugin(IPlayniteAPI api) : base(api)
         {
             Instance = this;
-            Loc.Load(api.ApplicationSettings.Language);
             Settings = LoadPluginSettings<WrappedSettings>() ?? new WrappedSettings();
+            Loc.Load(api.ApplicationSettings.Language, Settings.Language);
             Settings.Plugin = this;
             Properties = new GenericPluginProperties { HasSettings = true };
         }
@@ -40,6 +40,7 @@ namespace PlayniteWrapped
 
         public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
         {
+            UI.Audio.ForgetOldMusic(Settings);
             if (!Settings.NotifyNewPeriod) return;
             Task.Run(() =>
             {
@@ -67,7 +68,11 @@ namespace PlayniteWrapped
         {
             try
             {
-                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen) { Owner = PlayniteApi.Dialogs.GetCurrentAppWindow() };
+                var app = PlayniteApi.Dialogs.GetCurrentAppWindow();
+                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen);
+                // Owned through Win32 only: as a WPF child, Playnite darkens its window whenever one of its own dialogs opens meanwhile, and keeps it dark after Wrapped closes.
+                new System.Windows.Interop.WindowInteropHelper(window).Owner = new System.Windows.Interop.WindowInteropHelper(app).Handle;
+                window.Closing += (_, __) => app.Activate();
                 window.Show();
                 window.Activate();
             }

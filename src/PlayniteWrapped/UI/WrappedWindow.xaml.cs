@@ -41,6 +41,8 @@ namespace PlayniteWrapped.UI
         private static CancellationTokenSource exporting; // static: the export outlives the window that started it
 
         private bool InStory => deck != null;
+        private readonly PadFocus focus;
+        private readonly StackPanel storyHint;
 
         public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false)
         {
@@ -50,8 +52,28 @@ namespace PlayniteWrapped.UI
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
-            EffectsButton.ToolTip = Loc.Get("LOCWrapped_Effects_Tip");
-            MusicButton.ToolTip = Loc.Get("LOCWrapped_Music_Tip");
+            CloseButton.ToolTip = Loc.Get("LOCWrapped_Close_Tip");
+            // Hovering a sound button opens its bubble: what plays, and the volume, straight from the settings.
+            musicBubble = new SoundBubble(MusicButton, () => settings.MusicVolume, v =>
+            {
+                settings.MusicVolume = v;
+                if (settings.MusicMuted && v > 0) { settings.MusicMuted = false; ShowSound(); }
+            }, () => settings.Plugin?.SavePluginSettings(settings));
+            musicBubble.Opening += () =>
+            {
+                var game = Audio.PlayingGame;
+                musicBubble.SetText(game != null ? Loc.Format("LOCWrapped_Music_NowPlaying", game) : Loc.Get("LOCWrapped_Music_Generated"),
+                    Audio.PlayingTrack, Loc.Get("LOCWrapped_Music_Tip"));
+            };
+            effectsBubble = new SoundBubble(EffectsButton, () => settings.EffectsVolume, v =>
+            {
+                settings.EffectsVolume = v;
+                if (settings.EffectsMuted && v > 0) { settings.EffectsMuted = false; ShowSound(); }
+            }, () => { settings.Plugin?.SavePluginSettings(settings); Audio.Play(Sfx.Tick); }); // the tick lets the new level be heard
+            effectsBubble.Opening += () => effectsBubble.SetText(Loc.Get("LOCWrapped_Settings_SoundEffects"), null, Loc.Get("LOCWrapped_Effects_Tip"));
+            Root.Children.Insert(Root.Children.IndexOf(SheetHost), musicBubble);
+            Root.Children.Insert(Root.Children.IndexOf(SheetHost), effectsBubble);
+            PlaceSoundButtons(story: false);
             ShowSound();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
@@ -64,14 +86,23 @@ namespace PlayniteWrapped.UI
             // Safety net: an exception thrown by Wrapped's own code while this window is open shows a message
             // here instead of reaching Playnite's crash handler.
             Dispatcher.UnhandledException += OnWrappedException;
-            // Fullscreen mode is driven from the couch: a controller works like the keyboard.
-            var pad = gamepad ? new Gamepad(HandleKey) : null;
+            // Fullscreen mode is driven from the couch: the controller moves a free focus, like the arrow keys.
+            focus = new PadFocus(this);
+            storyHint = PadHints.Build(30, PadHints.Bumpers, "LOCWrapped_Pad_Slides", PadHints.DPad, "LOCWrapped_Pad_Move", PadHints.A, "LOCWrapped_Pad_Select", PadHints.B, "LOCWrapped_Pad_Home");
+            storyHint.HorizontalAlignment = HorizontalAlignment.Left;
+            storyHint.VerticalAlignment = VerticalAlignment.Bottom;
+            storyHint.Margin = new Thickness(44, 0, 0, 40);
+            storyHint.Opacity = 0.85;
+            Root.Children.Insert(Root.Children.IndexOf(SheetHost), storyHint);
+            UpdateStoryHint();
+            Gamepad.InUseChanged += UpdateStoryHint;
+            var pad = gamepad ? new Gamepad(PadPress) : null;
             Audio.Start(settings);
             // Hand the focus back before closing: after the close Windows may pick any other window instead of Playnite.
-            Closing += (_, __) => Owner?.Activate();
-            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
+            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; Gamepad.InUseChanged -= UpdateStoryHint; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
             Loaded += async (_, __) =>
             {
+                if (exporting != null) ShowExportChip(); // a video from an earlier Wrapped is still rendering
                 try { await Open(load, initial); }
                 catch (Exception e)
                 {
@@ -106,7 +137,7 @@ namespace PlayniteWrapped.UI
 
         private void OpenQuiz()
         {
-            quiz = new QuizView(QuizData.From(snap.Sessions, snap.Achievements, snap.Library, opts), snap.Library, SetBackdrop);
+            quiz = new QuizView(QuizData.From(snap.Sessions, snap.Achievements, snap.Library, opts), snap.Library, g => SetBackdrop(g, true));
             quiz.Back += CloseQuiz;
             ShowScreen(quiz);
         }
@@ -177,15 +208,26 @@ namespace PlayniteWrapped.UI
         private static ISlide[] NewSlides() => new ISlide[]
         {
             new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(), new MarathonSlide(), new MarathonTop5Slide(),
-            new TimelineSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
+            new TimelineSlide(), new GanttSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
             new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
             new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
         };
 
         private string storyPeriod;
 
-        private void StartStory(WrappedReport report)
+        private bool launching;
+
+        private async void StartStory(WrappedReport report)
         {
+            if (launching || InStory) return;
+            launching = true;
+            try
+            {
+                var ids = report.Games.Select(g => g.GameId).Concat(report.Backlog.Take(80)).Concat(report.Recommendations.Select(i => i.GameId))
+                    .Concat(report.FirstTimeGames).Concat(report.AddedGames.Take(12));
+                await ArtCache.Prefetch(ids.Select(snap.Library.Find));
+            }
+            finally { launching = false; }
             storyPeriod = report.Period.ToString();
             storyReport = report;
             slides = NewSlides();
@@ -196,17 +238,39 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
-                if (s is SummarySlide summary) summary.VideoRequested += ExportVideo;
+                s.Spotlighted += (g, music) =>
+                {
+                    if (!InStory || slides[deck.Current] != slide) return;
+                    Backdrop.Show(g);
+                    if (!music) return;
+                    Audio.Follow(g);
+                    if (settings.Music && settings.AutoDownloadMusic) Audio.DownloadMissing(new[] { g.Id }); // plays from the next hover once downloaded
+                };
+                if (s is SummarySlide summary)
+                {
+                    summary.VideoRequested += ExportVideo;
+                    summary.VideoFormat = Loc.Format("LOCWrapped_Video_Format", settings.VideoHeight, settings.VideoFps);
+                }
             }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();
             current = null;
             BuildProgress();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Visible;
+            UpdateStoryHint();
+            PlaceSoundButtons(story: true);
             var leaving = picker;
             leaving.IsHitTestVisible = false;
             Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
             Show(deck.Current);
+            if (settings.Music && settings.AutoDownloadMusic)
+            {
+                // Once the story is on screen: whatever UniPlaySong does with the request cannot hold the launch.
+                // The podium's every choice: a choice without music would sound like a decoy.
+                var wanted = slides.Where(s => s.HasData(report)).SelectMany(s => s is PodiumGuessSlide ? s.Shown : new List<GameInfo> { s.Music })
+                    .Where(g => g != null).Select(g => g.Id).Concat(report.TopGames.Select(g => g.GameId)).Distinct().ToList();
+                Dispatcher.BeginInvoke(new Action(() => Audio.DownloadMissing(wanted)), DispatcherPriority.ApplicationIdle);
+            }
         }
 
         private WrappedReport storyReport;
@@ -235,12 +299,46 @@ namespace PlayniteWrapped.UI
         {
             if (exporting != null) return; // one at a time: its chip already shows
             var cancel = exporting = new CancellationTokenSource();
-            var label = new TextBlock { Text = Loc.Format("LOCWrapped_Video_Progress", 0) };
+            exportPercent = 0;
+            exportResult = exportPath = null;
+            ShowExportChip();
+            try
+            {
+                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path, settings.VideoHeight, settings.VideoFps,
+                    new Progress<double>(p => { exportPercent = (int)(Math.Min(1, p) * 100); ExportChanged?.Invoke(); }), cancel.Token);
+                exportPath = path;
+                exportResult = Loc.Get("LOCWrapped_Video_Done");
+                if (!IsVisible) Notify(Loc.Format("LOCWrapped_Video_SavedTo", path), Playnite.SDK.NotificationType.Info, () => ShowFile(path));
+            }
+            catch (Exception ex)
+            {
+                try { File.Delete(path); } catch (Exception) { /* a leftover file is better than a second error */ }
+                if (!(ex is OperationCanceledException))
+                {
+                    Playnite.SDK.LogManager.GetLogger().Error(ex, "Video export failed");
+                    exportResult = Loc.Format("LOCWrapped_Video_Failed", ex.Message);
+                    if (!IsVisible) Notify(exportResult, Playnite.SDK.NotificationType.Error, null);
+                }
+            }
+            finally { exporting = null; ExportChanged?.Invoke(); }
+        }
+
+        // The export outlives the window that started it: these let a reopened Wrapped show its progress and Cancel.
+        private static int exportPercent;
+        private static string exportResult, exportPath;
+        private static event Action ExportChanged;
+
+        private static void ShowFile(string path) => Process.Start("explorer.exe", "/select,\"" + path + "\"");
+
+        /// <summary>The export's chip: progress and Cancel while it runs, then the result. Cancelled, it goes away.</summary>
+        private void ShowExportChip()
+        {
+            var label = new TextBlock();
             label.SetResourceReference(StyleProperty, "Small");
             var hint = new TextBlock { Text = Loc.Get("LOCWrapped_Video_CanClose"), FontSize = 16, Opacity = 0.8 };
             hint.SetResourceReference(StyleProperty, "Small");
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 0), Children = { label, hint } };
-            var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { texts, ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel) } };
+            var actions = new StackPanel { Orientation = Orientation.Horizontal };
             var chip = new Border
             {
                 Child = actions, CornerRadius = new CornerRadius(22), Padding = new Thickness(14, 6, 6, 6),
@@ -251,36 +349,34 @@ namespace PlayniteWrapped.UI
             chip.MouseLeftButtonDown += (_, e) => e.Handled = true;
             chip.MouseLeftButtonUp += (_, e) => e.Handled = true;
             Root.Children.Add(chip);
-            void Done(string text, params UIElement[] buttons)
+            var running = false;
+            void close() { ExportChanged -= refresh; Root.Children.Remove(chip); }
+            void refresh()
             {
-                label.Text = text;
+                if (exporting != null)
+                {
+                    label.Text = Loc.Format("LOCWrapped_Video_Progress", exportPercent);
+                    if (running) return;
+                    running = true;
+                    var cancel = exporting;
+                    actions.Children.Clear();
+                    actions.Children.Add(texts);
+                    actions.Children.Add(ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel));
+                    return;
+                }
+                if (exportResult == null) { close(); return; } // cancelled
+                label.Text = exportResult;
                 hint.Visibility = Visibility.Collapsed;
                 actions.Children.Clear();
                 actions.Children.Add(texts);
-                foreach (var b in buttons) actions.Children.Add(b);
-                actions.Children.Add(ChipButton("✕", () => Root.Children.Remove(chip)));
+                var path = exportPath;
+                if (path != null) actions.Children.Add(ChipButton(Loc.Get("LOCWrapped_Video_ShowFile"), () => ShowFile(path)));
+                actions.Children.Add(ChipButton("✕", close));
+                ExportChanged -= refresh;
             }
-            try
-            {
-                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path,
-                    new Progress<double>(p => label.Text = Loc.Format("LOCWrapped_Video_Progress", (int)(Math.Min(1, p) * 100))), cancel.Token);
-                Action show = () => Process.Start("explorer.exe", "/select,\"" + path + "\"");
-                Done(Loc.Get("LOCWrapped_Video_Done"), ChipButton(Loc.Get("LOCWrapped_Video_ShowFile"), show));
-                if (!IsVisible) Notify(Loc.Format("LOCWrapped_Video_SavedTo", path), Playnite.SDK.NotificationType.Info, show);
-            }
-            catch (Exception ex)
-            {
-                try { File.Delete(path); } catch (Exception) { /* a leftover file is better than a second error */ }
-                if (ex is OperationCanceledException) Root.Children.Remove(chip);
-                else
-                {
-                    Playnite.SDK.LogManager.GetLogger().Error(ex, "Video export failed");
-                    var message = Loc.Format("LOCWrapped_Video_Failed", ex.Message);
-                    Done(message);
-                    if (!IsVisible) Notify(message, Playnite.SDK.NotificationType.Error, null);
-                }
-            }
-            finally { exporting = null; }
+            ExportChanged += refresh;
+            Closed += (_, __) => ExportChanged -= refresh;
+            refresh();
         }
 
         private static void Notify(string text, Playnite.SDK.NotificationType type, Action click)
@@ -320,6 +416,8 @@ namespace PlayniteWrapped.UI
             Audio.Duck(false);
             SlideHost.Children.Clear();
             Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
+            UpdateStoryHint();
+            PlaceSoundButtons(story: false);
             picker.BeginAnimation(OpacityProperty, null);
             picker.RenderTransform = null; // drop the slide-out offset
             picker.Visibility = Visibility.Visible;
@@ -358,6 +456,7 @@ namespace PlayniteWrapped.UI
 
         private void Show(int index)
         {
+            focus.Clear(); // each slide starts with nothing focused: left / right turn the pages
             if (current != null)
             {
                 var old = current;
@@ -375,7 +474,7 @@ namespace PlayniteWrapped.UI
             current = el;
             userPaused = hoverPaused = false;
             Audio.CancelPending();
-            Audio.Play(Sfx.Whoosh);
+            Audio.Play(Sfx.Turn);
 
             if (slide is SummarySlide && !settings.SeenPeriods.Contains(storyPeriod))
             {
@@ -383,7 +482,12 @@ namespace PlayniteWrapped.UI
                 settings.SeenPeriods.Add(storyPeriod);
                 settings.Plugin?.SavePluginSettings(settings);
             }
-            if (slide.Featured != null) SetBackdrop(slide.Featured);
+            if (slide.Featured != null) Backdrop.Show(slide.Featured);
+            // The music matches a cover on screen; a slide without one keeps the previous game's.
+            if (PodiumPending) Audio.Follow(null);
+            // The slide's game, else another cover on screen that has music, else the last game music keeps playing.
+            else if (slide.Music != null) Audio.Follow(new[] { slide.Music }.Concat(slide.Shown).FirstOrDefault(Audio.HasTrack) ?? slide.Music);
+            else Audio.Keep();
             slide.PlayIn();
             StartProgress(index, slide.Duration);
         }
@@ -451,6 +555,7 @@ namespace PlayniteWrapped.UI
         }
 
         private void Pause_Click(object sender, RoutedEventArgs e) => TogglePause();
+        private void Close_Click(object sender, RoutedEventArgs e) => HandleKey(Key.Escape);
 
         private void Effects_Click(object sender, RoutedEventArgs e) => ToggleEffects();
         private void Music_Click(object sender, RoutedEventArgs e) => ToggleMusic();
@@ -464,17 +569,36 @@ namespace PlayniteWrapped.UI
             ShowSound();
         }
 
+        /// <summary>In the story the sound buttons sit next to Pause and Close; in the picker Close tops its trophies / settings column and the sound buttons sit left of its "?".</summary>
+        private void PlaceSoundButtons(bool story)
+        {
+            // In the story Pause sits between close and effects; on the home screen "?" heads the column right of close.
+            CloseButton.Margin = new Thickness(0, 52, story ? 44 : 144, 0);
+            var right = story ? 152 : 198;
+            EffectsButton.Margin = new Thickness(0, 52, right, 0);
+            MusicButton.Margin = new Thickness(0, 52, right + 54, 0);
+            effectsBubble.Margin = new Thickness(0, 104, right, 0);
+            musicBubble.Margin = new Thickness(0, 104, right + 54, 0);
+        }
+
         // The music note has no "off" glyph in Segoe: a muted note is dimmed instead.
+        private SoundBubble musicBubble, effectsBubble;
+
         private void ShowSound()
         {
             EffectsButton.Content = settings.EffectsMuted ? "\uE74F" : "\uE767";
             MusicButton.Opacity = settings.MusicMuted ? 0.4 : 1;
         }
 
-        private void SetBackdrop(GameInfo game)
+        /// <param name="musicFollows">False plays the default music: a game's music names it as surely as its cover.</param>
+        private void SetBackdrop(GameInfo game, bool musicFollows)
         {
-            if (Backdrop.Show(game)) Audio.Follow(game);
+            Backdrop.Show(game);
+            Audio.Follow(musicFollows ? game : null);
         }
+
+        /// <summary>The podium is still to be guessed: no slide's music may hint at the top games.</summary>
+        private bool PodiumPending => slides.Any(s => s is PodiumGuessSlide podium && podium.Blocking);
 
         private void Next() { if (InStory && deck.Next()) Show(deck.Current); }
         private void Previous() { if (InStory && deck.Previous()) Show(deck.Current); }
@@ -489,13 +613,80 @@ namespace PlayniteWrapped.UI
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
+            Gamepad.SetInUse(false);
             if (HandleKey(e.Key)) e.Handled = true;
             else base.OnPreviewKeyDown(e);
+            KeepFocusLater();
+        }
+
+        /// <summary>Controller: the D-pad or stick moves the focus, A activates it, B goes back, LB / RB turn the story's pages.</summary>
+        private void PadPress(Key key)
+        {
+            var reading = InStory && SheetHost.Children.Count == 0;
+            if (key == Key.PageUp || key == Key.PageDown)
+            {
+                if (reading) { if (key == Key.PageUp) Previous(); else Next(); }
+            }
+            // A first shows where the focus is rather than running whatever the screen does on Enter; a story slide just goes on.
+            else if (key == Key.Enter && focus.Current == null && !reading && PreferredFocus(FocusCandidates()) is FrameworkElement first) focus.Set(first);
+            else HandleKey(key);
+            KeepFocusLater();
+        }
+
+        private void UpdateStoryHint() => storyHint.Visibility = InStory && Gamepad.InUse ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>What the focus can go to: the open game sheet, else the open help card, else the whole window.</summary>
+        private List<FrameworkElement> FocusCandidates()
+        {
+            FrameworkElement root = SheetHost.Children.Count > 0 ? SheetHost
+                : picker != null && picker.IsVisible && picker.HelpOpen ? picker.HelpLayer : (FrameworkElement)Root;
+            return focus.Candidates(root);
+        }
+
+        /// <summary>Where the focus starts: the home screen's launch button, else what is nearest the middle of the screen, on the slide first.</summary>
+        private FrameworkElement PreferredFocus(List<FrameworkElement> all)
+        {
+            if (picker != null && all.Contains(picker.LaunchButton)) return picker.LaunchButton;
+            var middle = new Point(ActualWidth / 2, ActualHeight / 2);
+            return focus.Nearest(middle, all.Where(f => SlideHost.IsAncestorOf(f)), double.MaxValue) ?? focus.Nearest(middle, all, double.MaxValue);
+        }
+
+        /// <summary>Arrows: true when the focus moved or stayed put; false lets a story slide turn instead.</summary>
+        private bool MoveFocus(Key key)
+        {
+            var dx = key == Key.Left ? -1 : key == Key.Right ? 1 : 0;
+            var dy = key == Key.Up ? -1 : key == Key.Down ? 1 : 0;
+            var all = FocusCandidates();
+            var moved = focus.Move(dx, dy, all);
+            // In a story, left / right with nothing focused, or past the last item, turn the page.
+            if (!moved && InStory && SheetHost.Children.Count == 0 && dx != 0) { focus.Clear(); return false; }
+            if (!moved && focus.Current == null) focus.Set(PreferredFocus(all));
+            // Browsing a slide holds it, like hovering it with the mouse; the next slide starts the clock again.
+            if (InStory && focus.Current != null) { hoverPaused = true; UpdateClock(); }
+            return true;
+        }
+
+        private void KeepFocusLater() => Dispatcher.BeginInvoke(new Action(KeepFocus), DispatcherPriority.Loaded);
+
+        /// <summary>After an action rebuilt the screen (a new grid page, the quiz's next question, a sheet), the focus finds its feet again.</summary>
+        private void KeepFocus()
+        {
+            if (!focus.Engaged) return;
+            var all = FocusCandidates();
+            if (focus.Current != null && all.Contains(focus.Current)) return;
+            var near = focus.Nearest(PadFocus.Center(focus.Last), all, 40);
+            if (near != null) focus.Set(near);
+            else if (!InStory || SheetHost.Children.Count > 0) focus.Set(PreferredFocus(all));
+            else focus.Clear();
         }
 
         /// <summary>Keyboard and controller input: true when the key did something.</summary>
         private bool HandleKey(Key key)
         {
+            // Once a quiz question is answered there is nothing left to pick: → turns to the next one, like a story page.
+            if (key == Key.Right && quiz != null && quiz.Answered && SheetHost.Children.Count == 0) return quiz.HandleKey(key);
+            if ((key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down) && MoveFocus(key)) return true;
+            if (key == Key.Enter && focus.Current != null && FocusCandidates().Contains(focus.Current)) return focus.Activate();
             if (SheetHost.Children.Count > 0)
             {
                 if (key == Key.Escape || key == Key.Back || key == Key.Enter) CloseSheet();
@@ -511,7 +702,7 @@ namespace PlayniteWrapped.UI
             if (!InStory) return quiz != null ? quiz.HandleKey(key) : picker != null && picker.IsVisible && picker.HandleKey(key);
             switch (key)
             {
-                case Key.Right: case Key.Enter: Next(); return true;
+                case Key.Right: case Key.Enter: case Key.PageDown: Next(); return true;
                 case Key.Space: TogglePause(); return true;
                 case Key.Left: case Key.Back: case Key.PageUp: Previous(); return true;
                 case Key.S: Skip_Click(this, null); return true;

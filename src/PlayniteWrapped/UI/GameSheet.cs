@@ -92,7 +92,7 @@ namespace PlayniteWrapped.UI
             {
                 CornerRadius = new CornerRadius(28), Padding = new Thickness(56, 48, 56, 48), MaxWidth = 1350,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                Background = new SolidColorBrush(Color.FromArgb(0xF2, 0x14, 0x0F, 0x2E)), Child = row
+                Background = new SolidColorBrush(Color.FromArgb(0xF2, 0x14, 0x0F, 0x2E)), Child = new StackPanel { Children = { row, Media(g) } }
             };
             // The card swallows clicks so only the dimmed area around it closes the sheet.
             card.MouseLeftButtonDown += (_, e) => e.Handled = true;
@@ -103,6 +103,40 @@ namespace PlayniteWrapped.UI
             stage.MouseLeftButtonUp += (_, e) => { e.Handled = true; close(); };
             Anim.Reveal(card, 0, 0.92, 350);
             return new Viewbox { Child = stage };
+        }
+
+        /// <summary>The saved trailer (muted, looping) then pictures, in a row under the cover; hidden until one arrives.</summary>
+        private static FrameworkElement Media(GameInfo g)
+        {
+            const double w = 280, h = w * 9 / 16;
+            var strip = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 30, 0, 0), Visibility = Visibility.Collapsed };
+            void Add(FrameworkElement tile)
+            {
+                if (strip.Children.Count >= GameMedia.MaxShots) return;
+                tile.Width = w;
+                tile.Height = h;
+                tile.Margin = new Thickness(strip.Children.Count == 0 ? 0 : 14, 0, 0, 0);
+                tile.Clip = new RectangleGeometry(new Rect(0, 0, w, h), 12, 12);
+                strip.Children.Add(tile);
+                strip.Visibility = Visibility.Visible;
+            }
+
+            var video = GameMedia.Video(g);
+            if (video != null)
+            {
+                var player = new MediaElement { Source = new Uri(video), IsMuted = true, LoadedBehavior = MediaState.Manual, Stretch = Stretch.UniformToFill };
+                player.Loaded += (_, __) => player.Play();
+                player.MediaEnded += (_, __) => { player.Position = TimeSpan.Zero; player.Play(); };
+                player.Unloaded += (_, __) => player.Close();
+                Add(player);
+            }
+            var ui = strip.Dispatcher;
+            GameMedia.Shots(g).ContinueWith(t => ui.BeginInvoke(new Action(() =>
+            {
+                foreach (var shot in t.Result.Select(path => Images.Load(path, 560)).Where(img => img != null))
+                    Add(new Border { Background = new ImageBrush(shot) { Stretch = Stretch.UniformToFill } });
+            })));
+            return strip;
         }
 
         private static TextBlock Text(string s, string style, double size)

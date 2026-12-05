@@ -19,6 +19,20 @@ namespace PlayniteWrapped.Stats
         /// <summary>Sessions shorter than this add time but are not counted as sessions (launch crashes, quick checks).</summary>
         public const int MinSessionSeconds = 60;
 
+        /// <summary>The report's TotalTime alone, for the picker's tiles: a full report per tile is far too slow.</summary>
+        public static TimeSpan TotalTime(Period p, IReadOnlyList<Session> all, LibraryView lib, CalcOptions o)
+        {
+            long sec = 0;
+            foreach (var s in all)
+            {
+                if (!p.Contains(s.StartLocal)) continue;
+                var game = lib.Find(s.GameId);
+                if (o.ExcludeHidden && game != null && game.Hidden) continue;
+                sec += s.Seconds;
+            }
+            return TimeSpan.FromSeconds(sec);
+        }
+
         public static WrappedReport Calculate(Period p, IReadOnlyList<Session> all, AchievementData ach, LibraryView lib, CalcOptions o)
         {
             var prev = p.Previous();

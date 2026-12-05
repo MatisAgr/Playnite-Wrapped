@@ -18,9 +18,9 @@ namespace PlayniteWrapped.UI.Slides
         {
             Title.Text = Loc.Get("LOCWrapped_Rhythm_Title");
             var vs = Loc.Format("LOCWrapped_Rhythm_Vs", Format.PreviousLabel(r.Period));
-            AddStat(r.SessionCount.ToString("N0"), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"),
+            AddStat(r.SessionCount.ToString("N0", Loc.Culture), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"),
                 Format.Delta(r.SessionCount, r.PreviousSessionCount), vs);
-            AddStat(r.ActiveDays.ToString("N0"), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days),
+            AddStat(r.ActiveDays.ToString("N0", Loc.Culture), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days),
                 Format.Delta(r.ActiveDays, r.PreviousActiveDays), vs);
             AddStat(Format.Duration(r.AverageSession), Loc.Get("LOCWrapped_Rhythm_Average"),
                 Format.Delta(r.AverageSession.TotalSeconds, r.PreviousAverageSession?.TotalSeconds), vs);

@@ -24,6 +24,7 @@ namespace PlayniteWrapped.UI.Slides
 
             var games = r.PlayedGames.Select(lib.Find).Where(g => g != null && ArtCache.Cover(g) != null).Take(15).ToList();
             Featured = games.FirstOrDefault();
+            games.ForEach(Shows);
             if (games.Count == 0) return;
             var cols = new[] { Col0, Col1, Col2 };
             for (var i = 0; i < 15; i++)

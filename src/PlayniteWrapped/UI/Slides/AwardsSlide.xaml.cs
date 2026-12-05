@@ -22,6 +22,7 @@ namespace PlayniteWrapped.UI.Slides
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             Featured = r.TopGames.Select(t => lib.Find(t.GameId)).FirstOrDefault(g => g != null);
+            Music = Featured;
             var accent = ArtCache.Accent(Featured);
             Title.Text = Loc.Get("LOCWrapped_Awards_Title");
             Sub.Text = Format.Count("LOCWrapped_Awards_Count", r.Awards.Count);
@@ -30,18 +31,7 @@ namespace PlayniteWrapped.UI.Slides
             var width = r.Awards.Count <= 4 ? 400 : r.Awards.Count <= 6 ? 270 : 270;
             foreach (var id in r.Awards)
             {
-                var medal = new Grid { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left };
-                medal.Children.Add(new Ellipse
-                {
-                    Fill = new LinearGradientBrush(ArtCache.Mix(accent, Colors.White, 0.45), ArtCache.Mix(accent, Color.FromRgb(0x14, 0x0F, 0x2E), 0.45), 45),
-                    Stroke = new SolidColorBrush(Color.FromArgb(0x66, 255, 255, 255)), StrokeThickness = 3
-                });
-                medal.Children.Add(new Path
-                {
-                    Data = AwardIcons.Get(id), Stroke = Brushes.White, StrokeThickness = 1.7, Stretch = Stretch.Uniform,
-                    StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-                    Margin = new Thickness(size * 0.27)
-                });
+                var medal = AwardIcons.Medal(id, size, accent);
                 var name = new TextBlock { Text = Loc.Get("LOCWrapped_Award_" + id), FontSize = 40, LineHeight = 44, Margin = new Thickness(0, 22, 0, 0) };
                 name.SetResourceReference(StyleProperty, "Headline");
                 var desc = new TextBlock { Text = Loc.Get("LOCWrapped_Award_" + id + "_Desc"), FontSize = 24, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
