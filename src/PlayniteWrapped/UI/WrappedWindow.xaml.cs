@@ -214,6 +214,8 @@ namespace PlayniteWrapped.UI
                 }
             }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
+            if (settings.Music && settings.AutoDownloadMusic)
+                Audio.DownloadMissing(slides.Where(s => s.HasData(report) && s.Featured != null).Select(s => s.Featured.Id).Concat(report.TopGames.Select(g => g.GameId)).Distinct());
             SlideHost.Children.Clear();
             current = null;
             BuildProgress();

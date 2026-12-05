@@ -338,7 +338,9 @@
     <sys:String x:Key="LOCWrapped_Trend_Times">{0} veces más que en {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Efectos de sonido</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Música</sys:String>
-    <sys:String x:Key="LOCWrapped_Settings_MusicHint">La música de tus juegos viene de la extensión UniPlaySong cuando está instalada; si no, Wrapped pone su propia música generada.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_MusicHint">Cada diapositiva pone la música del juego destacado, de la extensión UniPlaySong; si no, la música por defecto de UniPlaySong, y si no, una música generada por Wrapped.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Descargar la música de los juegos del Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">Wrapped pide a UniPlaySong la música de los juegos destacados que no la tienen; la descarga en segundo plano. UniPlaySong debe poder descargar: yt-dlp y FFmpeg configurados en sus ajustes.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Activar o desactivar los efectos de sonido (E)</sys:String>
     <sys:String x:Key="LOCWrapped_Music_Tip">Activar o desactivar la música (M)</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Wide">Horizontal</sys:String>

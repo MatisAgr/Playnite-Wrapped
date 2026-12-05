@@ -338,7 +338,9 @@
     <sys:String x:Key="LOCWrapped_Trend_Times">{0}-mal mehr als {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Soundeffekte</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Musik</sys:String>
-    <sys:String x:Key="LOCWrapped_Settings_MusicHint">Die Musik deiner Spiele kommt von der Erweiterung UniPlaySong, wenn sie installiert ist; sonst spielt Wrapped seine eigene generierte Musik.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_MusicHint">Jede Folie spielt die Musik des hervorgehobenen Spiels aus der Erweiterung UniPlaySong; sonst die Standardmusik von UniPlaySong, sonst eine von Wrapped erzeugte Musik.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Musik für die Spiele im Wrapped herunterladen</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">Wrapped bittet UniPlaySong um die Musik der hervorgehobenen Spiele, die noch keine haben; es lädt sie im Hintergrund herunter. UniPlaySong muss herunterladen können: yt-dlp und FFmpeg in seinen Einstellungen eingerichtet.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Soundeffekte ein- oder ausschalten (E)</sys:String>
     <sys:String x:Key="LOCWrapped_Music_Tip">Musik ein- oder ausschalten (M)</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Wide">Querformat</sys:String>

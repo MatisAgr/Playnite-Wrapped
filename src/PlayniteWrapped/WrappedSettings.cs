@@ -28,8 +28,21 @@ namespace PlayniteWrapped
         /// <summary>MP4 export: 720, 1080, 1440 or 2160 lines, at 24, 30 or 60 frames a second.</summary>
         public int VideoHeight { get; set; } = 1080;
         public int VideoFps { get; set; } = 30;
-        /// <summary>A code from Loc.Languages, or empty to follow Playnite's language.</summary>
-        public string Language { get; set; } = "";
+        /// <summary>Asks UniPlaySong for the music of the story's games that have none (it downloads in the background).</summary>
+        public bool AutoDownloadMusic { get; set; }
+
+        private string language = "";
+        /// <summary>A code from Loc.Languages, or empty to follow Playnite's language. Applied as soon as it is picked, so the settings page changes language too.</summary>
+        public string Language
+        {
+            get => language;
+            set
+            {
+                if (language == (value ?? "")) return;
+                language = value ?? "";
+                if (Plugin != null) Localization.Loc.Load(Plugin.PlayniteApi.ApplicationSettings.Language, language);
+            }
+        }
 
         public void BeginEdit() => editing = (WrappedSettings)MemberwiseClone();
 
@@ -45,13 +58,13 @@ namespace PlayniteWrapped
             MusicVolume = editing.MusicVolume;
             VideoHeight = editing.VideoHeight;
             VideoFps = editing.VideoFps;
-            Language = editing.Language;
+            AutoDownloadMusic = editing.AutoDownloadMusic;
+            Language = editing.Language; // puts the previous language back
         }
 
         public void EndEdit()
         {
             Plugin?.SavePluginSettings(this);
-            if (Plugin != null && Language != editing?.Language) Localization.Loc.Load(Plugin.PlayniteApi.ApplicationSettings.Language, Language);
         }
 
         public bool VerifySettings(out List<string> errors)

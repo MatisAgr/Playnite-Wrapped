@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Threading;
 using PlayniteWrapped.Data;
@@ -163,6 +164,33 @@ namespace PlayniteWrapped.UI
                 holdingUniPlaySong = hold;
             }
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not pause UniPlaySong"); }
+        }
+
+        private static readonly HashSet<Guid> requested = new HashSet<Guid>(); // once per game while Playnite runs: a failed search is not retried every opening
+
+        /// <summary>
+        /// Hands the games without music to UniPlaySong's own background download (the one it runs on library updates).
+        /// A slide shown after a download ends plays the new track. Best effort through reflection, like the pause.
+        /// </summary>
+        public static void DownloadMissing(IEnumerable<Guid> ids)
+        {
+            try
+            {
+                var plugin = UniPlaySong();
+                if (plugin == null) return;
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var files = plugin.GetType().GetField("_fileService", flags)?.GetValue(plugin);
+                var service = plugin.GetType().GetField("_autoDownload", flags)?.GetValue(plugin);
+                var hasMusic = files?.GetType().GetMethod("HasMusic");
+                var download = service?.GetType().GetMethod("AutoDownloadMusicForGamesAsync");
+                if (hasMusic == null || download == null) return;
+                var games = ids.Where(requested.Add).Select(id => Playnite.SDK.API.Instance.Database.Games.Get(id))
+                    .Where(g => g != null && !(bool)hasMusic.Invoke(files, new object[] { g })).ToList();
+                if (games.Count == 0) return;
+                var task = download.Invoke(service, new object[] { games }) as Task;
+                task?.ContinueWith(t => Playnite.SDK.LogManager.GetLogger().Warn(t.Exception, "Wrapped: UniPlaySong download failed"), TaskContinuationOptions.OnlyOnFaulted);
+            }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not ask UniPlaySong for music"); }
         }
 
         /// <summary>UniPlaySong's default music (a custom file, else its bundled pick), read from its live settings; null when none.</summary>
