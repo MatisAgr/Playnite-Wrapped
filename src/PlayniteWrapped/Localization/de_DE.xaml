@@ -323,6 +323,8 @@
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Erforderlich. Sie zeichnet deine Spielsitzungen auf: Alles im Wrapped stammt daraus.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Optional. Fügt die Erfolge-Folie, die Top 5 der seltensten Erfolge und die Erfolgs-Trophäen hinzu.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Optional. Spielt während der Story die Musik deiner Spiele, sonst seine Standardmusik; solange Wrapped offen ist, pausiert es.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Richte es für ein gutes Erlebnis ein: Ohne yt-dlp und FFmpeg in seinen Einstellungen kann es die Musik deiner Spiele nicht herunterladen, und Wrapped spielt seine Standardmusik.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Einstellungen öffnen</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Installed">Installiert</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Fehlt</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Install">Installieren</sys:String>

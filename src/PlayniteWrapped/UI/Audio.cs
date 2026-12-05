@@ -193,6 +193,27 @@ namespace PlayniteWrapped.UI
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not ask UniPlaySong for music"); }
         }
 
+        /// <summary>Whether UniPlaySong can download music: its yt-dlp and FFmpeg paths are set and exist. Null when it is not there or unreadable.</summary>
+        public static bool? UniPlaySongCanDownload()
+        {
+            try
+            {
+                var plugin = UniPlaySong();
+                var s = plugin?.GetType().GetProperty("Settings")?.GetValue(plugin);
+                if (s == null) return null;
+                bool Exists(string name) => s.GetType().GetProperty(name)?.GetValue(s) is string path && path.Length > 0 && System.IO.File.Exists(path);
+                return Exists("YtDlpPath") && Exists("FFmpegPath");
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>Opens UniPlaySong's own settings page in Playnite.</summary>
+        public static void OpenUniPlaySongSettings()
+        {
+            try { Playnite.SDK.API.Instance.MainView.OpenPluginSettings(UniPlaySongId); }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not open UniPlaySong's settings"); }
+        }
+
         /// <summary>UniPlaySong's default music (a custom file, else its bundled pick), read from its live settings; null when none.</summary>
         private static string UniPlaySongDefault()
         {

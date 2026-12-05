@@ -312,6 +312,7 @@ namespace PlayniteWrapped.UI
             AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", "playnite-gameactivity-plugin");
             AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", "PlayniteAchievements", "playnite-successstory-plugin");
             AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", Audio.UniPlaySongAddon);
+            if (Audio.UniPlaySongCanDownload() == false) AddSetupNote();
 
             var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 36, 0, 0) };
             var author = Line(Loc.Get("LOCWrapped_Help_Author"), "Lead", 26);
@@ -422,6 +423,21 @@ namespace PlayniteWrapped.UI
             var role = Line(Loc.Get(roleKey), "Lead", 24);
             role.Margin = new Thickness(0, 6, 0, 0);
             HelpBody.Children.Add(role);
+        }
+
+        /// <summary>UniPlaySong without yt-dlp and FFmpeg cannot fetch any game's music: say so, with a way to its settings.</summary>
+        private void AddSetupNote()
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+            var open = new Button { Content = Loc.Get("LOCWrapped_Help_UniPlaySongOpen"), FontSize = 18, Padding = new Thickness(18, 6, 18, 6), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            open.SetResourceReference(StyleProperty, "Pill");
+            open.Click += (_, e) => { e.Handled = true; CloseHelp(); Audio.OpenUniPlaySongSettings(); };
+            DockPanel.SetDock(open, Dock.Right);
+            row.Children.Add(open);
+            var note = Line(Loc.Get("LOCWrapped_Help_UniPlaySongSetup"), "Lead", 22);
+            note.Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0xC8, 0x6B));
+            row.Children.Add(note);
+            HelpBody.Children.Add(row);
         }
 
         private static TextBlock Line(string text, string style, double size)
