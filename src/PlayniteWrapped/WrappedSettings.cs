@@ -13,9 +13,9 @@ namespace PlayniteWrapped
         public bool NotifyNewPeriod { get; set; } = true;
         public bool AutoAdvance { get; set; } = true;
         public bool SoundEffects { get; set; } = true;
-        public int EffectsVolume { get; set; } = 70;
+        public int EffectsVolume { get; set; } = 20;
         public bool Music { get; set; } = true;
-        public int MusicVolume { get; set; } = 60;
+        public int MusicVolume { get; set; } = 20;
         /// <summary>The two buttons at the top right of the Wrapped window, remembered between sessions.</summary>
         public bool EffectsMuted { get; set; }
         public bool MusicMuted { get; set; }

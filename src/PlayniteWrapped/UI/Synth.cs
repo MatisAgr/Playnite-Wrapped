@@ -4,7 +4,7 @@ using System.Text;
 
 namespace PlayniteWrapped.UI
 {
-    public enum Sfx { Tick, Whoosh, Reveal, Badge }
+    public enum Sfx { Tick, Turn, Reveal, Badge }
 
     /// <summary>Every sound Wrapped makes, computed from sine waves and noise: no audio file, nothing under copyright.</summary>
     public static class Synth
@@ -16,7 +16,7 @@ namespace PlayniteWrapped.UI
             switch (kind)
             {
                 case Sfx.Tick: return Tick();
-                case Sfx.Whoosh: return Whoosh();
+                case Sfx.Turn: return Turn();
                 case Sfx.Reveal: return Bells(new[] { 523.25, 659.25, 783.99, 1046.5 }, 0.09, 1.4, 4, 0.22);
                 default: return Bells(new[] { 783.99, 1174.66 }, 0.12, 0.9, 6, 0.3);
             }
@@ -33,20 +33,18 @@ namespace PlayniteWrapped.UI
             return s;
         }
 
-        /// <summary>Noise through a low-pass filter whose cutoff rises then falls: air passing by.</summary>
-        private static float[] Whoosh()
+        /// <summary>The slide change: a soft, short blip gliding up a fifth, quiet so it marks the step without covering the music.</summary>
+        private static float[] Turn()
         {
-            var s = new float[(int)(EffectRate * 0.38)];
-            var rnd = new Random(1);
-            double low = 0;
+            var s = new float[(int)(EffectRate * 0.2)];
+            double phase = 0;
             for (var i = 0; i < s.Length; i++)
             {
-                var p = i / (double)s.Length;
-                var cutoff = 300 + 2700 * Math.Sin(Math.PI * p);
-                var a = 1 - Math.Exp(-2 * Math.PI * cutoff / EffectRate);
-                low += a * (rnd.NextDouble() * 2 - 1 - low);
-                var env = Math.Pow(Math.Sin(Math.PI * p), 2);
-                s[i] = (float)(0.5 * low * env);
+                var t = i / (double)EffectRate;
+                var f = 520 + 260 * Math.Min(1, t / 0.08); // 520 Hz up to 780 Hz
+                phase += 2 * Math.PI * f / EffectRate;
+                var env = Math.Min(1, t / 0.006) * Math.Exp(-t * 26); // no click at the onset, then fades
+                s[i] = (float)(0.1 * env * (Math.Sin(phase) + 0.15 * Math.Sin(2 * phase)));
             }
             return s;
         }

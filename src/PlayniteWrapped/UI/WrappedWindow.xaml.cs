@@ -426,7 +426,7 @@ namespace PlayniteWrapped.UI
             current = el;
             userPaused = hoverPaused = false;
             Audio.CancelPending();
-            Audio.Play(Sfx.Whoosh);
+            Audio.Play(Sfx.Turn);
 
             if (slide is SummarySlide && !settings.SeenPeriods.Contains(storyPeriod))
             {
