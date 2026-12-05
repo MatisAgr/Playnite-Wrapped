@@ -25,6 +25,11 @@ namespace PlayniteWrapped
         /// <summary>Periods watched up to the summary (Period.ToString()); the picker shows their podium.</summary>
         public List<string> SeenPeriods { get; set; } = new List<string>();
         public bool HelpSeen { get; set; }
+        /// <summary>MP4 export: 720, 1080, 1440 or 2160 lines, at 24, 30 or 60 frames a second.</summary>
+        public int VideoHeight { get; set; } = 1080;
+        public int VideoFps { get; set; } = 30;
+        /// <summary>A code from Loc.Languages, or empty to follow Playnite's language.</summary>
+        public string Language { get; set; } = "";
 
         public void BeginEdit() => editing = (WrappedSettings)MemberwiseClone();
 
@@ -38,9 +43,16 @@ namespace PlayniteWrapped
             EffectsVolume = editing.EffectsVolume;
             Music = editing.Music;
             MusicVolume = editing.MusicVolume;
+            VideoHeight = editing.VideoHeight;
+            VideoFps = editing.VideoFps;
+            Language = editing.Language;
         }
 
-        public void EndEdit() => Plugin?.SavePluginSettings(this);
+        public void EndEdit()
+        {
+            Plugin?.SavePluginSettings(this);
+            if (Plugin != null && Language != editing?.Language) Localization.Loc.Load(Plugin.PlayniteApi.ApplicationSettings.Language, Language);
+        }
 
         public bool VerifySettings(out List<string> errors)
         {

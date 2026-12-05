@@ -59,3 +59,10 @@ Copiées du journal d'exécution. Chaque ligne indique ce qui a été décidé, 
 - Lot 2 E: Ruling: the video leaves out slides waiting for an answer (the podium guess) and hides every button — cost: none.
 - Lot 2 E: Ruling: the export runs on the UI thread in slices of 60 ms; closing Wrapped does not stop it, a Playnite notification announces the file — cost if wrong: Playnite stutters slightly during an export.
 - Lot 2 E: Ruling: the "Playnite gets dark after closing" report could not be reproduced (Escape from picker or story, save dialog, background GIF export, Show in Playnite) — cost: the bug may remain.
+Lot 2 F: Ruling: the picker's tiles compute only the total time (WrappedCalculator.TotalTime), not a full report — cost: none, a test pins both to the same value.
+Lot 2 F: Ruling: the timeline fits the whole period in the view for every kind; scrolling and its hint are gone — cost if wrong: a year's day labels are dense.
+Lot 2 F: Ruling: the trophies button sits under "?" because the window's music and effects buttons take the row to its left — cost: none.
+Lot 2 F: Ruling: the language setting is empty by default (follow Playnite); a language without a translation falls back to the same language's file, else English — cost: none.
+Lot 2 F: Ruling: an extension counts as installed when its addon id is installed and not disabled (Playnite's add-on list), not when its data exists — cost: an installed extension with no data shows "Installed".
+Lot 2 F: Ruling: UniPlaySong is driven through reflection on its internal playback service (pause source ThemeOverlay) and its live settings (default music); any missing member silently leaves both musics playing — cost if wrong: an UniPlaySong update can break the pause without notice.
+Lot 2 F: Ruling: the music follows the featured game strictly: a game without its own track goes back to the default music instead of keeping the previous game's — cost: more switches between tracks.

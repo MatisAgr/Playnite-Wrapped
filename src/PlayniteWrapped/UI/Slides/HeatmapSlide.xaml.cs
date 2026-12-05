@@ -25,7 +25,7 @@ namespace PlayniteWrapped.UI.Slides
             Title.Text = Loc.Get("LOCWrapped_Heatmap_Title");
 
             var first = (int)WrappedWindow.FirstDayOfWeek;
-            var names = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames;
+            var names = Loc.Culture.DateTimeFormat.AbbreviatedDayNames;
             for (var d = 0; d < 7; d++)
             {
                 var label = new TextBlock { Text = names[(first + d) % 7], FontSize = 26, VerticalAlignment = VerticalAlignment.Center };
@@ -41,7 +41,7 @@ namespace PlayniteWrapped.UI.Slides
             }
 
             var max = r.Heatmap.Max();
-            var dayNames = CultureInfo.CurrentCulture.DateTimeFormat.DayNames;
+            var dayNames = Loc.Culture.DateTimeFormat.DayNames;
             for (var d = 0; d < 7; d++)
                 for (var h = 0; h < 24; h++)
                 {
@@ -60,7 +60,7 @@ namespace PlayniteWrapped.UI.Slides
             if (r.BusiestDay.HasValue)
                 AddFact(Format.Day(r.BusiestDay.Value), Loc.Format("LOCWrapped_Heatmap_BusiestDay", Format.HoursShort(TimeSpan.FromSeconds(r.SecondsByDay[r.BusiestDay.Value]))));
             if (r.BusiestMonth.HasValue)
-                AddFact(CultureInfo.CurrentCulture.TextInfo.ToTitleCase(CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(r.BusiestMonth.Value)), Loc.Get("LOCWrapped_Heatmap_BusiestMonth"));
+                AddFact(Loc.Culture.TextInfo.ToTitleCase(Loc.Culture.DateTimeFormat.GetMonthName(r.BusiestMonth.Value)), Loc.Get("LOCWrapped_Heatmap_BusiestMonth"));
         }
 
         private void AddFact(string head, string body)

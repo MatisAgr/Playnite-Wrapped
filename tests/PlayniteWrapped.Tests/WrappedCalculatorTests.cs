@@ -65,6 +65,21 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Total_time_alone_matches_the_full_report()
+        {
+            var a = B.Game("A"); var h = B.Game("H", hidden: true); var gone = B.Game("Gone");
+            var sessions = new[]
+            {
+                B.S(a, "2026-02-27 21:00", 60), B.S(a, "2026-03-02 21:00", 45), B.S(h, "2026-03-03 21:00", 30),
+                B.S(gone, "2026-03-04 21:00", 20), B.S(a, "2026-04-01 00:30", 10)
+            };
+            var lib = B.Lib(a, h); // "Gone" was deleted: its time still counts
+            Assert.Equal(TimeSpan.FromMinutes(65), WrappedCalculator.TotalTime(March, sessions, lib, B.Opts));
+            Assert.Equal(WrappedCalculator.Calculate(March, sessions, AchievementData.Empty, lib, B.Opts).TotalTime,
+                WrappedCalculator.TotalTime(March, sessions, lib, B.Opts));
+        }
+
+        [Fact]
         public void Session_counts_on_start_day()
         {
             var a = B.Game("A");

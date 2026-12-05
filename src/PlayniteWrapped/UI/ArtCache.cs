@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PlayniteWrapped.Data;
@@ -16,6 +18,16 @@ namespace PlayniteWrapped.UI
         public static void Clear() { covers.Clear(); backdrops.Clear(); accents.Clear(); }
 
         public static BitmapSource Cover(GameInfo g) => Memo(covers, g, () => Images.Load(g.CoverPath, 600));
+
+        /// <summary>Decodes covers on background threads, so the slides that show many do not stall the screen.</summary>
+        public static async Task Prefetch(IEnumerable<GameInfo> games)
+        {
+            // Web covers stay for the UI thread: a downloading BitmapImage cannot be frozen and handed over.
+            var todo = games.Where(g => g?.CoverPath != null && !g.CoverPath.StartsWith("http", StringComparison.OrdinalIgnoreCase) && !covers.ContainsKey(g.Id))
+                .GroupBy(g => g.Id).Select(x => x.First()).ToList();
+            var loaded = await Task.Run(() => todo.AsParallel().Select(g => new KeyValuePair<Guid, BitmapSource>(g.Id, Images.Load(g.CoverPath, 600))).ToList());
+            foreach (var kv in loaded) covers[kv.Key] = kv.Value;
+        }
 
         private static BitmapSource Art(GameInfo g) => Images.Load(g.BackgroundPath, 320) ?? Images.Load(g.CoverPath, 320);
 

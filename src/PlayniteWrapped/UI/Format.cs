@@ -7,7 +7,7 @@ namespace PlayniteWrapped.UI
 {
     public static class Format
     {
-        private static CultureInfo C => CultureInfo.CurrentCulture;
+        private static CultureInfo C => Loc.Culture;
 
         public static string ByKind(string keyPrefix, PeriodKind kind) => Loc.Get($"{keyPrefix}_{kind}");
 

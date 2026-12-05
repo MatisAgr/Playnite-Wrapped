@@ -216,12 +216,11 @@
     <sys:String x:Key="LOCWrapped_Part_BacklogSlide">Pile of shame</sys:String>
     <sys:String x:Key="LOCWrapped_Part_AwardsSlide">Trophies</sys:String>
     <sys:String x:Key="LOCWrapped_Part_SummarySlide">Summary</sys:String>
-    <sys:String x:Key="LOCWrapped_Timeline_Hint">Scroll or drag to travel back in time</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_HeatCell">{0}, {1}:00 — {2}</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} on average</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choose · Tab week, month or year · G grid · Enter start · Q quiz · H help · M music · E effects</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choose · Tab week, month or year · G grid · Enter start · Q quiz · H help · T trophies · M music · E effects</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Your years</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">No data</sys:String>
@@ -323,9 +322,10 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped reads data from other Playnite extensions and never changes it.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Required. It records your play sessions: everything in Wrapped comes from it.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Optional. Adds the Achievements slide, the top 5 rarest achievements and achievement trophies.</sys:String>
-    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Optional. Plays your games' music during the story.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Optional. Plays your games' music during the story, else its default music; it pauses itself while Wrapped is open.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Installed">Installed</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Missing</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Install">Install</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Author">Made by Tisma</sys:String>
     <sys:String x:Key="LOCWrapped_And">and</sys:String>
     <sys:String x:Key="LOCWrapped_Backlog_Because">Because you played {0}.</sys:String>
@@ -434,4 +434,16 @@
     <sys:String x:Key="LOCWrapped_Sheet_Total">Total time</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_Added">Added</sys:String>
     <sys:String x:Key="LOCWrapped_Video_CanClose">You can close Wrapped: a notification will tell you when the video is ready.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Title">Trophies</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Lead">Earned by how you play during the period. Time shares count from 1 h of play.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Won">won here</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Explorer">At least {0} different games in a week, {1} in a month, {2} in a year.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Regular">At least {0} days of play in a row in a week, {1} in a month or a year.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Video">Exported video (MP4)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoQuality">Quality</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoFps">Frames per second</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoHint">The higher the quality and frame rate, the longer the export and the bigger the file.</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} fps)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Language">Language</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">Same as Playnite</sys:String>
 </ResourceDictionary>

@@ -26,7 +26,7 @@ namespace PlayniteWrapped.UI.Slides
             Lead.Text = Loc.Get("LOCWrapped_Marathon_Lead");
             Length.Text = Format.Duration(l.Duration);
             GameName.Text = Featured?.Name;
-            When.Text = Loc.Format("LOCWrapped_Marathon_When", Format.Day(l.StartLocal), l.StartLocal.ToString("t", CultureInfo.CurrentCulture));
+            When.Text = Loc.Format("LOCWrapped_Marathon_When", Format.Day(l.StartLocal), l.StartLocal.ToString("t", Loc.Culture));
             var ratio = r.AverageSession.TotalSeconds > 0 ? l.Duration.TotalSeconds / r.AverageSession.TotalSeconds : 0;
             hasFact = ratio >= 2;
             Fact.Text = hasFact ? Loc.Format("LOCWrapped_Marathon_Fact", Math.Round(ratio).ToString("N0")) : "";

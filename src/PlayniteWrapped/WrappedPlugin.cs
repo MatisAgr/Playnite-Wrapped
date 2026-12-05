@@ -27,8 +27,8 @@ namespace PlayniteWrapped
         public WrappedPlugin(IPlayniteAPI api) : base(api)
         {
             Instance = this;
-            Loc.Load(api.ApplicationSettings.Language);
             Settings = LoadPluginSettings<WrappedSettings>() ?? new WrappedSettings();
+            Loc.Load(api.ApplicationSettings.Language, Settings.Language);
             Settings.Plugin = this;
             Properties = new GenericPluginProperties { HasSettings = true };
         }

@@ -8,9 +8,7 @@
                 <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="36" />
                 <TextBlock x:Name="Title" Style="{DynamicResource Headline}" FontSize="88" LineHeight="92" />
             </StackPanel>
-            <!-- Transparent background: the whole slide catches the wheel and drags, not only the covers. -->
             <Canvas x:Name="Track" />
-            <TextBlock x:Name="Hint" Style="{DynamicResource Small}" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="150,0,0,48" Opacity="0" />
             <Border x:Name="Playhead" Width="4" Height="640" CornerRadius="2" Background="{DynamicResource Paper}"
                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,380,0,0" Opacity="0.85" />
         </Grid>

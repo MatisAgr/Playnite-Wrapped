@@ -103,11 +103,14 @@ namespace PlayniteWrapped.UI.Slides
         /// <summary>The window renders the story into this file and shows the progress.</summary>
         public event Action<string> VideoRequested;
 
+        /// <summary>The MP4's size and frame rate from the settings, shown in the save dialog.</summary>
+        public string VideoFormat { get; set; } = "MP4";
+
         private void Video_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new SaveFileDialog
             {
-                Filter = sender == GifButton ? Loc.Get("LOCWrapped_Video_Gif") + "|*.gif" : "MP4 (1080p)|*.mp4",
+                Filter = sender == GifButton ? Loc.Get("LOCWrapped_Video_Gif") + "|*.gif" : VideoFormat + "|*.mp4",
                 FileName = FileBase()
             };
             var owner = Window.GetWindow(this);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Playnite.SDK;
 
 namespace PlayniteWrapped.Data
@@ -18,13 +19,16 @@ namespace PlayniteWrapped.Data
         {
             var ext = api.Paths.ExtensionsDataPath;
             var paDb = Path.Combine(ext, PlayniteAchievementsReader.PluginDataFolder, PlayniteAchievementsReader.DbFile);
-            var pa = File.Exists(paDb) ? PlayniteAchievementsReader.Read(paDb) : AchievementData.Empty;
-            var ss = SuccessStoryReader.Read(Path.Combine(ext, SuccessStoryReader.PluginDataFolder, "SuccessStory"));
+            // The four sources are independent: read side by side.
+            var pa = Task.Run(() => File.Exists(paDb) ? PlayniteAchievementsReader.Read(paDb) : AchievementData.Empty);
+            var ss = Task.Run(() => SuccessStoryReader.Read(Path.Combine(ext, SuccessStoryReader.PluginDataFolder, "SuccessStory")));
+            var sessions = Task.Run(() => GameActivityReader.Read(Path.Combine(ext, GameActivityReader.PluginDataFolder, "GameActivity")));
+            var library = new LibraryView(api.Database.Games.ToDictionary(g => g.Id, g => GameInfoMapper.From(g, api)));
             return new LibrarySnapshot
             {
-                Library = new LibraryView(api.Database.Games.ToDictionary(g => g.Id, g => GameInfoMapper.From(g, api))),
-                Sessions = GameActivityReader.Read(Path.Combine(ext, GameActivityReader.PluginDataFolder, "GameActivity")),
-                Achievements = AchievementSources.Merge(pa, ss),
+                Library = library,
+                Sessions = sessions.GetAwaiter().GetResult(), // GetResult, not Result: a reader error keeps its own message
+                Achievements = AchievementSources.Merge(pa.GetAwaiter().GetResult(), ss.GetAwaiter().GetResult()),
             };
         }
     }

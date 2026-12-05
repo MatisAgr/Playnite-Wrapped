@@ -184,8 +184,19 @@ namespace PlayniteWrapped.UI
 
         private string storyPeriod;
 
-        private void StartStory(WrappedReport report)
+        private bool launching;
+
+        private async void StartStory(WrappedReport report)
         {
+            if (launching || InStory) return;
+            launching = true;
+            try
+            {
+                var ids = report.Games.Select(g => g.GameId).Concat(report.Backlog.Take(80)).Concat(report.Recommendations.Select(i => i.GameId))
+                    .Concat(report.FirstTimeGames).Concat(report.AddedGames.Take(12));
+                await ArtCache.Prefetch(ids.Select(snap.Library.Find));
+            }
+            finally { launching = false; }
             storyPeriod = report.Period.ToString();
             storyReport = report;
             slides = NewSlides();
@@ -196,7 +207,11 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
-                if (s is SummarySlide summary) summary.VideoRequested += ExportVideo;
+                if (s is SummarySlide summary)
+                {
+                    summary.VideoRequested += ExportVideo;
+                    summary.VideoFormat = Loc.Format("LOCWrapped_Video_Format", settings.VideoHeight, settings.VideoFps);
+                }
             }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
             SlideHost.Children.Clear();
@@ -262,7 +277,7 @@ namespace PlayniteWrapped.UI
             }
             try
             {
-                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path,
+                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path, settings.VideoHeight, settings.VideoFps,
                     new Progress<double>(p => label.Text = Loc.Format("LOCWrapped_Video_Progress", (int)(Math.Min(1, p) * 100))), cancel.Token);
                 Action show = () => Process.Start("explorer.exe", "/select,\"" + path + "\"");
                 Done(Loc.Get("LOCWrapped_Video_Done"), ChipButton(Loc.Get("LOCWrapped_Video_ShowFile"), show));

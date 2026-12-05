@@ -115,6 +115,18 @@ Tout le bloc E est fait. En plus : un guide pour contribuer aux traductions (`do
 
 Pas de release pour l'instant : on continue les fonctionnalités.
 
+## Bloc F — Retours du 4 décembre 2026 (nuit)
+
+Fait :
+
+- **Plus rapide :** les fichiers des extensions sont lus en parallèle, les couvertures sont décodées en arrière-plan avant la story, et la grille des périodes ne calcule plus que le temps de jeu de chaque tuile. Sur ta bibliothèque : chargement 600 → 210 ms, ouverture de la story 1,1 s → 0,4 s.
+- **Timeline :** le mois et l'année tiennent entiers à l'écran, sans défilement.
+- **Trophées :** un bouton sous « ? » (ou la touche T) liste tous les trophées avec leur règle ; ceux gagnés sur la période sélectionnée sont mis en avant.
+- **Vidéo :** qualité (720p à 2160p) et images par seconde (24, 30, 60) dans les paramètres.
+- **Langue :** suit Playnite par défaut (fr_CA → français, pt_PT → portugais du Brésil), ou se choisit dans les paramètres. Les dates et nombres suivent la langue choisie.
+- **Extensions manquantes :** l'aide affiche un bouton « Installer » qui ouvre la page de l'extension dans Playnite.
+- **UniPlaySong :** la musique suit le jeu mis en avant sur la slide (sa musique UniPlaySong), sinon la musique par défaut d'UniPlaySong, sinon la musique générée. Le lecteur d'UniPlaySong se met en pause le temps du Wrapped.
+
 ## Hors lot
 
 Rien pour l'instant.

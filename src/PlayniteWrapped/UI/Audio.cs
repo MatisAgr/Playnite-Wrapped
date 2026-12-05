@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Media;
 using System.Windows.Threading;
 using PlayniteWrapped.Data;
@@ -10,7 +11,8 @@ namespace PlayniteWrapped.UI
 {
     /// <summary>
     /// Sound effects and music for the Wrapped window. Music is the game's own track from UniPlaySong
-    /// when it has one, otherwise the generated loop; it follows the game on screen with cross-fades.
+    /// when it has one, else UniPlaySong's default music, else the generated loop; it follows the game
+    /// on screen with cross-fades. UniPlaySong's own player is paused meanwhile so the two do not overlap.
     /// </summary>
     public static class Audio
     {
@@ -28,9 +30,16 @@ namespace PlayniteWrapped.UI
 
         private sealed class Track { public MediaPlayer Player; public string Path; public bool Dying; }
 
+        public const string UniPlaySongAddon = "UniPlaySong.a1b2c3d4-e5f6-7890-abcd-ef1234567890";
+        private static readonly Guid UniPlaySongId = new Guid("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
+        private static string fallback;
+        private static bool holdingUniPlaySong;
+
         public static void Start(WrappedSettings s)
         {
             settings = s;
+            fallback = !s.Music ? null : UniPlaySongDefault() ?? File("Music", () => Synth.Wav(Synth.MusicLoop(), Synth.MusicRate));
+            if (s.Music) HoldUniPlaySong(true);
             fader = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
             fader.Tick += (_, __) => Fade();
             fader.Start();
@@ -47,6 +56,7 @@ namespace PlayniteWrapped.UI
             fader?.Stop();
             fader = null;
             settings = null;
+            if (holdingUniPlaySong) HoldUniPlaySong(false);
         }
 
         /// <summary>Set while a video is rendered off screen: its slides must not make noise.</summary>
@@ -85,11 +95,11 @@ namespace PlayniteWrapped.UI
             p.Play();
         }
 
-        /// <summary>Plays the game's music, or keeps the current one when the game has none.</summary>
+        /// <summary>Plays the featured game's own music, else the default music: what plays always matches the game on screen.</summary>
         public static void Follow(GameInfo game)
         {
             if (settings == null || !settings.Music) return;
-            var path = GameTrack(game) ?? music?.Path ?? File("Music", () => Synth.Wav(Synth.MusicLoop(), Synth.MusicRate));
+            var path = GameTrack(game) ?? fallback;
             if (music != null && music.Path == path) return;
             if (music != null) music.Dying = true;
             var p = new MediaPlayer { Volume = 0 };
@@ -129,6 +139,50 @@ namespace PlayniteWrapped.UI
                 return Directory.EnumerateFiles(dir).Where(f => Playable.Contains(Path.GetExtension(f).ToLowerInvariant())).OrderBy(f => f).FirstOrDefault();
             }
             catch (Exception) { return null; } // no Playnite API or unreadable folder: fall back to the generated music
+        }
+
+        private static Playnite.SDK.Plugins.Plugin UniPlaySong()
+        {
+            try { return Playnite.SDK.API.Instance.Addons.Plugins.FirstOrDefault(p => p.Id == UniPlaySongId); }
+            catch (Exception) { return null; } // no Playnite API (tests)
+        }
+
+        /// <summary>
+        /// Pauses UniPlaySong's player through its own pause stack, then releases it. Its API is internal:
+        /// reflection, best effort, and a missing member just leaves both musics playing.
+        /// </summary>
+        private static void HoldUniPlaySong(bool hold)
+        {
+            try
+            {
+                var plugin = UniPlaySong();
+                var service = plugin?.GetType().GetField("_playbackService", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(plugin);
+                var method = service?.GetType().GetMethod(hold ? "AddPauseSource" : "RemovePauseSource");
+                if (method == null) return;
+                method.Invoke(service, new[] { Enum.Parse(method.GetParameters()[0].ParameterType, "ThemeOverlay") });
+                holdingUniPlaySong = hold;
+            }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not pause UniPlaySong"); }
+        }
+
+        /// <summary>UniPlaySong's default music (a custom file, else its bundled pick), read from its live settings; null when none.</summary>
+        private static string UniPlaySongDefault()
+        {
+            try
+            {
+                var plugin = UniPlaySong();
+                var s = plugin?.GetType().GetProperty("Settings")?.GetValue(plugin);
+                if (s == null || !(s.GetType().GetProperty("EnableDefaultMusic")?.GetValue(s) is bool on && on)) return null;
+                string Text(string name) => s.GetType().GetProperty(name)?.GetValue(s) as string;
+                var bundled = Text("SelectedBundledPreset");
+                var candidates = new[]
+                {
+                    Text("DefaultMusicPath"),
+                    string.IsNullOrEmpty(bundled) ? null : Path.Combine(Path.GetDirectoryName(plugin.GetType().Assembly.Location), "DefaultMusic", bundled),
+                };
+                return candidates.FirstOrDefault(f => !string.IsNullOrEmpty(f) && Playable.Contains(Path.GetExtension(f).ToLowerInvariant()) && System.IO.File.Exists(f));
+            }
+            catch (Exception) { return null; }
         }
 
         /// <summary>Generated sounds are written once to the temp folder: WPF's player reads files, not memory.</summary>

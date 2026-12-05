@@ -33,6 +33,20 @@ namespace PlayniteWrapped.Tests
             Directory.GetFiles(Folder(), "*.xaml").Where(f => Path.GetFileNameWithoutExtension(f) != "en_US").Select(f => new object[] { Path.GetFileName(f) });
 
         [Theory]
+        [InlineData("de_DE", "de_DE")]
+        [InlineData("fr_CA", "fr_FR")] // same language, other region
+        [InlineData("pt_PT", "pt_BR")]
+        [InlineData("ja_JP", "en_US")] // not translated
+        [InlineData("", "en_US")]
+        public void The_closest_translation_is_used(string asked, string used) =>
+            Assert.Equal(used, PlayniteWrapped.Localization.Loc.Resolve(asked));
+
+        [Fact]
+        public void Every_translation_file_can_be_chosen() =>
+            Assert.Equal(Directory.GetFiles(Folder(), "*.xaml").Select(Path.GetFileNameWithoutExtension).OrderBy(x => x),
+                PlayniteWrapped.Localization.Loc.Languages.OrderBy(x => x));
+
+        [Theory]
         [MemberData(nameof(Languages))]
         public void Translation_only_has_english_keys_with_the_same_placeholders(string file)
         {

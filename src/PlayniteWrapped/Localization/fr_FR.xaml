@@ -216,12 +216,11 @@
     <sys:String x:Key="LOCWrapped_Part_BacklogSlide">Pile de la honte</sys:String>
     <sys:String x:Key="LOCWrapped_Part_AwardsSlide">Trophées</sys:String>
     <sys:String x:Key="LOCWrapped_Part_SummarySlide">Résumé</sys:String>
-    <sys:String x:Key="LOCWrapped_Timeline_Hint">Molette ou glisser pour remonter le temps</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_HeatCell">{0}, {1} h : {2}</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} session</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessions</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} en moyenne</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choisir · Tab semaine, mois ou année · G grille · Entrée lancer · Q quiz · H aide · M musique · E effets</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ choisir · Tab semaine, mois ou année · G grille · Entrée lancer · Q quiz · H aide · T trophées · M musique · E effets</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">Tes années</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Aucune donnée</sys:String>
@@ -323,9 +322,10 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lit les données d'autres extensions Playnite, sans jamais les modifier.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoire. Elle enregistre tes sessions de jeu : c'est la matière de tout le Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facultatif. Ajoute la diapo Succès, le top 5 des succès les plus rares et les trophées liés aux succès.</sys:String>
-    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fait jouer la musique de tes jeux pendant la story.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fait jouer la musique de tes jeux pendant la story, sinon sa musique par défaut ; il se met en pause le temps du Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Installed">Installée</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Absente</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Install">Installer</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Author">Créé par Tisma</sys:String>
     <sys:String x:Key="LOCWrapped_And">et</sys:String>
     <sys:String x:Key="LOCWrapped_Backlog_Because">Car tu as joué à {0}.</sys:String>
@@ -434,4 +434,16 @@
     <sys:String x:Key="LOCWrapped_Sheet_Total">Temps total</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_Added">Ajouté le</sys:String>
     <sys:String x:Key="LOCWrapped_Video_CanClose">Tu peux fermer Wrapped : une notification te préviendra quand la vidéo sera prête.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Title">Les trophées</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Lead">Gagnés selon ta façon de jouer sur la période. Les parts de temps comptent à partir d'1 h de jeu.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Won">gagné ici</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Explorer">Au moins {0} jeux différents sur une semaine, {1} sur un mois, {2} sur une année.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Regular">Au moins {0} jours de jeu d'affilée sur une semaine, {1} sur un mois ou une année.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Video">Vidéo exportée (MP4)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoQuality">Qualité</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoFps">Images par seconde</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoHint">Plus la qualité et le nombre d'images sont élevés, plus l'export est long et le fichier lourd.</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} i/s)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Language">Langue</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">Celle de Playnite</sys:String>
 </ResourceDictionary>

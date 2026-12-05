@@ -216,12 +216,11 @@
     <sys:String x:Key="LOCWrapped_Part_BacklogSlide">Pila della vergogna</sys:String>
     <sys:String x:Key="LOCWrapped_Part_AwardsSlide">Trofei</sys:String>
     <sys:String x:Key="LOCWrapped_Part_SummarySlide">Riepilogo</sys:String>
-    <sys:String x:Key="LOCWrapped_Timeline_Hint">Scorri o trascina per tornare indietro nel tempo</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_HeatCell">{0}, {1}:00 — {2}</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_One">{0} sessione</sys:String>
     <sys:String x:Key="LOCWrapped_SessionsCount_Many">{0} sessioni</sys:String>
     <sys:String x:Key="LOCWrapped_Tip_Average">{0} in media</sys:String>
-    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ scegli · Tab settimana, mese o anno · G griglia · Invio avvia · Q quiz · H aiuto · M musica · E effetti</sys:String>
+    <sys:String x:Key="LOCWrapped_Picker_Keys">← → ↑ ↓ scegli · Tab settimana, mese o anno · G griglia · Invio avvia · Q quiz · H aiuto · T trofei · M musica · E effetti</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Quiz">Quiz</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_Years">I tuoi anni</sys:String>
     <sys:String x:Key="LOCWrapped_Picker_NoData">Nessun dato</sys:String>
@@ -323,9 +322,10 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped legge i dati di altre estensioni di Playnite e non li modifica mai.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obbligatoria. Registra le tue sessioni di gioco: tutto il Wrapped nasce da lì.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facoltativa. Aggiunge la diapositiva degli obiettivi, la top 5 degli obiettivi più rari e i trofei degli obiettivi.</sys:String>
-    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facoltativa. Fa suonare la musica dei tuoi giochi durante la storia.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facoltativa. Fa suonare la musica dei tuoi giochi durante la storia, altrimenti la sua musica predefinita; si mette in pausa mentre il Wrapped è aperto.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Installed">Installata</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Missing">Mancante</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Install">Installa</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Author">Creato da Tisma</sys:String>
     <sys:String x:Key="LOCWrapped_And">e</sys:String>
     <sys:String x:Key="LOCWrapped_Backlog_Because">Perché hai giocato a {0}.</sys:String>
@@ -434,4 +434,16 @@
     <sys:String x:Key="LOCWrapped_Sheet_Total">Tempo totale</sys:String>
     <sys:String x:Key="LOCWrapped_Sheet_Added">Aggiunto il</sys:String>
     <sys:String x:Key="LOCWrapped_Video_CanClose">Puoi chiudere Wrapped: una notifica ti avviserà quando il video sarà pronto.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Title">I trofei</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Lead">Si vincono in base a come giochi nel periodo. Le quote di tempo contano da 1 h di gioco.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Won">vinto qui</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Explorer">Almeno {0} giochi diversi in una settimana, {1} in un mese, {2} in un anno.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Regular">Almeno {0} giorni di gioco di fila in una settimana, {1} in un mese o in un anno.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Video">Video esportato (MP4)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoQuality">Qualità</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoFps">Fotogrammi al secondo</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_VideoHint">Più alte sono qualità e fotogrammi, più lunga è l'esportazione e più pesante il file.</sys:String>
+    <sys:String x:Key="LOCWrapped_Video_Format">MP4 ({0}p, {1} fps)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Language">Lingua</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">Come Playnite</sys:String>
 </ResourceDictionary>

@@ -55,7 +55,7 @@ namespace PlayniteWrapped.UI.Slides
             }
 
             // Time marks under the bars: months for a year, weeks for a month, days for a week.
-            var c = CultureInfo.CurrentCulture;
+            var c = Loc.Culture;
             foreach (var i in AxisDays(r.Period))
             {
                 var day = r.Period.Start.AddDays(i);

@@ -198,7 +198,7 @@ namespace PlayniteWrapped.UI
         /// <summary>How an argument or a choice reads on screen.</summary>
         private string Show(object o)
         {
-            var c = CultureInfo.CurrentCulture;
+            var c = Loc.Culture;
             if (o is Guid) return lib.Find((Guid)o)?.Name ?? "?";
             if (o is QuizHours) return Format.HoursShort(TimeSpan.FromHours(((QuizHours)o).Hours));
             if (o is QuizMonth) return c.TextInfo.ToTitleCase(((QuizMonth)o).Start.ToString("MMMM yyyy", c));
