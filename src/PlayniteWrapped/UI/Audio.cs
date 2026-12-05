@@ -145,7 +145,7 @@ namespace PlayniteWrapped.UI
 
         private static string GameTrack(GameInfo game)
         {
-            if (game == null) return null;
+            if (game == null || settings?.GameMusic == false) return null;
             try
             {
                 var dir = Path.Combine(Playnite.SDK.API.Instance.Paths.ConfigurationPath, "ExtraMetadata", "UniPlaySong", "Games", game.Id.ToString());
@@ -187,6 +187,7 @@ namespace PlayniteWrapped.UI
         /// </summary>
         public static void DownloadMissing(IEnumerable<Guid> ids)
         {
+            if (settings?.GameMusic == false) return;
             try
             {
                 var plugin = UniPlaySong();

@@ -165,6 +165,11 @@
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Ton mois, jeu par jeu</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Ton année, jeu par jeu</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Hint">Molette ou glisser pour remonter le temps</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Lead">Et combien de temps chacun t'a tenu</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Ta semaine, en périodes de jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Ton mois, en périodes de jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Ton année, en périodes de jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Hint">Molette pour parcourir la liste</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Des caps franchis</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">jeu a passé un cap</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">jeux ont passé un cap</sys:String>
@@ -342,6 +347,8 @@
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Effets sonores</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Musique</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Chaque slide joue la musique d'un jeu dont la cover est affichée (le premier d'un classement), venue de l'extension UniPlaySong ; sinon une musique générée par Wrapped. Une slide sans cover garde la musique précédente.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusic">Jouer la musique des jeux (UniPlaySong)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusicHint">Décoché, Wrapped joue seulement sa propre musique et ne demande rien à UniPlaySong.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Télécharger les musiques des jeux du Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">Wrapped demande à UniPlaySong la musique des jeux mis en avant qui n'en ont pas ; il la télécharge en arrière-plan. Il faut qu'UniPlaySong puisse télécharger : yt-dlp et FFmpeg réglés dans ses paramètres.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Couper ou remettre les effets sonores (E)</sys:String>

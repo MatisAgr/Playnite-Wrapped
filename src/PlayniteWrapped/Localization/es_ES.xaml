@@ -165,6 +165,11 @@
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Tu mes, juego a juego</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Tu año, juego a juego</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Hint">Desplaza o arrastra para viajar al pasado</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Lead">Y cuánto tiempo te atrapó cada uno</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Tu semana, en periodos de juego</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Tu mes, en periodos de juego</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Tu año, en periodos de juego</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Hint">Rueda del ratón para recorrer la lista</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Hitos alcanzados</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">juego superó un hito</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">juegos superaron un hito</sys:String>
@@ -342,6 +347,8 @@
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Efectos de sonido</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Música</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Cada diapositiva pone la música de un juego cuya portada se ve (el primero de una clasificación), de la extensión UniPlaySong; si no, una música generada por Wrapped. Una diapositiva sin portada mantiene la música anterior.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusic">Reproducir la música de los juegos (UniPlaySong)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusicHint">Sin marcar, Wrapped solo reproduce su propia música y no pide nada a UniPlaySong.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Descargar la música de los juegos del Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">Wrapped pide a UniPlaySong la música de los juegos destacados que no la tienen; la descarga en segundo plano. UniPlaySong debe poder descargar: yt-dlp y FFmpeg configurados en sus ajustes.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Activar o desactivar los efectos de sonido (E)</sys:String>

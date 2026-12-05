@@ -196,7 +196,7 @@ namespace PlayniteWrapped.UI
         private static ISlide[] NewSlides() => new ISlide[]
         {
             new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(), new MarathonSlide(), new MarathonTop5Slide(),
-            new TimelineSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
+            new TimelineSlide(), new GanttSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
             new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
             new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
         };

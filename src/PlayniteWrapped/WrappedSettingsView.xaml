@@ -32,10 +32,16 @@
             <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" IsSnapToTickEnabled="True" TickFrequency="5" MaxWidth="320" HorizontalAlignment="Left" Width="320" />
         </DockPanel>
         <TextBlock Text="{DynamicResource LOCWrapped_Settings_MusicHint}" Margin="24,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
-        <CheckBox IsChecked="{Binding AutoDownloadMusic}" Content="{DynamicResource LOCWrapped_Settings_AutoDownload}" Margin="24,12,0,4" IsEnabled="{Binding IsChecked, ElementName=MusicOn}" />
-        <TextBlock Text="{DynamicResource LOCWrapped_Settings_AutoDownloadHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
-        <CheckBox IsChecked="{Binding TemporaryMusic}" Content="{DynamicResource LOCWrapped_Settings_TemporaryMusic}" Margin="24,12,0,4" IsEnabled="{Binding IsChecked, ElementName=MusicOn}" />
-        <TextBlock Text="{DynamicResource LOCWrapped_Settings_TemporaryMusicHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+        <StackPanel IsEnabled="{Binding IsChecked, ElementName=MusicOn}">
+            <CheckBox x:Name="GameMusicOn" IsChecked="{Binding GameMusic}" Content="{DynamicResource LOCWrapped_Settings_GameMusic}" Margin="24,12,0,4" />
+            <TextBlock Text="{DynamicResource LOCWrapped_Settings_GameMusicHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+            <StackPanel IsEnabled="{Binding IsChecked, ElementName=GameMusicOn}">
+                <CheckBox IsChecked="{Binding AutoDownloadMusic}" Content="{DynamicResource LOCWrapped_Settings_AutoDownload}" Margin="24,12,0,4" />
+                <TextBlock Text="{DynamicResource LOCWrapped_Settings_AutoDownloadHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+                <CheckBox IsChecked="{Binding TemporaryMusic}" Content="{DynamicResource LOCWrapped_Settings_TemporaryMusic}" Margin="24,12,0,4" />
+                <TextBlock Text="{DynamicResource LOCWrapped_Settings_TemporaryMusicHint}" Margin="48,0,0,0" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
         <TextBlock Text="{DynamicResource LOCWrapped_Settings_Video}" Margin="0,24,0,8" />
         <StackPanel Orientation="Horizontal" Margin="24,0,0,6">
             <TextBlock Text="{DynamicResource LOCWrapped_Settings_VideoQuality}" VerticalAlignment="Center" Width="160" />

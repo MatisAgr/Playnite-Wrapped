@@ -165,6 +165,11 @@
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Il tuo mese, gioco per gioco</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Il tuo anno, gioco per gioco</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Hint">Scorri o trascina per tornare indietro nel tempo</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Lead">E per quanto tempo ognuno ti ha tenuto</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Week">La tua settimana, in periodi di gioco</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Il tuo mese, in periodi di gioco</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Il tuo anno, in periodi di gioco</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Hint">Rotellina per scorrere l'elenco</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Traguardi raggiunti</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">gioco ha superato un traguardo</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">giochi hanno superato un traguardo</sys:String>
@@ -342,6 +347,8 @@
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Effetti sonori</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Musica</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Ogni slide suona la musica di un gioco di cui si vede la copertina (il primo di una classifica), dall'estensione UniPlaySong; altrimenti una musica generata da Wrapped. Una slide senza copertina tiene la musica precedente.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusic">Riproduci la musica dei giochi (UniPlaySong)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusicHint">Se deselezionato, Wrapped riproduce solo la propria musica e non chiede nulla a UniPlaySong.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Scarica la musica dei giochi del Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">Wrapped chiede a UniPlaySong la musica dei giochi in evidenza che non ne hanno; la scarica in background. UniPlaySong deve poter scaricare: yt-dlp e FFmpeg impostati nelle sue impostazioni.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Attiva o disattiva gli effetti sonori (E)</sys:String>

@@ -38,6 +38,14 @@ namespace PlayniteWrapped.Stats
     {
         public Guid GameId { get; set; }
         public DateTime FirstLocal { get; set; }
+        /// <summary>When the game was played, sessions close together merged: the bars of the Gantt slide.</summary>
+        public IReadOnlyList<PlaySpan> Spans { get; set; } = Array.Empty<PlaySpan>();
+    }
+
+    public sealed class PlaySpan
+    {
+        public DateTime Start { get; set; }
+        public DateTime End { get; set; }
     }
 
     public sealed class RecommendationItem

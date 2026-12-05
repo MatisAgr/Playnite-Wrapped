@@ -30,8 +30,27 @@ namespace PlayniteWrapped.Stats
             Comebacks(r, mine, lib);
             Generation(r, inPeriod, lib);
             r.Timeline = inPeriod.Where(s => lib.Find(s.GameId) != null).GroupBy(s => s.GameId)
-                .Select(g => new TimelineEntry { GameId = g.Key, FirstLocal = g.Min(s => s.StartLocal) })
+                .Select(g => new TimelineEntry { GameId = g.Key, FirstLocal = g.Min(s => s.StartLocal), Spans = Spans(g, r.Period) })
                 .OrderBy(t => t.FirstLocal).ToList();
+        }
+
+        /// <summary>
+        /// A game's sessions as bars: sessions closer than a gap that grows with the period merge, so a year shows
+        /// "played through March" rather than forty slivers. Clipped to the period's end.
+        /// </summary>
+        private static List<PlaySpan> Spans(IEnumerable<Session> sessions, Period p)
+        {
+            var gap = p.Kind == PeriodKind.Week ? TimeSpan.FromHours(3) : p.Kind == PeriodKind.Month ? TimeSpan.FromDays(1) : TimeSpan.FromDays(7);
+            var spans = new List<PlaySpan>();
+            foreach (var s in sessions.OrderBy(s => s.StartLocal))
+            {
+                var end = s.StartLocal.AddSeconds(s.Seconds);
+                if (end > p.End) end = p.End;
+                var last = spans.LastOrDefault();
+                if (last != null && s.StartLocal - last.End < gap) { if (end > last.End) last.End = end; }
+                else spans.Add(new PlaySpan { Start = s.StartLocal, End = end });
+            }
+            return spans;
         }
 
         private static void BacklogAndRecommendation(WrappedReport r, LibraryView lib, Func<Guid, bool> visible, Dictionary<Guid, double> everSec, string laterTag)

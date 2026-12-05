@@ -27,6 +27,10 @@ namespace PlayniteWrapped.UI.Slides
         private readonly List<KeyValuePair<double, GameInfo>> passes = new List<KeyValuePair<double, GameInfo>>(); // when the playhead reaches each game
         private readonly System.Windows.Threading.DispatcherTimer follow = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         private GameInfo passed;
+        private double passedAt;
+        private int front;
+        /// <summary>The least time a backdrop stays: a library played everywhere would otherwise flash a new one every few frames.</summary>
+        private const double BackdropMs = 1500;
 
         /// <summary>Hovering plays a game only once the frieze stops moving: while it scrolls, the covers slide under a still mouse.</summary>
         private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
@@ -39,7 +43,7 @@ namespace PlayniteWrapped.UI.Slides
 
         public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;
 
-        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 1500);
+        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 3000); // time to hover or drag once it stops
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
@@ -79,7 +83,11 @@ namespace PlayniteWrapped.UI.Slides
                 // A cover opens its sheet; the track is dragged from between the covers.
                 var game = lib.Find(e.GameId);
                 var cover = CoverTile(game, CoverW, 8);
-                cover.MouseEnter += (_, __) => { if (HoverReady) Spotlight(game); };
+                cover.MouseEnter += (_, __) =>
+                {
+                    Panel.SetZIndex(cover, ++front); // lanes can overlap: the hovered cover comes on top
+                    if (HoverReady) { follow.Stop(); Spotlight(game); }
+                };
                 cover.ToolTip = $"{lib.Find(e.GameId)?.Name}\n{Format.Day(e.FirstLocal)}";
                 Place(cover, left, Lanes[lane]);
                 var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White };
@@ -120,10 +128,12 @@ namespace PlayniteWrapped.UI.Slides
         private void FollowPlayhead()
         {
             var now = clock.Elapsed.TotalMilliseconds;
-            if (exploring || now > StartMs + ScrollMs) { follow.Stop(); return; }
+            if (exploring) { follow.Stop(); return; }
             var g = passes.Where(p => p.Key <= now).OrderBy(p => p.Key).LastOrDefault().Value;
-            if (g == null || g == passed) return;
+            if (g == null || g == passed) { if (now > StartMs + ScrollMs) follow.Stop(); return; }
+            if (passed != null && now - passedAt < BackdropMs) return; // the last game still shows once the wait is over
             passed = g;
+            passedAt = now;
             Spotlight(g, music: false);
         }
 

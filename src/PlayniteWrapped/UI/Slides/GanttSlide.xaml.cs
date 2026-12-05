@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using PlayniteWrapped.Data;
+using PlayniteWrapped.Localization;
+using PlayniteWrapped.Stats;
+
+namespace PlayniteWrapped.UI.Slides
+{
+    /// <summary>
+    /// After the timeline, when each game was played: one row per game, bars for its play periods. The playhead of the
+    /// timeline sweeps the period again and uncovers the bars; a list longer than the chart scrolls down with it.
+    /// </summary>
+    public partial class GanttSlide : SlideBase
+    {
+        private const double X0 = 560, X1 = 1770, ChartTop = 330, ViewH = 690, RowH = 60, BarH = 22, MinBar = 10, StartMs = 600, ScrollMs = 9000;
+        private const int MaxGames = 40;
+
+        private readonly List<KeyValuePair<UIElement, double>> pops = new List<KeyValuePair<UIElement, double>>();
+        private readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
+        private readonly TranslateTransform scroll = new TranslateTransform(), head = new TranslateTransform();
+        private readonly RectangleGeometry uncovered = new RectangleGeometry();
+        private double shift, targetY, contentH;
+        private bool exploring;
+
+        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
+
+        public GanttSlide() { InitializeComponent(); }
+
+        public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;
+
+        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 3000);
+
+        public override void Bind(WrappedReport r, LibraryView lib)
+        {
+            var p = r.Period;
+            Lead.Text = Loc.Get("LOCWrapped_Gantt_Lead");
+            Title.Text = Format.ByKind("LOCWrapped_Gantt_Title", p.Kind);
+            Hint.Text = Loc.Get("LOCWrapped_Gantt_Hint");
+            Rows.RenderTransform = scroll;
+            Playhead.RenderTransform = head;
+            Func<DateTime, double> x = t => X0 + (t - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds * (X1 - X0);
+
+            for (var d = p.Start; d < p.End; d = d.AddDays(1))
+            {
+                var label = p.Kind == PeriodKind.Week ? d.ToString("ddd d", Loc.Culture)
+                    : p.Kind == PeriodKind.Month ? (d.Day == 1 || d.Day % 5 == 0 ? d.Day.ToString() : null)
+                    : d.Day == 1 ? d.ToString("MMM", Loc.Culture) : null;
+                if (label == null) continue;
+                var line = new Rectangle { Width = 1, Height = ViewH, Fill = Brushes.White, Opacity = 0.12 };
+                Canvas.SetLeft(line, x(d));
+                Canvas.SetTop(line, ChartTop);
+                Axis.Children.Add(line);
+                var t = Text(label, "Lead", 20);
+                t.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+                Canvas.SetLeft(t, x(d) + 6);
+                Canvas.SetTop(t, ChartTop - 34);
+                Axis.Children.Add(t);
+            }
+
+            var keep = new HashSet<Guid>(r.PlayedGames.Take(MaxGames));
+            var entries = r.Timeline.Where(e => keep.Contains(e.GameId)).ToList();
+            Featured = Music = lib.Find(r.PlayedGames[0]);
+            var bars = new GeometryGroup();
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var e = entries[i];
+                var top = i * RowH;
+                if (i % 2 == 0)
+                {
+                    var band = new Rectangle { Width = X1 - 150 + 20, Height = RowH, Fill = Brushes.White, Opacity = 0.04, RadiusX = 8, RadiusY = 8 };
+                    Canvas.SetLeft(band, 140);
+                    Canvas.SetTop(band, top);
+                    Rows.Children.Insert(0, band);
+                }
+                var game = lib.Find(e.GameId);
+                var cover = CoverTile(game, 39, 6);
+                cover.MouseEnter += (_, __) => { if (HoverReady) Spotlight(game); };
+                Canvas.SetLeft(cover, 150);
+                Canvas.SetTop(cover, top + 4);
+                var name = Text(game?.Name ?? "", "Lead", 24);
+                name.Width = X0 - 230;
+                name.TextWrapping = TextWrapping.NoWrap; // the Lead style wraps; a row holds one line
+                name.ToolTip = game?.Name;
+                Canvas.SetLeft(name, 205);
+                Canvas.SetTop(name, top + (RowH - 30) / 2);
+                Rows.Children.Add(cover);
+                Rows.Children.Add(name);
+                var at = StartMs + ScrollMs * (x(e.FirstLocal) - X0) / (X1 - X0);
+                pops.Add(new KeyValuePair<UIElement, double>(cover, at));
+                pops.Add(new KeyValuePair<UIElement, double>(name, at));
+                foreach (var s in e.Spans)
+                {
+                    var w = Math.Max(MinBar, x(s.End) - x(s.Start));
+                    bars.Children.Add(new RectangleGeometry(new Rect(x(s.Start), top + (RowH - BarH) / 2, w, BarH), Math.Min(w, BarH) / 2, Math.Min(w, BarH) / 2));
+                }
+            }
+            bars.Freeze();
+            var path = new Path { Data = bars, Opacity = 0.9 };
+            path.SetResourceReference(Shape.FillProperty, "Paper");
+            Bars.Children.Add(path);
+            // One clip grows behind the playhead: a single animation uncovers every bar, however many there are.
+            contentH = entries.Count * RowH;
+            Bars.Clip = uncovered;
+            shift = Math.Max(0, contentH - ViewH);
+        }
+
+        public override void PlayIn()
+        {
+            exploring = false;
+            clock.Restart();
+            Anim.FadeUp(Lead, 0);
+            Anim.FadeUp(Title, 100);
+            Playhead.Restart(OpacityProperty, Anim.To(0, 0.85, 300, StartMs - 300));
+            head.Restart(TranslateTransform.XProperty, Anim.To(X0, X1, ScrollMs, StartMs, Anim.Linear));
+            uncovered.Restart(RectangleGeometry.RectProperty, new RectAnimation(new Rect(0, 0, X0, contentH), new Rect(0, 0, X1 + MinBar, contentH),
+                TimeSpan.FromMilliseconds(ScrollMs)) { BeginTime = TimeSpan.FromMilliseconds(StartMs), EasingFunction = Anim.Linear });
+            scroll.Restart(TranslateTransform.YProperty, Anim.To(0, -shift, ScrollMs, StartMs, Anim.Linear));
+            targetY = -shift;
+            foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
+            Hint.Opacity = 0;
+            if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + ScrollMs, Anim.Soft));
+        }
+
+        /// <summary>First wheel: the list stops scrolling on its own, every bar shows, and the story pauses.</summary>
+        private void Explore()
+        {
+            if (exploring) return;
+            exploring = true;
+            var y = scroll.Y;
+            scroll.BeginAnimation(TranslateTransform.YProperty, null);
+            scroll.Y = targetY = y;
+            uncovered.Restart(RectangleGeometry.RectProperty, new RectAnimation(new Rect(0, 0, X1 + MinBar, contentH), TimeSpan.FromMilliseconds(400)));
+            Playhead.Restart(OpacityProperty, Anim.To(Playhead.Opacity, 0, 400, 0, Anim.Soft));
+            var now = clock.Elapsed.TotalMilliseconds;
+            foreach (var kv in pops) if (kv.Value > now) Anim.Reveal(kv.Key, 0, 0.8, 400);
+            Hint.Restart(OpacityProperty, Anim.To(Hint.Opacity, 0, 300, 0, Anim.Soft));
+            RequestPause();
+        }
+
+        protected override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            if (shift <= 0) return;
+            Explore();
+            targetY = Math.Max(-shift, Math.Min(0, targetY + e.Delta * 1.5));
+            scroll.Restart(TranslateTransform.YProperty, Anim.To(scroll.Y, targetY, 300));
+            e.Handled = true;
+        }
+    }
+}

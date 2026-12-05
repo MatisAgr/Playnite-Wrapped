@@ -165,6 +165,11 @@
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Seu mês, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Seu ano, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Hint">Role ou arraste para voltar no tempo</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Lead">E por quanto tempo cada um te prendeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Sua semana, em períodos de jogo</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Seu mês, em períodos de jogo</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Seu ano, em períodos de jogo</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Hint">Role a roda do mouse para percorrer a lista</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Marcos alcançados</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">jogo passou de um marco</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">jogos passaram de um marco</sys:String>
@@ -342,6 +347,8 @@
     <sys:String x:Key="LOCWrapped_Settings_SoundEffects">Efeitos sonoros</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Music">Música</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_MusicHint">Cada slide toca a música de um jogo cuja capa aparece (o primeiro de um ranking), da extensão UniPlaySong; senão uma música gerada pelo Wrapped. Um slide sem capa mantém a música anterior.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusic">Tocar a música dos jogos (UniPlaySong)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameMusicHint">Desmarcado, o Wrapped toca só a própria música e não pede nada ao UniPlaySong.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownload">Baixar as músicas dos jogos do Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_AutoDownloadHint">O Wrapped pede ao UniPlaySong a música dos jogos em destaque que não têm; ele baixa em segundo plano. O UniPlaySong precisa conseguir baixar: yt-dlp e FFmpeg configurados nas configurações dele.</sys:String>
     <sys:String x:Key="LOCWrapped_Effects_Tip">Ligar ou desligar os efeitos sonoros (E)</sys:String>

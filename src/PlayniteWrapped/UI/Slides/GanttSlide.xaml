@@ -1,0 +1,23 @@
+<local:SlideBase x:Class="PlayniteWrapped.UI.Slides.GanttSlide"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:local="clr-namespace:PlayniteWrapped.UI.Slides">
+    <Viewbox Stretch="Uniform">
+        <Grid x:Name="Stage" Width="1920" Height="1080" ClipToBounds="True" Background="Transparent">
+            <StackPanel Margin="150,110,150,0" VerticalAlignment="Top">
+                <TextBlock x:Name="Lead" Style="{DynamicResource Lead}" FontSize="36" />
+                <TextBlock x:Name="Title" Style="{DynamicResource Headline}" FontSize="88" LineHeight="92" />
+            </StackPanel>
+            <!-- Still: the time axis and its grid. Scrolling: the rows, clipped to the chart. -->
+            <Canvas x:Name="Axis" />
+            <Border x:Name="Chart" VerticalAlignment="Top" Margin="0,330,0,0" Height="690" ClipToBounds="True">
+                <Canvas x:Name="Rows">
+                    <Canvas x:Name="Bars" />
+                </Canvas>
+            </Border>
+            <TextBlock x:Name="Hint" Style="{DynamicResource Small}" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="150,0,0,20" Opacity="0" />
+            <Border x:Name="Playhead" Width="4" Height="720" CornerRadius="2" Background="{DynamicResource Paper}"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-2,315,0,0" Opacity="0" />
+        </Grid>
+    </Viewbox>
+</local:SlideBase>
