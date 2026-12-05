@@ -28,3 +28,21 @@ namespace PlayniteWrapped.Tests
         }
     }
 }
+
+namespace PlayniteWrapped.Tests
+{
+    public class TemporaryMusicTests
+    {
+        [Fact]
+        public void Expired_OnlyDownloadsOlderThanThreeDays()
+        {
+            var now = new System.DateTime(2026, 12, 5, 12, 0, 0, System.DateTimeKind.Utc);
+            var downloads = new System.Collections.Generic.Dictionary<string, System.DateTime>
+            {
+                ["old"] = now.AddDays(-3).AddMinutes(-1),
+                ["fresh"] = now.AddDays(-2),
+            };
+            Assert.Equal(new[] { "old" }, PlayniteWrapped.UI.Audio.Expired(downloads, now));
+        }
+    }
+}

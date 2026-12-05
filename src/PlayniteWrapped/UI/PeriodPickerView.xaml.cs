@@ -67,8 +67,15 @@ namespace PlayniteWrapped.UI
                 // First launch: point at the help until it has been opened once.
                 HelpHint.Text = Loc.Get("LOCWrapped_Help_Hint");
                 HelpHint.Visibility = Visibility.Visible;
-                HelpButton.Restart(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(800))
-                    { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever, EasingFunction = Anim.Soft });
+                Pulse(HelpButton);
+            }
+            SettingsButton.ToolTip = Loc.Get("LOCWrapped_Settings_Open");
+            if (!settings.SettingsSeen)
+            {
+                // First launch too: Wrapped's settings are a click away, not only in Playnite's add-ons menu.
+                SettingsHint.Text = Loc.Get("LOCWrapped_Settings_Hint");
+                SettingsHint.Visibility = Visibility.Visible;
+                Pulse(SettingsButton);
             }
             Keys.Text = Loc.Get("LOCWrapped_Picker_Keys");
             Hint.Text = snap.HasAchievements ? "" : Loc.Get("LOCWrapped_AchievementsHint");
@@ -294,6 +301,22 @@ namespace PlayniteWrapped.UI
         public bool HelpOpen => HelpLayer.Visibility == Visibility.Visible;
 
         private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+        private static void Pulse(Button b) => b.Restart(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(800))
+            { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever, EasingFunction = Anim.Soft });
+
+        private void Settings_Click(object sender, RoutedEventArgs e)
+        {
+            if (!settings.SettingsSeen)
+            {
+                settings.SettingsSeen = true;
+                settings.Plugin?.SavePluginSettings(settings);
+                SettingsHint.Visibility = Visibility.Collapsed;
+                SettingsButton.Restart(OpacityProperty, Anim.To(SettingsButton.Opacity, 1, 200, 0, Anim.Soft));
+            }
+            try { Playnite.SDK.API.Instance.MainView.OpenPluginSettings(WrappedPlugin.PluginId); }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not open its settings"); }
+        }
 
         private void ShowHelp()
         {

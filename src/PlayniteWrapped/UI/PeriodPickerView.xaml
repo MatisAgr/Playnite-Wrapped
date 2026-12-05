@@ -44,6 +44,10 @@
             </StackPanel>
             <!-- Under "?": the window's music and effects buttons sit to its left. -->
             <Button x:Name="TrophiesButton" Style="{StaticResource Pill}" Width="64" Height="64" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,124,60,0" Click="Trophies_Click" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,204,60,0">
+                <TextBlock x:Name="SettingsHint" Style="{StaticResource Lead}" FontSize="24" VerticalAlignment="Center" Margin="0,0,18,0" Visibility="Collapsed" />
+                <Button x:Name="SettingsButton" Style="{StaticResource Pill}" Width="64" Height="64" Padding="0" FontFamily="{DynamicResource IconFont}" FontSize="24" Content="&#xE713;" Click="Settings_Click" />
+            </StackPanel>
 
             <!-- Help (which extensions make Wrapped complete, and who made it) or the list of trophies. -->
             <Grid x:Name="HelpLayer" Background="#B3000000" Visibility="Collapsed" MouseLeftButtonUp="HelpLayer_MouseUp">

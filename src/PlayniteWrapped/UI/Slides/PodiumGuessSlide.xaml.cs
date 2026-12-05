@@ -70,7 +70,7 @@ namespace PlayniteWrapped.UI.Slides
                 caption.Margin = new Thickness(0, 18, 0, 0);
                 var root = new StackPanel { Width = CoverW, Margin = new Thickness(0, 0, 32, 0), Children = { frame, caption } };
                 var c = new Choice { Id = id, Root = root, Badge = badge, BadgeText = badgeText, Caption = caption };
-                frame.MouseEnter += (_, __) => PlayMusicOf(game);
+                Spotlights(frame, game);
                 frame.MouseLeftButtonDown += (_, e) => { if (!answered) e.Handled = true; };
                 frame.MouseLeftButtonUp += (_, e) => { if (answered) return; e.Handled = true; Toggle(c); };
                 choices.Add(c);

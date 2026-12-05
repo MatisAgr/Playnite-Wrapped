@@ -164,6 +164,7 @@
     <sys:String x:Key="LOCWrapped_Timeline_Title_Week">Sua semana, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Seu mês, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Seu ano, jogo a jogo</sys:String>
+    <sys:String x:Key="LOCWrapped_Timeline_Hint">Role ou arraste para voltar no tempo</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Lead">Marcos alcançados</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_One">jogo passou de um marco</sys:String>
     <sys:String x:Key="LOCWrapped_Milestones_Unit_Many">jogos passaram de um marco</sys:String>
@@ -346,7 +347,7 @@
     <sys:String x:Key="LOCWrapped_Effects_Tip">Ligar ou desligar os efeitos sonoros (E)</sys:String>
     <sys:String x:Key="LOCWrapped_Music_Tip">Ligar ou desligar a música (M)</sys:String>
     <sys:String x:Key="LOCWrapped_Music_NowPlaying">Tocando agora: {0}</sys:String>
-    <sys:String x:Key="LOCWrapped_Music_Generated">Tocando agora: a música do Wrapped (sem música do UniPlaySong para este jogo)</sys:String>
+    <sys:String x:Key="LOCWrapped_Music_Generated">Tocando agora: a música do Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Wide">Horizontal</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Tall">Vertical</sys:String>
     <sys:String x:Key="LOCWrapped_LaterTag">Wrapped: para depois</sys:String>
@@ -454,4 +455,8 @@
     <sys:String x:Key="LOCWrapped_Settings_LanguageAuto">O mesmo do Playnite</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeen">Marcar todos os períodos como não vistos</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_ResetSeenHint">As capas do seletor voltam a "?" até você assistir cada Wrapped até o fim. Aplicado ao salvar.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Open">Configurações do Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Hint">Música, idioma, vídeo: aqui</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_TemporaryMusic">Apagar após 3 dias as músicas baixadas para o Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_TemporaryMusicHint">Uma faixa tem cerca de 6 MB. Só as que o Wrapped pediu ao UniPlaySong são apagadas (ao iniciar o Playnite); elas voltam no próximo Wrapped.</sys:String>
 </ResourceDictionary>

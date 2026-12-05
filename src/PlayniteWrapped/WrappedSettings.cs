@@ -13,9 +13,9 @@ namespace PlayniteWrapped
         public bool NotifyNewPeriod { get; set; } = true;
         public bool AutoAdvance { get; set; } = true;
         public bool SoundEffects { get; set; } = true;
-        public int EffectsVolume { get; set; } = 50;
+        public int EffectsVolume { get; set; } = 70;
         public bool Music { get; set; } = true;
-        public int MusicVolume { get; set; } = 35;
+        public int MusicVolume { get; set; } = 60;
         /// <summary>The two buttons at the top right of the Wrapped window, remembered between sessions.</summary>
         public bool EffectsMuted { get; set; }
         public bool MusicMuted { get; set; }
@@ -25,6 +25,11 @@ namespace PlayniteWrapped
         /// <summary>Periods watched up to the summary (Period.ToString()); the picker shows their podium.</summary>
         public List<string> SeenPeriods { get; set; } = new List<string>();
         public bool HelpSeen { get; set; }
+        public bool SettingsSeen { get; set; }
+        /// <summary>Music Wrapped asked UniPlaySong to download older than 3 days is deleted.</summary>
+        public bool TemporaryMusic { get; set; }
+        /// <summary>Game id → when Wrapped asked UniPlaySong for its music (UTC).</summary>
+        public Dictionary<string, DateTime> MusicDownloads { get; set; } = new Dictionary<string, DateTime>();
         /// <summary>MP4 export: 720, 1080, 1440 or 2160 lines, at 24, 30 or 60 frames a second.</summary>
         public int VideoHeight { get; set; } = 1080;
         public int VideoFps { get; set; } = 30;
@@ -59,6 +64,7 @@ namespace PlayniteWrapped
             VideoHeight = editing.VideoHeight;
             VideoFps = editing.VideoFps;
             AutoDownloadMusic = editing.AutoDownloadMusic;
+            TemporaryMusic = editing.TemporaryMusic;
             SeenPeriods = editing.SeenPeriods;
             Language = editing.Language; // puts the previous language back
         }

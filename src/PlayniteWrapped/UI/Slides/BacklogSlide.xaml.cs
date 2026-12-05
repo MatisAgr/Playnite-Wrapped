@@ -65,7 +65,7 @@ namespace PlayniteWrapped.UI.Slides
             var pick = lib.Find(idea.GameId);
             TryCover.Background = ArtCache.CoverBrush(pick);
             Music = pick;
-            PlayMusicOf(pick);
+            Spotlight(pick);
             TryName.Text = pick.Name;
             var because = idea.Because.Select(id => lib.Find(id)?.Name).Where(n => n != null).ToList();
             TryWhy.Text = because.Count == 0 ? "" : Loc.Format("LOCWrapped_Backlog_Because", string.Join(" " + Loc.Get("LOCWrapped_And") + " ", because));

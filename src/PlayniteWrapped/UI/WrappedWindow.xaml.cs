@@ -51,11 +51,8 @@ namespace PlayniteWrapped.UI
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
             EffectsButton.ToolTip = Loc.Get("LOCWrapped_Effects_Tip");
-            var musicTip = new TextBlock();
-            MusicButton.ToolTip = musicTip;
-            // On entering, not ToolTipOpening: that one did not fire again once the story ran, leaving a stale title.
-            MusicButton.MouseEnter += (_, __) => musicTip.Text = Loc.Get("LOCWrapped_Music_Tip") + "\n\n"
-                + (Audio.NowPlaying is string now ? Loc.Format("LOCWrapped_Music_NowPlaying", now) : Loc.Get("LOCWrapped_Music_Generated"));
+            MusicButton.MouseEnter += (_, __) => ShowMusicBubble(true);
+            MusicButton.MouseLeave += (_, __) => ShowMusicBubble(false);
             ShowSound();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
@@ -211,7 +208,13 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
-                s.MusicRequested += g => { if (InStory && slides[deck.Current] == slide) Audio.Follow(g); };
+                s.Spotlighted += g =>
+                {
+                    if (!InStory || slides[deck.Current] != slide) return;
+                    Backdrop.Show(g);
+                    Audio.Follow(g);
+                    if (settings.Music && settings.AutoDownloadMusic) Audio.DownloadMissing(new[] { g.Id }); // plays from the next hover once downloaded
+                };
                 if (s is SummarySlide summary)
                 {
                     summary.VideoRequested += ExportVideo;
@@ -494,6 +497,21 @@ namespace PlayniteWrapped.UI
         {
             settings.Plugin?.SavePluginSettings(settings);
             ShowSound();
+        }
+
+        /// <summary>The bubble beside the music button: what plays, read when the mouse arrives so it is never stale.</summary>
+        private void ShowMusicBubble(bool show)
+        {
+            if (show)
+            {
+                var game = Audio.PlayingGame;
+                MusicGame.Text = game != null ? Loc.Format("LOCWrapped_Music_NowPlaying", game) : Loc.Get("LOCWrapped_Music_Generated");
+                MusicTrack.Text = Audio.PlayingTrack ?? "";
+                MusicTrack.Visibility = game != null ? Visibility.Visible : Visibility.Collapsed;
+                MusicHint.Text = Loc.Get("LOCWrapped_Music_Tip");
+                ((TranslateTransform)MusicBubble.RenderTransform).Restart(TranslateTransform.XProperty, Anim.To(18, 0, 280, 0, Anim.Out));
+            }
+            MusicBubble.Restart(OpacityProperty, Anim.To(MusicBubble.Opacity, show ? 1 : 0, show ? 220 : 160, 0, Anim.Soft));
         }
 
         // The music note has no "off" glyph in Segoe: a muted note is dimmed instead.

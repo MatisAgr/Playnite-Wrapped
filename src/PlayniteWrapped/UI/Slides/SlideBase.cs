@@ -21,9 +21,12 @@ namespace PlayniteWrapped.UI.Slides
         public GameInfo Music { get => music ?? Shown.FirstOrDefault(); protected set => music = value; }
         private GameInfo music;
 
-        /// <summary>Asks the window to play a game's music now (the podium's hovered cover).</summary>
-        public event Action<GameInfo> MusicRequested;
-        protected void PlayMusicOf(GameInfo g) => MusicRequested?.Invoke(g);
+        /// <summary>Asks the window to put a game in the spotlight now: its music and its artwork behind the slide.</summary>
+        public event Action<GameInfo> Spotlighted;
+        protected void Spotlight(GameInfo g) { if (g != null) Spotlighted?.Invoke(g); }
+
+        /// <summary>Hovering the element spotlights the game.</summary>
+        protected T Spotlights<T>(T element, GameInfo g) where T : UIElement { element.MouseEnter += (_, __) => Spotlight(g); return element; }
 
         /// <summary>Records a cover drawn without <see cref="Opens"/>.</summary>
         protected void Shows(GameInfo g) { if (g != null && !Shown.Contains(g)) Shown.Add(g); }

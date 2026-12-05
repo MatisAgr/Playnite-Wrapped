@@ -88,7 +88,7 @@ namespace PlayniteWrapped.UI
         private static void PlayNow(Sfx kind)
         {
             if (settings == null) return;
-            var p = new MediaPlayer { Volume = settings.EffectsVolume / 100.0 };
+            var p = new MediaPlayer { Volume = Level(settings.EffectsVolume) };
             p.MediaEnded += (_, __) => { p.Close(); effects.Remove(p); };
             p.MediaFailed += (_, __) => effects.Remove(p);
             effects.Add(p);
@@ -116,7 +116,11 @@ namespace PlayniteWrapped.UI
         public static void Keep() { if (music == null) Follow(null); }
 
         /// <summary>What plays, for the music button's tooltip: the game and its track's file name; null for the generated music.</summary>
-        public static string NowPlaying => music?.Game == null ? null : music.Game + "\n" + Path.GetFileNameWithoutExtension(music.Path);
+        public static string PlayingGame => music?.Game;
+        public static string PlayingTrack => music?.Game == null ? null : Path.GetFileNameWithoutExtension(music.Path);
+
+        /// <summary>A slider's percent as the player's volume, squared: the ear hears loudness logarithmically, so a straight percent barely changes anything until near zero.</summary>
+        public static double Level(int percent) => Math.Pow(Math.Max(0, Math.Min(100, percent)) / 100.0, 2);
 
         /// <summary>Lowers the music while the story is paused.</summary>
         public static void Duck(bool on) => ducked = on;
@@ -125,7 +129,7 @@ namespace PlayniteWrapped.UI
         {
             if (settings == null) return;
             // Muted music keeps playing silently, so unmuting picks it up where it is.
-            var target = settings.MusicMuted ? 0 : settings.MusicVolume / 100.0 * (ducked ? DuckLevel : 1);
+            var target = settings.MusicMuted ? 0 : Level(settings.MusicVolume) * (ducked ? DuckLevel : 1);
             var step = 0.04 / FadeSeconds;
             foreach (var t in tracks.ToList())
             {
@@ -193,6 +197,12 @@ namespace PlayniteWrapped.UI
                 var games = ids.Where(requested.Add).Select(id => Playnite.SDK.API.Instance.Database.Games.Get(id))
                     .Where(g => g != null && !(bool)hasMusic.Invoke(files, new object[] { g })).ToList();
                 if (games.Count == 0) return;
+                if (settings != null)
+                {
+                    // Remembered so the temporary-music setting deletes only what Wrapped asked for.
+                    foreach (var g in games) settings.MusicDownloads[g.Id.ToString()] = DateTime.UtcNow;
+                    settings.Plugin?.SavePluginSettings(settings);
+                }
                 // Off the UI thread: called from it, UniPlaySong's method waits on work that needs that same thread and Playnite freezes.
                 Task.Run(() => download.Invoke(service, new object[] { games }) as Task).ContinueWith(t =>
                 {
@@ -200,6 +210,38 @@ namespace PlayniteWrapped.UI
                 });
             }
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not ask UniPlaySong for music"); }
+        }
+
+        public static readonly TimeSpan MusicKept = TimeSpan.FromDays(3);
+
+        /// <summary>The games whose music Wrapped asked for more than <see cref="MusicKept"/> ago.</summary>
+        public static List<string> Expired(IDictionary<string, DateTime> downloads, DateTime nowUtc) =>
+            downloads.Where(d => nowUtc - d.Value > MusicKept).Select(d => d.Key).ToList();
+
+        /// <summary>
+        /// With the temporary-music setting on, has UniPlaySong delete (its own DeleteAllMusic) the music Wrapped asked it to
+        /// download more than 3 days ago. Only those games: music the user got any other way stays. Runs on the UI thread.
+        /// </summary>
+        public static void ForgetOldMusic(WrappedSettings s)
+        {
+            if (!s.TemporaryMusic) return;
+            var old = Expired(s.MusicDownloads, DateTime.UtcNow);
+            if (old.Count == 0) return;
+            try
+            {
+                var plugin = UniPlaySong();
+                var files = plugin?.GetType().GetField("_fileService", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(plugin);
+                var delete = files?.GetType().GetMethod("DeleteAllMusic");
+                if (delete == null) return;
+                foreach (var id in old)
+                {
+                    var game = Playnite.SDK.API.Instance.Database.Games.Get(Guid.Parse(id));
+                    if (game != null) delete.Invoke(files, new object[] { game });
+                    s.MusicDownloads.Remove(id);
+                }
+                s.Plugin?.SavePluginSettings(s);
+            }
+            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not delete old music"); }
         }
 
         /// <summary>Whether UniPlaySong can download music: its yt-dlp and FFmpeg paths are set and exist. Null when it is not there or unreadable.</summary>

@@ -40,6 +40,7 @@ namespace PlayniteWrapped
 
         public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
         {
+            UI.Audio.ForgetOldMusic(Settings);
             if (!Settings.NotifyNewPeriod) return;
             Task.Run(() =>
             {
