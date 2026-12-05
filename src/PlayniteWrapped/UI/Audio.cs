@@ -187,8 +187,11 @@ namespace PlayniteWrapped.UI
                 var games = ids.Where(requested.Add).Select(id => Playnite.SDK.API.Instance.Database.Games.Get(id))
                     .Where(g => g != null && !(bool)hasMusic.Invoke(files, new object[] { g })).ToList();
                 if (games.Count == 0) return;
-                var task = download.Invoke(service, new object[] { games }) as Task;
-                task?.ContinueWith(t => Playnite.SDK.LogManager.GetLogger().Warn(t.Exception, "Wrapped: UniPlaySong download failed"), TaskContinuationOptions.OnlyOnFaulted);
+                // Off the UI thread: called from it, UniPlaySong's method waits on work that needs that same thread and Playnite freezes.
+                Task.Run(() => download.Invoke(service, new object[] { games }) as Task).ContinueWith(t =>
+                {
+                    if (t.IsFaulted) Playnite.SDK.LogManager.GetLogger().Warn(t.Exception, "Wrapped: UniPlaySong download failed");
+                });
             }
             catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not ask UniPlaySong for music"); }
         }

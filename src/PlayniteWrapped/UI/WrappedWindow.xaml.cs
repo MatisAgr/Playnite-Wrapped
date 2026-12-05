@@ -214,8 +214,6 @@ namespace PlayniteWrapped.UI
                 }
             }
             deck = new SlideDeck(slides.Select(s => s.HasData(report)).ToList());
-            if (settings.Music && settings.AutoDownloadMusic)
-                Audio.DownloadMissing(slides.Where(s => s.HasData(report) && s.Featured != null).Select(s => s.Featured.Id).Concat(report.TopGames.Select(g => g.GameId)).Distinct());
             SlideHost.Children.Clear();
             current = null;
             BuildProgress();
@@ -224,6 +222,12 @@ namespace PlayniteWrapped.UI
             leaving.IsHitTestVisible = false;
             Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
             Show(deck.Current);
+            if (settings.Music && settings.AutoDownloadMusic)
+            {
+                // Once the story is on screen: whatever UniPlaySong does with the request cannot hold the launch.
+                var wanted = slides.Where(s => s.HasData(report) && s.Featured != null).Select(s => s.Featured.Id).Concat(report.TopGames.Select(g => g.GameId)).Distinct().ToList();
+                Dispatcher.BeginInvoke(new Action(() => Audio.DownloadMissing(wanted)), DispatcherPriority.ApplicationIdle);
+            }
         }
 
         private WrappedReport storyReport;
