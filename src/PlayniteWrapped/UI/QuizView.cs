@@ -25,6 +25,7 @@ namespace PlayniteWrapped.UI
         private readonly Action<GameInfo> setBackdrop;
         private readonly StackPanel body = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(150, 0, 150, 0) };
         private readonly List<Button> choiceButtons = new List<Button>();
+        private readonly List<TextBlock> choiceNotes = new List<TextBlock>();
         private IReadOnlyList<QuizQuestion> questions;
         private int index, score, cursor = -1; // cursor: choice picked with arrows or a controller
         private bool answered, finished;
@@ -59,6 +60,7 @@ namespace PlayniteWrapped.UI
             cursor = -1;
             body.Children.Clear();
             choiceButtons.Clear();
+            choiceNotes.Clear();
             if (q.Game.HasValue) setBackdrop(lib.Find(q.Game.Value));
 
             body.Children.Add(Text(Loc.Format("LOCWrapped_Quiz_Counter", index + 1, questions.Count) + "   ·   " + Loc.Format("LOCWrapped_Quiz_Score", score), "Lead", 28));
@@ -81,7 +83,13 @@ namespace PlayniteWrapped.UI
                 label.VerticalAlignment = VerticalAlignment.Center;
                 label.TextTrimming = TextTrimming.CharacterEllipsis;
                 label.MaxWidth = game != null ? 560 : 640;
-                row.Children.Add(label);
+                // Filled once answered: what every choice was worth, not only the right one.
+                var note = Text("", "Small", 22);
+                note.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1) });
+                note.Visibility = Visibility.Collapsed;
+                note.Margin = new Thickness(32, 2, 0, 0);
+                choiceNotes.Add(note);
+                row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { label, note } });
                 var b = new Button
                 {
                     Content = row, Width = 700, Height = 112, Margin = new Thickness(8), Padding = new Thickness(26, 10, 26, 10),
@@ -114,7 +122,13 @@ namespace PlayniteWrapped.UI
                 b.Effect = null;
                 if (i == q.Answer) { b.Background = new SolidColorBrush(Good); b.SetResourceReference(ForegroundProperty, "Ink"); }
                 else if (i == pick) { b.Background = new SolidColorBrush(Wrong); b.SetResourceReference(ForegroundProperty, "Ink"); }
-                else b.Opacity = 0.4;
+                else b.Opacity = 0.55;
+                if (i < q.Notes.Count && q.Notes[i] != null)
+                {
+                    choiceNotes[i].Text = Show(q.Notes[i]);
+                    choiceNotes[i].Visibility = Visibility.Visible;
+                    Anim.FadeUp(choiceNotes[i], 80 * i, 10, 400);
+                }
             }
             var verdict = Loc.Get(right ? "LOCWrapped_Quiz_Good" : "LOCWrapped_Quiz_Wrong");
             var explain = Text(verdict + " " + Loc.Format("LOCWrapped_Quiz_" + q.Key + "_A", q.ExplainArgs.Select(Show).ToArray()), "Lead", 32);
@@ -139,6 +153,7 @@ namespace PlayniteWrapped.UI
             finished = true;
             body.Children.Clear();
             choiceButtons.Clear();
+            choiceNotes.Clear();
             if (questions.Count == 0)
                 body.Children.Add(Text(Loc.Get("LOCWrapped_Quiz_Empty"), "Headline", 64));
             else

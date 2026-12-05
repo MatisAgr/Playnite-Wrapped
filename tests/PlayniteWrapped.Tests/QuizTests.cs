@@ -88,6 +88,29 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Busiest_month_notes_give_every_month_its_hours()
+        {
+            var data = Rich(out _);
+            var q = Quiz.Make("BusiestMonthOfYear", data, new Random(1));
+            Assert.Equal(q.Choices.Count, q.Notes.Count);
+            for (var i = 0; i < q.Choices.Count; i++)
+            {
+                var month = ((QuizMonth)q.Choices[i]).Start;
+                var hours = data.ByMonth[month].Values.Sum() / 3600;
+                Assert.Equal(hours >= 10 ? Math.Round(hours) : Math.Round(hours, 1), ((QuizHours)q.Notes[i]).Hours);
+            }
+        }
+
+        [Fact]
+        public void Head_to_head_notes_give_every_game_its_hours()
+        {
+            var data = Rich(out _);
+            var q = Quiz.Make("HeadToHead", data, new Random(1));
+            Assert.All(q.Notes, n => Assert.IsType<QuizHours>(n));
+            Assert.Equal(q.Notes.Max(n => ((QuizHours)n).Hours), ((QuizHours)q.Notes[q.Answer]).Hours);
+        }
+
+        [Fact]
         public void Longest_session_answer_is_that_session_game()
         {
             var data = Rich(out var games);

@@ -20,6 +20,8 @@ namespace PlayniteWrapped.Stats
         public object[] ExplainArgs { get; set; } = new object[0];
         /// <summary>Game whose artwork dresses the question.</summary>
         public Guid? Game { get; set; }
+        /// <summary>What each choice is worth (hours…), shown under it once answered; empty when the question has no such value.</summary>
+        public IReadOnlyList<object> Notes { get; set; } = new object[0];
     }
 
     /// <summary>All-time aggregates the quiz templates draw from (visible games only).</summary>
@@ -77,7 +79,7 @@ namespace PlayniteWrapped.Stats
         private static readonly Dictionary<string, Func<QuizData, Random, QuizQuestion>> Templates = new Dictionary<string, Func<QuizData, Random, QuizQuestion>>
         {
             ["TopAllTime"] = (d, r) => d.Top.Count < 4 ? null
-                : Q("TopAllTime", d.Top[0], Others(d), r, explain: new object[] { d.Top[0], H(d.Sec[d.Top[0]]) }, game: d.Top[0]),
+                : Q("TopAllTime", d.Top[0], Others(d), r, explain: new object[] { d.Top[0], H(d.Sec[d.Top[0]]) }, game: d.Top[0], note: g => H(d.Sec[(Guid)g])),
             ["TopYear"] = (d, r) => TopIn("TopYear", d.ByYear.Where(kv => kv.Value.Count >= 4).Select(kv => (object)kv.Key.ToString()).ToList(),
                 k => d.ByYear[int.Parse((string)k)], d, r),
             ["TopMonth"] = (d, r) => TopIn("TopMonth", d.ByMonth.Where(kv => kv.Value.Count >= 4).Select(kv => (object)new QuizMonth { Start = kv.Key }).ToList(),
@@ -95,7 +97,8 @@ namespace PlayniteWrapped.Stats
                 foreach (var s in d.Sessions) QuizData.Add(byDay, s.StartLocal.DayOfWeek, s.Seconds);
                 if (byDay.Count < 4) return null;
                 var best = byDay.OrderByDescending(kv => kv.Value).First().Key;
-                return Q("Weekday", best, Enum.GetValues(typeof(DayOfWeek)).Cast<object>(), r, explain: new object[] { best, H(byDay[best]) });
+                return Q("Weekday", best, Enum.GetValues(typeof(DayOfWeek)).Cast<object>(), r, explain: new object[] { best, H(byDay[best]) },
+                    note: x => { byDay.TryGetValue((DayOfWeek)x, out var v); return H(v); });
             },
             ["DayPart"] = (d, r) =>
             {
@@ -103,7 +106,7 @@ namespace PlayniteWrapped.Stats
                 var parts = new double[4];
                 foreach (var s in d.Sessions) parts[Part(s.StartLocal.Hour)] += s.Seconds;
                 var best = DayParts[Array.IndexOf(parts, parts.Max())];
-                return Q("DayPart", best, DayParts, r, explain: new object[] { best });
+                return Q("DayPart", best, DayParts, r, explain: new object[] { best }, note: x => H(parts[Array.IndexOf(DayParts, (string)x)]));
             },
             ["RarestGame"] = (d, r) =>
             {
@@ -135,7 +138,7 @@ namespace PlayniteWrapped.Stats
                 var months = d.ByMonth.Where(kv => kv.Key.Year == y).ToDictionary(kv => kv.Key, kv => kv.Value.Values.Sum());
                 var best = months.OrderByDescending(kv => kv.Value).First().Key;
                 return Q("BusiestMonthOfYear", new QuizMonth { Start = best }, months.Keys.Select(m => (object)new QuizMonth { Start = m }), r,
-                    args: new object[] { y.ToString() }, explain: new object[] { new QuizMonth { Start = best }, H(months[best]) });
+                    args: new object[] { y.ToString() }, explain: new object[] { new QuizMonth { Start = best }, H(months[best]) }, note: m => H(months[((QuizMonth)m).Start]));
             },
             ["TopGenre"] = (d, r) => TopShare("TopGenre", d, g => g.Genres, null, r),
             ["TopPlatform"] = (d, r) => TopShare("TopPlatform", d, g => g.Platforms, FallbackPlatforms, r),
@@ -248,7 +251,8 @@ namespace PlayniteWrapped.Stats
                 if (d.ByYear.Count < 2) return null;
                 var best = d.ByYear.OrderByDescending(kv => kv.Value.Values.Sum()).First();
                 var pool = Enumerable.Range(d.NowYear - 6, 7).Concat(d.ByYear.Keys).Select(x => (object)x.ToString());
-                return Q("BusiestYear", best.Key.ToString(), pool, r, explain: new object[] { best.Key.ToString(), H(best.Value.Values.Sum()) });
+                return Q("BusiestYear", best.Key.ToString(), pool, r, explain: new object[] { best.Key.ToString(), H(best.Value.Values.Sum()) },
+                    note: y => d.ByYear.TryGetValue(int.Parse((string)y), out var g) ? H(g.Values.Sum()) : H(0));
             },
             ["LastLaunched"] = (d, r) =>
             {
@@ -297,12 +301,16 @@ namespace PlayniteWrapped.Stats
 
         // ---- helpers ----
 
-        private static QuizQuestion Q(string key, object correct, IEnumerable<object> pool, Random r, object[] args = null, object[] explain = null, Guid? game = null)
+        private static QuizQuestion Q(string key, object correct, IEnumerable<object> pool, Random r, object[] args = null, object[] explain = null, Guid? game = null, Func<object, object> note = null)
         {
             var others = pool.Where(x => !Equals(x, correct)).Distinct().OrderBy(_ => r.Next()).Take(3).ToList();
             if (others.Count < 3) return null;
             var choices = others.Concat(new[] { correct }).OrderBy(_ => r.Next()).ToList();
-            return new QuizQuestion { Key = key, Args = args ?? new object[0], Choices = choices, Answer = choices.IndexOf(correct), ExplainArgs = explain ?? new object[0], Game = game };
+            return new QuizQuestion
+            {
+                Key = key, Args = args ?? new object[0], Choices = choices, Answer = choices.IndexOf(correct), ExplainArgs = explain ?? new object[0], Game = game,
+                Notes = note == null ? new object[0] : choices.Select(note).ToList()
+            };
         }
 
         /// <summary>Four games drawn from <paramref name="candidates"/>; the answer is the one with the highest score (scores must differ).</summary>
@@ -313,7 +321,11 @@ namespace PlayniteWrapped.Stats
                 if (pick.Count < 4 && pick.All(p => score(p) != score(g))) pick.Add(g);
             if (pick.Count < 4) return null;
             var best = pick.OrderByDescending(score).First();
-            return new QuizQuestion { Key = key, Choices = pick.Cast<object>().ToList(), Answer = pick.IndexOf(best), ExplainArgs = explain(best), Game = best };
+            return new QuizQuestion
+            {
+                Key = key, Choices = pick.Cast<object>().ToList(), Answer = pick.IndexOf(best), ExplainArgs = explain(best), Game = best,
+                Notes = pick.Select(g => explain(g).Skip(1).FirstOrDefault()).ToList() // the value its explanation gives
+            };
         }
 
         private static QuizQuestion TopIn(string key, List<object> periods, Func<object, Dictionary<Guid, double>> games, QuizData d, Random r)
@@ -322,7 +334,8 @@ namespace PlayniteWrapped.Stats
             var p = periods[r.Next(periods.Count)];
             var ranked = games(p).OrderByDescending(kv => kv.Value).Select(kv => kv.Key).ToList();
             var best = ranked[0];
-            return Q(key, best, ranked.Skip(1).Take(6).Cast<object>(), r, args: new[] { p }, explain: new object[] { best, H(games(p)[best]) }, game: best);
+            return Q(key, best, ranked.Skip(1).Take(6).Cast<object>(), r, args: new[] { p }, explain: new object[] { best, H(games(p)[best]) }, game: best,
+                note: g => H(games(p)[(Guid)g]));
         }
 
         private static QuizQuestion TopShare(string key, QuizData d, Func<GameInfo, IReadOnlyList<string>> names, string[] fallback, Random r)
@@ -336,7 +349,7 @@ namespace PlayniteWrapped.Stats
             if (share.Count == 0 || (share.Count < 4 && fallback == null)) return null;
             var best = share.OrderByDescending(kv => kv.Value).First();
             var pool = share.Keys.Concat(fallback ?? new string[0]).Where(n => !string.Equals(n, best.Key, StringComparison.OrdinalIgnoreCase)).Cast<object>();
-            return Q(key, best.Key, pool, r, explain: new object[] { best.Key, H(best.Value) });
+            return Q(key, best.Key, pool, r, explain: new object[] { best.Key, H(best.Value) }, note: n => { share.TryGetValue((string)n, out var v); return H(v); });
         }
 
         private static QuizQuestion TopWhere(string key, Func<Session, bool> filter, QuizData d, Random r)
@@ -346,7 +359,7 @@ namespace PlayniteWrapped.Stats
             if (sec.Count == 0) return null;
             var best = sec.OrderByDescending(kv => kv.Value).First();
             if (best.Value < 3600) return null;
-            return Q(key, best.Key, Others(d), r, explain: new object[] { best.Key, H(best.Value) }, game: best.Key);
+            return Q(key, best.Key, Others(d), r, explain: new object[] { best.Key, H(best.Value) }, game: best.Key, note: g => { sec.TryGetValue((Guid)g, out var v); return H(v); });
         }
 
         private static QuizQuestion Num(string key, int value, Random r, object[] args = null)

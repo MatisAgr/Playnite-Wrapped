@@ -91,6 +91,7 @@ namespace PlayniteWrapped.UI
             Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
             Loaded += async (_, __) =>
             {
+                if (exporting != null) ShowExportChip(); // a video from an earlier Wrapped is still rendering
                 try { await Open(load, initial); }
                 catch (Exception e)
                 {
@@ -286,12 +287,46 @@ namespace PlayniteWrapped.UI
         {
             if (exporting != null) return; // one at a time: its chip already shows
             var cancel = exporting = new CancellationTokenSource();
-            var label = new TextBlock { Text = Loc.Format("LOCWrapped_Video_Progress", 0) };
+            exportPercent = 0;
+            exportResult = exportPath = null;
+            ShowExportChip();
+            try
+            {
+                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path, settings.VideoHeight, settings.VideoFps,
+                    new Progress<double>(p => { exportPercent = (int)(Math.Min(1, p) * 100); ExportChanged?.Invoke(); }), cancel.Token);
+                exportPath = path;
+                exportResult = Loc.Get("LOCWrapped_Video_Done");
+                if (!IsVisible) Notify(Loc.Format("LOCWrapped_Video_SavedTo", path), Playnite.SDK.NotificationType.Info, () => ShowFile(path));
+            }
+            catch (Exception ex)
+            {
+                try { File.Delete(path); } catch (Exception) { /* a leftover file is better than a second error */ }
+                if (!(ex is OperationCanceledException))
+                {
+                    Playnite.SDK.LogManager.GetLogger().Error(ex, "Video export failed");
+                    exportResult = Loc.Format("LOCWrapped_Video_Failed", ex.Message);
+                    if (!IsVisible) Notify(exportResult, Playnite.SDK.NotificationType.Error, null);
+                }
+            }
+            finally { exporting = null; ExportChanged?.Invoke(); }
+        }
+
+        // The export outlives the window that started it: these let a reopened Wrapped show its progress and Cancel.
+        private static int exportPercent;
+        private static string exportResult, exportPath;
+        private static event Action ExportChanged;
+
+        private static void ShowFile(string path) => Process.Start("explorer.exe", "/select,\"" + path + "\"");
+
+        /// <summary>The export's chip: progress and Cancel while it runs, then the result. Cancelled, it goes away.</summary>
+        private void ShowExportChip()
+        {
+            var label = new TextBlock();
             label.SetResourceReference(StyleProperty, "Small");
             var hint = new TextBlock { Text = Loc.Get("LOCWrapped_Video_CanClose"), FontSize = 16, Opacity = 0.8 };
             hint.SetResourceReference(StyleProperty, "Small");
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 0), Children = { label, hint } };
-            var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { texts, ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel) } };
+            var actions = new StackPanel { Orientation = Orientation.Horizontal };
             var chip = new Border
             {
                 Child = actions, CornerRadius = new CornerRadius(22), Padding = new Thickness(14, 6, 6, 6),
@@ -302,36 +337,34 @@ namespace PlayniteWrapped.UI
             chip.MouseLeftButtonDown += (_, e) => e.Handled = true;
             chip.MouseLeftButtonUp += (_, e) => e.Handled = true;
             Root.Children.Add(chip);
-            void Done(string text, params UIElement[] buttons)
+            var running = false;
+            void close() { ExportChanged -= refresh; Root.Children.Remove(chip); }
+            void refresh()
             {
-                label.Text = text;
+                if (exporting != null)
+                {
+                    label.Text = Loc.Format("LOCWrapped_Video_Progress", exportPercent);
+                    if (running) return;
+                    running = true;
+                    var cancel = exporting;
+                    actions.Children.Clear();
+                    actions.Children.Add(texts);
+                    actions.Children.Add(ChipButton(Loc.Get("LOCWrapped_Video_Cancel"), cancel.Cancel));
+                    return;
+                }
+                if (exportResult == null) { close(); return; } // cancelled
+                label.Text = exportResult;
                 hint.Visibility = Visibility.Collapsed;
                 actions.Children.Clear();
                 actions.Children.Add(texts);
-                foreach (var b in buttons) actions.Children.Add(b);
-                actions.Children.Add(ChipButton("✕", () => Root.Children.Remove(chip)));
+                var path = exportPath;
+                if (path != null) actions.Children.Add(ChipButton(Loc.Get("LOCWrapped_Video_ShowFile"), () => ShowFile(path)));
+                actions.Children.Add(ChipButton("✕", close));
+                ExportChanged -= refresh;
             }
-            try
-            {
-                await StoryVideo.Export(NewSlides(), storyReport, snap.Library, path, settings.VideoHeight, settings.VideoFps,
-                    new Progress<double>(p => label.Text = Loc.Format("LOCWrapped_Video_Progress", (int)(Math.Min(1, p) * 100))), cancel.Token);
-                Action show = () => Process.Start("explorer.exe", "/select,\"" + path + "\"");
-                Done(Loc.Get("LOCWrapped_Video_Done"), ChipButton(Loc.Get("LOCWrapped_Video_ShowFile"), show));
-                if (!IsVisible) Notify(Loc.Format("LOCWrapped_Video_SavedTo", path), Playnite.SDK.NotificationType.Info, show);
-            }
-            catch (Exception ex)
-            {
-                try { File.Delete(path); } catch (Exception) { /* a leftover file is better than a second error */ }
-                if (ex is OperationCanceledException) Root.Children.Remove(chip);
-                else
-                {
-                    Playnite.SDK.LogManager.GetLogger().Error(ex, "Video export failed");
-                    var message = Loc.Format("LOCWrapped_Video_Failed", ex.Message);
-                    Done(message);
-                    if (!IsVisible) Notify(message, Playnite.SDK.NotificationType.Error, null);
-                }
-            }
-            finally { exporting = null; }
+            ExportChanged += refresh;
+            Closed += (_, __) => ExportChanged -= refresh;
+            refresh();
         }
 
         private static void Notify(string text, Playnite.SDK.NotificationType type, Action click)

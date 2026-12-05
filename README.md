@@ -34,10 +34,16 @@ smooth, and adds no browser engine to your memory.
 - A **backlog pick** chosen by similarity to what you played ("because you played X and Y").
 - Wrapped awards, then a 9:16 summary card to export as PNG or copy.
 
-![Top 5](docs/screenshots/6-top5.jpg)
+| | |
+|---|---|
+| ![Total time](docs/screenshots/2-temps-de-jeu.jpg) | ![Top 5](docs/screenshots/6-top5.jpg) |
+| ![Marathon](docs/screenshots/marathon.jpg) | ![Play periods](docs/screenshots/gantt.jpg) |
+| ![Timeline](docs/screenshots/timeline.jpg) | ![Summary card](docs/screenshots/summary.jpg) |
 
 The home screen does **not spoil your podium**: covers stay hidden behind "?" until you have
-watched that period's Wrapped to the end. It also has a **quiz** on your all-time data.
+watched that period's Wrapped to the end. It also has a **quiz** on your all-time data; once you answer, every choice shows its value.
+
+![Quiz](docs/screenshots/quiz.jpg)
 
 ## Requirements
 
@@ -45,7 +51,7 @@ watched that period's Wrapped to the end. It also has a **quiz** on your all-tim
 |---|---|
 | [GameActivity](https://playnite.link/addons.html#playnite-gameactivity-plugin) | **Required.** Records your play sessions; Wrapped tells their story. |
 | PlayniteAchievements or SuccessStory | Optional. Adds the achievement slides and awards. |
-| UniPlaySong | Optional. Game music during the story (planned). |
+| UniPlaySong | Optional. Each game's own music during the story. |
 
 ## How it works
 
@@ -55,7 +61,7 @@ flowchart LR
     GA[GameActivity<br/>required] -->|play sessions, JSON| Wrapped
     PA[PlayniteAchievements<br/>optional] -->|achievements, SQLite| Wrapped
     SS[SuccessStory<br/>optional] -->|achievements, JSON| Wrapped
-    UPS[UniPlaySong<br/>optional, planned] -.->|game music| Wrapped
+    UPS[UniPlaySong<br/>optional] -.->|game music| Wrapped
     Wrapped[Playnite Wrapped] -->|stats per week / month / year| Story[Full-screen story]
     Wrapped --> Quiz[Quiz]
     Story --> Card[Summary card PNG]
