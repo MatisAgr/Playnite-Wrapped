@@ -23,7 +23,7 @@
                 Content="&#xE769;" Click="Pause_Click" Visibility="Collapsed" />
         <Button x:Name="CloseButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,52,44,0" Width="44" Height="44" Padding="0" FontFamily="{StaticResource IconFont}" FontSize="16"
-                Content="&#xE711;" Click="Close_Click" Visibility="Collapsed" />
+                Content="&#xE711;" Click="Close_Click" />
         <Button x:Name="EffectsButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,52,130,0" Width="44" Height="44" Padding="0" FontFamily="{StaticResource IconFont}" FontSize="16"
                 Click="Effects_Click" />

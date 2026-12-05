@@ -38,11 +38,12 @@
 
             <TextBlock x:Name="Keys" Style="{StaticResource Small}" Opacity="0.55" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="150,0,0,40" />
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,44,60,0">
+            <!-- Left of the window's close button, which tops the trophies / settings column. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,44,134,0">
                 <TextBlock x:Name="HelpHint" Style="{StaticResource Lead}" FontSize="24" VerticalAlignment="Center" Margin="0,0,18,0" Visibility="Collapsed" />
                 <Button x:Name="HelpButton" Style="{StaticResource Pill}" Width="64" Height="64" Padding="0" FontSize="30" FontWeight="SemiBold" Content="?" Click="Help_Click" />
             </StackPanel>
-            <!-- Under "?": the window's music and effects buttons sit to its left. -->
+            <!-- The window's music and effects buttons sit left of "?". -->
             <Button x:Name="TrophiesButton" Style="{StaticResource Pill}" Width="64" Height="64" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,124,60,0" Click="Trophies_Click" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,204,60,0">
                 <TextBlock x:Name="SettingsHint" Style="{StaticResource Lead}" FontSize="24" VerticalAlignment="Center" Margin="0,0,18,0" Visibility="Collapsed" />

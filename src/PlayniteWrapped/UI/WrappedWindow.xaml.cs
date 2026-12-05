@@ -245,7 +245,7 @@ namespace PlayniteWrapped.UI
             SlideHost.Children.Clear();
             current = null;
             BuildProgress();
-            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = CloseButton.Visibility = Visibility.Visible;
+            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Visible;
             PlaceSoundButtons(story: true);
             var leaving = picker;
             leaving.IsHitTestVisible = false;
@@ -403,7 +403,7 @@ namespace PlayniteWrapped.UI
             Audio.CancelPending();
             Audio.Duck(false);
             SlideHost.Children.Clear();
-            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = CloseButton.Visibility = Visibility.Collapsed;
+            Progress.Visibility = SkipButton.Visibility = PauseButton.Visibility = Visibility.Collapsed;
             PlaceSoundButtons(story: false);
             picker.BeginAnimation(OpacityProperty, null);
             picker.RenderTransform = null; // drop the slide-out offset
@@ -555,10 +555,11 @@ namespace PlayniteWrapped.UI
             ShowSound();
         }
 
-        /// <summary>In the story the sound buttons sit next to Pause and Close; in the picker they leave room for its "?" button.</summary>
+        /// <summary>In the story the sound buttons sit next to Pause and Close; in the picker Close tops its trophies / settings column and the sound buttons sit left of its "?".</summary>
         private void PlaceSoundButtons(bool story)
         {
-            var right = story ? 152 : 130;
+            CloseButton.Margin = story ? new Thickness(0, 52, 44, 0) : new Thickness(0, 54, 70, 0);
+            var right = story ? 152 : 204;
             EffectsButton.Margin = new Thickness(0, 52, right, 0);
             MusicButton.Margin = new Thickness(0, 52, right + 54, 0);
             effectsBubble.Margin = new Thickness(0, 104, right, 0);
