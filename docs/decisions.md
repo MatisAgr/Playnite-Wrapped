@@ -66,3 +66,4 @@ Lot 2 F: Ruling: the language setting is empty by default (follow Playnite); a l
 Lot 2 F: Ruling: an extension counts as installed when its addon id is installed and not disabled (Playnite's add-on list), not when its data exists — cost: an installed extension with no data shows "Installed".
 Lot 2 F: Ruling: UniPlaySong is driven through reflection on its internal playback service (pause source ThemeOverlay) and its live settings (default music); any missing member silently leaves both musics playing — cost if wrong: an UniPlaySong update can break the pause without notice.
 Lot 2 F: Ruling: the music follows the featured game strictly: a game without its own track goes back to the default music instead of keeping the previous game's — cost: more switches between tracks.
+Lot 2 F: Ruling: no-spoiler music = the default music while the podium guess is unanswered and, in the picker, on a period not watched yet; the quiz keeps following its game — cost: none.

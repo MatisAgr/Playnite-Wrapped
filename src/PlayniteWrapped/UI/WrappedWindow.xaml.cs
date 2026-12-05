@@ -106,7 +106,7 @@ namespace PlayniteWrapped.UI
 
         private void OpenQuiz()
         {
-            quiz = new QuizView(QuizData.From(snap.Sessions, snap.Achievements, snap.Library, opts), snap.Library, SetBackdrop);
+            quiz = new QuizView(QuizData.From(snap.Sessions, snap.Achievements, snap.Library, opts), snap.Library, g => SetBackdrop(g, true));
             quiz.Back += CloseQuiz;
             ShowScreen(quiz);
         }
@@ -398,7 +398,7 @@ namespace PlayniteWrapped.UI
                 settings.SeenPeriods.Add(storyPeriod);
                 settings.Plugin?.SavePluginSettings(settings);
             }
-            if (slide.Featured != null) SetBackdrop(slide.Featured);
+            if (slide.Featured != null) SetBackdrop(slide.Featured, !PodiumPending);
             slide.PlayIn();
             StartProgress(index, slide.Duration);
         }
@@ -486,10 +486,15 @@ namespace PlayniteWrapped.UI
             MusicButton.Opacity = settings.MusicMuted ? 0.4 : 1;
         }
 
-        private void SetBackdrop(GameInfo game)
+        /// <param name="musicFollows">False plays the default music: a game's music names it as surely as its cover.</param>
+        private void SetBackdrop(GameInfo game, bool musicFollows)
         {
-            if (Backdrop.Show(game)) Audio.Follow(game);
+            Backdrop.Show(game);
+            Audio.Follow(musicFollows ? game : null);
         }
+
+        /// <summary>The podium is still to be guessed: no slide's music may hint at the top games.</summary>
+        private bool PodiumPending => slides.Any(s => s is PodiumGuessSlide podium && podium.Blocking);
 
         private void Next() { if (InStory && deck.Next()) Show(deck.Current); }
         private void Previous() { if (InStory && deck.Previous()) Show(deck.Current); }

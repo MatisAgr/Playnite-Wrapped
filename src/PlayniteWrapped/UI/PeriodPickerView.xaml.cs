@@ -29,7 +29,7 @@ namespace PlayniteWrapped.UI
         private readonly WrappedSettings settings;
         private readonly CalcOptions opts;
         private readonly DayOfWeek firstDay;
-        private readonly Action<GameInfo> setBackdrop;
+        private readonly Action<GameInfo, bool> setBackdrop; // the flag: may the music follow the game
         private readonly Dictionary<PeriodKind, IReadOnlyList<Period>> available = new Dictionary<PeriodKind, IReadOnlyList<Period>>();
         private readonly Dictionary<Period, WrappedReport> reports = new Dictionary<Period, WrappedReport>();
         private readonly Dictionary<PeriodKind, Button> tabs = new Dictionary<PeriodKind, Button>();
@@ -37,7 +37,7 @@ namespace PlayniteWrapped.UI
         private PeriodKind kind = PeriodKind.Month;
         private int index; // 0 = newest period of the kind
 
-        public PeriodPickerView(LibrarySnapshot snap, WrappedSettings settings, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo> setBackdrop, Period? initial = null)
+        public PeriodPickerView(LibrarySnapshot snap, WrappedSettings settings, CalcOptions opts, DayOfWeek firstDay, Action<GameInfo, bool> setBackdrop, Period? initial = null)
         {
             InitializeComponent();
             this.snap = snap;
@@ -169,12 +169,12 @@ namespace PlayniteWrapped.UI
             var played = r.PlayedGames.Select(snap.Library.Find).Where(g => g != null).ToList();
             var covers = played.Where(g => ArtCache.Cover(g) != null).Take(3).ToList();
             var seen = settings.SeenPeriods.Contains(p.Value.ToString());
-            if (seen) setBackdrop(covers.FirstOrDefault() ?? played.FirstOrDefault());
+            if (seen) setBackdrop(covers.FirstOrDefault() ?? played.FirstOrDefault(), true);
             else
             {
-                // Not watched yet: the podium stays hidden, and the backdrop is any game of the period but the top 3.
+                // Not watched yet: the podium stays hidden, the backdrop is any game of the period but the top 3, and the default music plays.
                 var pool = played.Count > 3 ? played.Skip(3).ToList() : played;
-                if (pool.Count > 0) setBackdrop(pool[new Random(p.Value.Start.GetHashCode()).Next(pool.Count)]);
+                if (pool.Count > 0) setBackdrop(pool[new Random(p.Value.Start.GetHashCode()).Next(pool.Count)], false);
             }
             BuildFan(covers, hidden: !seen);
 
