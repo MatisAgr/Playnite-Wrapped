@@ -48,11 +48,12 @@ namespace PlayniteWrapped.UI
         {
             InitializeComponent();
             this.settings = settings;
-            SkipButton.Content = Loc.Get("LOCWrapped_SkipToSummary");
+            // Resource references, not copies: a language picked in the settings while Wrapped is open applies at once.
+            SkipButton.SetResourceReference(ContentProperty, "LOCWrapped_SkipToSummary");
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
-            PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
-            CloseButton.ToolTip = Loc.Get("LOCWrapped_Close_Tip");
+            PauseButton.SetResourceReference(ToolTipProperty, "LOCWrapped_Pause_Tip");
+            CloseButton.SetResourceReference(ToolTipProperty, "LOCWrapped_Close_Tip");
             // Hovering a sound button opens its bubble: what plays, and the volume, straight from the settings.
             musicBubble = new SoundBubble(MusicButton, () => settings.MusicVolume, v =>
             {
