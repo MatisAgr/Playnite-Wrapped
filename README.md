@@ -17,6 +17,23 @@ smooth, and adds no browser engine to your memory.
 
 ![Period picker](docs/screenshots/4-choix-periode.jpg)
 
+## Highlights
+
+- **Your games' own music.** With [UniPlaySong](https://github.com/aHuddini/UniPlaySong), each
+  slide plays the music of the game on screen; it can fetch missing tracks for you, and only
+  keep them for 3 days if you like.
+- **No spoilers.** Covers and hours of a period stay hidden until you watch it; the podium
+  is a guessing game, and the quiz only reveals a game's artwork and music once you answer.
+- **Controller-ready in fullscreen mode.** Move freely across every button with the D-pad or
+  stick, see the controller's buttons on screen, A to pick, B to go back, LB/RB to turn the
+  story's pages; Playnite's launcher behind Wrapped stays still.
+- **Share it.** Export the story as an MP4 (up to 4K, 60 fps) or a GIF, rendered in the
+  background with progress and Cancel, or a summary card as PNG (landscape or portrait).
+- **Click any cover** for its game sheet: your time on it, sessions, achievements, trailer
+  and screenshots, and a button to show it in Playnite.
+- **A 48-question quiz** on your all-time data, with every choice's value shown once you answer.
+- **6 languages**: English, French, Spanish, German, Italian, Brazilian Portuguese.
+
 ## The story
 
 - **Total time**, compared to something unexpected (films, trips to the Moon…) and to the
