@@ -53,7 +53,8 @@ namespace PlayniteWrapped.UI
             EffectsButton.ToolTip = Loc.Get("LOCWrapped_Effects_Tip");
             var musicTip = new TextBlock();
             MusicButton.ToolTip = musicTip;
-            MusicButton.ToolTipOpening += (_, __) => musicTip.Text = Loc.Get("LOCWrapped_Music_Tip") + "\n\n"
+            // On entering, not ToolTipOpening: that one did not fire again once the story ran, leaving a stale title.
+            MusicButton.MouseEnter += (_, __) => musicTip.Text = Loc.Get("LOCWrapped_Music_Tip") + "\n\n"
                 + (Audio.NowPlaying is string now ? Loc.Format("LOCWrapped_Music_NowPlaying", now) : Loc.Get("LOCWrapped_Music_Generated"));
             ShowSound();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
