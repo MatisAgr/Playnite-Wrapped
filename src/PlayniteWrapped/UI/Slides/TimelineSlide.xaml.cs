@@ -24,8 +24,18 @@ namespace PlayniteWrapped.UI.Slides
         private readonly TranslateTransform track = new TranslateTransform(), head = new TranslateTransform();
         private double width, shift, targetX, dragFromMouse, dragFromX;
         private bool exploring, dragging, dragged;
+        private readonly List<KeyValuePair<double, GameInfo>> passes = new List<KeyValuePair<double, GameInfo>>(); // when the playhead reaches each game
+        private readonly System.Windows.Threading.DispatcherTimer follow = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        private GameInfo passed;
 
-        public TimelineSlide() { InitializeComponent(); }
+        /// <summary>Hovering plays a game only once the frieze stops moving: while it scrolls, the covers slide under a still mouse.</summary>
+        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
+
+        public TimelineSlide()
+        {
+            InitializeComponent();
+            follow.Tick += (_, __) => FollowPlayhead();
+        }
 
         public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;
 
@@ -67,7 +77,9 @@ namespace PlayniteWrapped.UI.Slides
                 lastRight[lane] = left + CoverW;
 
                 // A cover opens its sheet; the track is dragged from between the covers.
-                var cover = Spotlights(CoverTile(lib.Find(e.GameId), CoverW, 8), lib.Find(e.GameId));
+                var game = lib.Find(e.GameId);
+                var cover = CoverTile(game, CoverW, 8);
+                cover.MouseEnter += (_, __) => { if (HoverReady) Spotlight(game); };
                 cover.ToolTip = $"{lib.Find(e.GameId)?.Name}\n{Format.Day(e.FirstLocal)}";
                 Place(cover, left, Lanes[lane]);
                 var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White };
@@ -75,6 +87,7 @@ namespace PlayniteWrapped.UI.Slides
                 var at = StartMs + ScrollMs * (cx - X0) / width;
                 pops.Add(new KeyValuePair<UIElement, double>(cover, at));
                 pops.Add(new KeyValuePair<UIElement, double>(dot, at));
+                if (game != null) passes.Add(new KeyValuePair<double, GameInfo>(at, game));
             }
         }
 
@@ -89,6 +102,8 @@ namespace PlayniteWrapped.UI.Slides
         {
             exploring = dragging = false;
             clock.Restart();
+            passed = null;
+            follow.Start();
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(Title, 100);
             shift = Math.Max(0, width - View);
@@ -99,6 +114,17 @@ namespace PlayniteWrapped.UI.Slides
             foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
             Hint.Opacity = 0;
             if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + ScrollMs, Anim.Soft));
+        }
+
+        /// <summary>While the frieze scrolls, the backdrop shows the game the playhead last passed; the music stays.</summary>
+        private void FollowPlayhead()
+        {
+            var now = clock.Elapsed.TotalMilliseconds;
+            if (exploring || now > StartMs + ScrollMs) { follow.Stop(); return; }
+            var g = passes.Where(p => p.Key <= now).OrderBy(p => p.Key).LastOrDefault().Value;
+            if (g == null || g == passed) return;
+            passed = g;
+            Spotlight(g, music: false);
         }
 
         /// <summary>First wheel or drag: the automatic scroll stops, every game shows, and the story pauses.</summary>

@@ -226,10 +226,11 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
-                s.Spotlighted += g =>
+                s.Spotlighted += (g, music) =>
                 {
                     if (!InStory || slides[deck.Current] != slide) return;
                     Backdrop.Show(g);
+                    if (!music) return;
                     Audio.Follow(g);
                     if (settings.Music && settings.AutoDownloadMusic) Audio.DownloadMissing(new[] { g.Id }); // plays from the next hover once downloaded
                 };

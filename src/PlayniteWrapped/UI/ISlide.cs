@@ -15,7 +15,7 @@ namespace PlayniteWrapped.UI
         /// <summary>Covers drawn on the slide.</summary>
         System.Collections.Generic.List<GameInfo> Shown { get; }
         /// <summary>The slide puts a game in the spotlight now (a hovered cover): its music and artwork.</summary>
-        event Action<GameInfo> Spotlighted;
+        event Action<GameInfo, bool> Spotlighted;
         void PlayIn();
         TimeSpan Duration { get; }
         /// <summary>True while the slide waits for the user (the story clock holds and clicks don't navigate).</summary>

@@ -22,8 +22,9 @@ namespace PlayniteWrapped.UI.Slides
         private GameInfo music;
 
         /// <summary>Asks the window to put a game in the spotlight now: its music and its artwork behind the slide.</summary>
-        public event Action<GameInfo> Spotlighted;
-        protected void Spotlight(GameInfo g) { if (g != null) Spotlighted?.Invoke(g); }
+        /// <remarks>The flag: the music follows too (a hovered cover); false changes only the artwork (the timeline's playhead).</remarks>
+        public event Action<GameInfo, bool> Spotlighted;
+        protected void Spotlight(GameInfo g, bool music = true) { if (g != null) Spotlighted?.Invoke(g, music); }
 
         /// <summary>Hovering the element spotlights the game.</summary>
         protected T Spotlights<T>(T element, GameInfo g) where T : UIElement { element.MouseEnter += (_, __) => Spotlight(g); return element; }
