@@ -46,3 +46,25 @@ namespace PlayniteWrapped.Tests
         }
     }
 }
+
+namespace PlayniteWrapped.Tests
+{
+    public class VolumeTests
+    {
+        [Theory]
+        [InlineData(1)]
+        [InlineData(7)]
+        public void Level_LowPercentsStayAudible(int percent)
+        {
+            // The player keeps whole hundredths: under 0.005 it rounds to silence.
+            Assert.True(PlayniteWrapped.UI.Audio.Level(percent) >= 0.01);
+        }
+
+        [Fact]
+        public void Level_ZeroIsSilentAndFullIsFull()
+        {
+            Assert.Equal(0, PlayniteWrapped.UI.Audio.Level(0));
+            Assert.Equal(1, PlayniteWrapped.UI.Audio.Level(100));
+        }
+    }
+}

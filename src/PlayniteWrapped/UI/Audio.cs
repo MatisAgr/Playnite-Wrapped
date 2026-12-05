@@ -120,7 +120,10 @@ namespace PlayniteWrapped.UI
         public static string PlayingTrack => music?.Game == null ? null : Path.GetFileNameWithoutExtension(music.Path);
 
         /// <summary>A slider's percent as the player's volume, squared: the ear hears loudness logarithmically, so a straight percent barely changes anything until near zero.</summary>
-        public static double Level(int percent) => Math.Pow(Math.Max(0, Math.Min(100, percent)) / 100.0, 2);
+        public static double Level(int percent) => percent <= 0 ? 0 : Audible(Math.Pow(Math.Min(100, percent) / 100.0, 2));
+
+        /// <summary>The player keeps whole hundredths of volume: anything under 0.005 rounds to silence, so a sound that should play gets at least 0.01.</summary>
+        private static double Audible(double volume) => volume <= 0 ? 0 : Math.Max(0.01, volume);
 
         /// <summary>Lowers the music while the story is paused.</summary>
         public static void Duck(bool on) => ducked = on;
@@ -129,7 +132,7 @@ namespace PlayniteWrapped.UI
         {
             if (settings == null) return;
             // Muted music keeps playing silently, so unmuting picks it up where it is.
-            var target = settings.MusicMuted ? 0 : Level(settings.MusicVolume) * (ducked ? DuckLevel : 1);
+            var target = settings.MusicMuted ? 0 : Audible(Level(settings.MusicVolume) * (ducked ? DuckLevel : 1));
             var step = 0.04 / FadeSeconds;
             foreach (var t in tracks.ToList())
             {

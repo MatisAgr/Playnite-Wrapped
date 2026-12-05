@@ -27,17 +27,6 @@
         <Button x:Name="MusicButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,52,184,0" Width="44" Height="44" Padding="0" FontFamily="{StaticResource IconFont}" FontSize="16"
                 Content="&#xE8D6;" Click="Music_Click" />
-        <!-- What plays: slides out of the music button while it is hovered. -->
-        <Border x:Name="MusicBubble" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,46,240,0" MaxWidth="460"
-                Background="#F21B1540" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="16" Padding="18,10"
-                Opacity="0" IsHitTestVisible="False">
-            <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
-            <StackPanel>
-                <TextBlock x:Name="MusicGame" FontFamily="{StaticResource TextFont}" FontSize="17" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" />
-                <TextBlock x:Name="MusicTrack" FontFamily="{StaticResource TextFont}" FontSize="14" Foreground="#D0FFFFFF" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                <TextBlock x:Name="MusicHint" FontFamily="{StaticResource TextFont}" FontSize="12" Foreground="#80FFFFFF" Margin="0,6,0,0" />
-            </StackPanel>
-        </Border>
         <Button x:Name="SkipButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                 Margin="0,0,44,36" Click="Skip_Click" Visibility="Collapsed" />
         <!-- A game's sheet, over everything while it is open. -->

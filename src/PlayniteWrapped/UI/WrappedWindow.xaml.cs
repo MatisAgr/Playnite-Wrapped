@@ -50,9 +50,27 @@ namespace PlayniteWrapped.UI
             holdTimer = new DispatcherTimer { Interval = HoldToPause };
             holdTimer.Tick += (_, __) => { holdTimer.Stop(); heldPaused = true; UpdateClock(); };
             PauseButton.ToolTip = Loc.Get("LOCWrapped_Pause_Tip");
-            EffectsButton.ToolTip = Loc.Get("LOCWrapped_Effects_Tip");
-            MusicButton.MouseEnter += (_, __) => ShowMusicBubble(true);
-            MusicButton.MouseLeave += (_, __) => ShowMusicBubble(false);
+            // Hovering a sound button opens its bubble: what plays, and the volume, straight from the settings.
+            musicBubble = new SoundBubble(MusicButton, () => settings.MusicVolume, v =>
+            {
+                settings.MusicVolume = v;
+                if (settings.MusicMuted && v > 0) { settings.MusicMuted = false; ShowSound(); }
+            }, () => settings.Plugin?.SavePluginSettings(settings));
+            musicBubble.Opening += () =>
+            {
+                var game = Audio.PlayingGame;
+                musicBubble.SetText(game != null ? Loc.Format("LOCWrapped_Music_NowPlaying", game) : Loc.Get("LOCWrapped_Music_Generated"),
+                    Audio.PlayingTrack, Loc.Get("LOCWrapped_Music_Tip"));
+            };
+            effectsBubble = new SoundBubble(EffectsButton, () => settings.EffectsVolume, v =>
+            {
+                settings.EffectsVolume = v;
+                if (settings.EffectsMuted && v > 0) { settings.EffectsMuted = false; ShowSound(); }
+            }, () => { settings.Plugin?.SavePluginSettings(settings); Audio.Play(Sfx.Tick); }); // the tick lets the new level be heard
+            effectsBubble.Opening += () => effectsBubble.SetText(Loc.Get("LOCWrapped_Settings_SoundEffects"), null, Loc.Get("LOCWrapped_Effects_Tip"));
+            Root.Children.Insert(Root.Children.IndexOf(SheetHost), musicBubble);
+            Root.Children.Insert(Root.Children.IndexOf(SheetHost), effectsBubble);
+            PlaceSoundButtons(story: false);
             ShowSound();
             // Hovering anything that explains itself (a tooltip) holds the story while it is read.
             SlideHost.AddHandler(ToolTipOpeningEvent, new ToolTipEventHandler((_, __) => { hoverPaused = true; UpdateClock(); }));
@@ -507,25 +525,13 @@ namespace PlayniteWrapped.UI
             var right = story ? 98 : 130;
             EffectsButton.Margin = new Thickness(0, 52, right, 0);
             MusicButton.Margin = new Thickness(0, 52, right + 54, 0);
-            MusicBubble.Margin = new Thickness(0, 46, right + 110, 0);
-        }
-
-        /// <summary>The bubble beside the music button: what plays, read when the mouse arrives so it is never stale.</summary>
-        private void ShowMusicBubble(bool show)
-        {
-            if (show)
-            {
-                var game = Audio.PlayingGame;
-                MusicGame.Text = game != null ? Loc.Format("LOCWrapped_Music_NowPlaying", game) : Loc.Get("LOCWrapped_Music_Generated");
-                MusicTrack.Text = Audio.PlayingTrack ?? "";
-                MusicTrack.Visibility = game != null ? Visibility.Visible : Visibility.Collapsed;
-                MusicHint.Text = Loc.Get("LOCWrapped_Music_Tip");
-                ((TranslateTransform)MusicBubble.RenderTransform).Restart(TranslateTransform.XProperty, Anim.To(18, 0, 280, 0, Anim.Out));
-            }
-            MusicBubble.Restart(OpacityProperty, Anim.To(MusicBubble.Opacity, show ? 1 : 0, show ? 220 : 160, 0, Anim.Soft));
+            effectsBubble.Margin = new Thickness(0, 104, right, 0);
+            musicBubble.Margin = new Thickness(0, 104, right + 54, 0);
         }
 
         // The music note has no "off" glyph in Segoe: a muted note is dimmed instead.
+        private SoundBubble musicBubble, effectsBubble;
+
         private void ShowSound()
         {
             EffectsButton.Content = settings.EffectsMuted ? "\uE74F" : "\uE767";
