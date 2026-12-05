@@ -618,6 +618,7 @@ namespace PlayniteWrapped.UI
             if (key == Key.M) { ToggleMusic(); return true; }
             if (key == Key.E) { ToggleEffects(); return true; }
             if (!InStory) return quiz != null ? quiz.HandleKey(key) : picker != null && picker.IsVisible && picker.HandleKey(key);
+            if (slides[deck.Current] is PodiumGuessSlide podium && podium.HandleKey(key)) return true;
             switch (key)
             {
                 case Key.Right: case Key.Enter: Next(); return true;

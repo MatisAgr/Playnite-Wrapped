@@ -21,7 +21,7 @@ namespace PlayniteWrapped.UI.Slides
         private sealed class Choice
         {
             public Guid Id;
-            public FrameworkElement Root;
+            public FrameworkElement Root, Frame;
             public Border Badge;
             public TextBlock BadgeText, Caption;
         }
@@ -32,6 +32,7 @@ namespace PlayniteWrapped.UI.Slides
         private WrappedReport report;
         private LibraryView lib;
         private bool answered;
+        private int cursor = -1; // cover picked with arrows or a controller
 
         public PodiumGuessSlide() { InitializeComponent(); }
 
@@ -65,11 +66,14 @@ namespace PlayniteWrapped.UI.Slides
                 var frame = new Grid { Cursor = Cursors.Hand };
                 frame.Children.Add(cover);
                 frame.Children.Add(badge);
+                var ring = new Border { CornerRadius = new CornerRadius(22) };
+                ring.SetResourceReference(StyleProperty, "CursorRing");
+                frame.Children.Add(ring);
                 var caption = Text("", "Headline", 30);
                 caption.HorizontalAlignment = HorizontalAlignment.Center;
                 caption.Margin = new Thickness(0, 18, 0, 0);
                 var root = new StackPanel { Width = CoverW, Margin = new Thickness(0, 0, 32, 0), Children = { frame, caption } };
-                var c = new Choice { Id = id, Root = root, Badge = badge, BadgeText = badgeText, Caption = caption };
+                var c = new Choice { Id = id, Root = root, Frame = frame, Badge = badge, BadgeText = badgeText, Caption = caption };
                 Spotlights(frame, game);
                 frame.MouseLeftButtonDown += (_, e) => { if (!answered) e.Handled = true; };
                 frame.MouseLeftButtonUp += (_, e) => { if (answered) return; e.Handled = true; Toggle(c); };
@@ -92,11 +96,29 @@ namespace PlayniteWrapped.UI.Slides
             if (guess.Count == 3) Reveal(animate: true);
         }
 
+        /// <summary>Keyboard and controller: Left/Right move between the covers, Enter picks or unpicks one. False past either end, so the story moves on.</summary>
+        public bool HandleKey(Key key)
+        {
+            if (answered || choices.Count == 0) return false;
+            if (key == Key.Left || key == Key.Right)
+            {
+                var next = cursor < 0 ? 0 : cursor + (key == Key.Left ? -1 : 1);
+                if (next < 0 || next >= choices.Count) return false;
+                if (cursor >= 0) Gamepad.SetSelected(choices[cursor].Frame, false);
+                cursor = next;
+                Gamepad.SetSelected(choices[cursor].Frame, true);
+                return true;
+            }
+            if ((key == Key.Enter || key == Key.Space) && cursor >= 0) { Toggle(choices[cursor]); return true; }
+            return false;
+        }
+
         private void Skip_Click(object sender, RoutedEventArgs e) => Reveal(animate: true);
 
         private void Reveal(bool animate)
         {
             answered = true;
+            if (cursor >= 0) Gamepad.SetSelected(choices[cursor].Frame, false);
             SkipButton.Visibility = Visibility.Collapsed;
             for (var i = 0; i < choices.Count; i++)
             {

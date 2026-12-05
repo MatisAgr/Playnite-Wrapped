@@ -200,16 +200,13 @@ namespace PlayniteWrapped.UI
             return false;
         }
 
-        private static readonly System.Windows.Media.Effects.DropShadowEffect Glow =
-            new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.White, ShadowDepth = 0, BlurRadius = 30, Opacity = 0.9 };
-
         private void MoveCursor(int move)
         {
             var next = cursor < 0 ? 0 : cursor + move;
             if (next < 0 || next >= choiceButtons.Count) return;
-            if (cursor >= 0) choiceButtons[cursor].Effect = null;
+            if (cursor >= 0) Gamepad.SetSelected(choiceButtons[cursor], false);
             cursor = next;
-            choiceButtons[cursor].Effect = Glow;
+            Gamepad.SetSelected(choiceButtons[cursor], true);
         }
 
         /// <summary>How an argument or a choice reads on screen.</summary>

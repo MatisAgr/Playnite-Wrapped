@@ -243,6 +243,7 @@ namespace PlayniteWrapped.UI
                     ToolTip = Format.PeriodLabel(t) + (data ? "" : "\n" + Loc.Get("LOCWrapped_Picker_NoData")),
                 };
                 tile.SetResourceReference(StyleProperty, "Tile");
+                Gamepad.SetSelected(tile, on);
                 ToolTipService.SetShowOnDisabled(tile, true);
                 var captured = t;
                 tile.Click += (_, __) => Select(captured);
