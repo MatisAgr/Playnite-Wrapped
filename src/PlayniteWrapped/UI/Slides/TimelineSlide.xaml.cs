@@ -100,15 +100,26 @@ namespace PlayniteWrapped.UI.Slides
                 // A cover opens its sheet; the track is dragged from between the covers.
                 var game = lib.Find(e.GameId);
                 var cover = CoverTile(game, CoverW, 8);
+                // Hovering a cover lifts its dot on the axis: it grows and turns gold.
+                var grow = new ScaleTransform();
+                var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White, RenderTransform = grow, RenderTransformOrigin = new Point(0.5, 0.5) };
+                Place(dot, cx - 6, Axis - 5);
+                Action<double> lift = to =>
+                {
+                    grow.Restart(ScaleTransform.ScaleXProperty, Anim.To(grow.ScaleX, to, 250, 0, Anim.Soft));
+                    grow.Restart(ScaleTransform.ScaleYProperty, Anim.To(grow.ScaleY, to, 250, 0, Anim.Soft));
+                    if (to > 1) { dot.SetResourceReference(Shape.FillProperty, "LogoGold"); Panel.SetZIndex(dot, ++front); }
+                    else dot.Fill = Brushes.White;
+                };
+                cover.MouseLeave += (_, __) => lift(1);
                 cover.MouseEnter += (_, __) =>
                 {
                     Panel.SetZIndex(cover, ++front); // lanes can overlap: the hovered cover comes on top
+                    lift(1.8);
                     if (HoverReady) { follow.Stop(); Spotlight(game); }
                 };
                 cover.ToolTip = $"{lib.Find(e.GameId)?.Name}\n{Format.Day(e.FirstLocal)}";
                 Place(cover, left, Lanes[lane]);
-                var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White };
-                Place(dot, cx - 6, Axis - 5);
                 var at = StartMs + scrollMs * (cx - X0) / width;
                 pops.Add(new KeyValuePair<UIElement, double>(cover, at));
                 pops.Add(new KeyValuePair<UIElement, double>(dot, at));
