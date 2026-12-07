@@ -38,12 +38,14 @@ namespace PlayniteWrapped.UI.Slides
                 var delta = (r.TotalTime.TotalSeconds - prev.TotalSeconds) / prev.TotalSeconds;
                 var key = delta >= 0 ? "LOCWrapped_Trend_Up" : "LOCWrapped_Trend_Down";
                 // "8 931 % de plus" reads as noise: past ×4, say how many times more.
-                TrendText.Text = (delta >= 0 ? "▲  " : "▼  ") + (delta >= 3
+                TrendIcon.Text = delta >= 0 ? "" : "";
+                TrendText.Text = (delta >= 3
                     ? Loc.Format("LOCWrapped_Trend_Times", (r.TotalTime.TotalSeconds / prev.TotalSeconds).ToString("N0", Loc.Culture), Format.PreviousLabel(r.Period))
                     : Loc.Format(key, Format.Percent(Math.Abs(delta)), Format.PreviousLabel(r.Period)));
                 var accent = ArtCache.Accent(Featured);
                 Trend.Background = new SolidColorBrush(ArtCache.Mix(accent, Colors.White, 0.35));
                 TrendText.SetResourceReference(ForegroundProperty, "Ink");
+                TrendIcon.SetResourceReference(ForegroundProperty, "Ink");
                 Trend.Visibility = Visibility.Visible;
             }
         }
