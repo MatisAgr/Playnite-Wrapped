@@ -16,6 +16,7 @@ namespace PlayniteWrapped.UI.Slides
     {
         private const double StripWidth = 1620, StripHeight = 200;
 
+        public override bool ForOneGame => true;
         public StreaksSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.ActiveDays >= 2;

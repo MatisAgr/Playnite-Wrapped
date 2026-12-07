@@ -10,6 +10,7 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class RhythmSlide : SlideBase
     {
+        public override bool ForOneGame => true;
         public RhythmSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.SessionCount > 0;

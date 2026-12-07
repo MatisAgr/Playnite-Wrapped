@@ -30,5 +30,14 @@ namespace PlayniteWrapped.Tests
             var page = PickerPages.Page(B.Year(2024), 2022, DayOfWeek.Monday, 2026);
             Assert.Equal(new[] { 2022, 2023, 2024, 2025, 2026 }, page.Select(y => y.Start.Year));
         }
+
+        [Fact]
+        public void Years_come_twelve_per_page_counted_back_from_the_last_year()
+        {
+            Assert.Equal(Enumerable.Range(2015, 12), PickerPages.Page(B.Year(2023), 1982, DayOfWeek.Monday, 2026).Select(y => y.Start.Year));
+            Assert.Equal(Enumerable.Range(2003, 12), PickerPages.Page(B.Year(2014), 1982, DayOfWeek.Monday, 2026).Select(y => y.Start.Year));
+            // The oldest page stops at the oldest year.
+            Assert.Equal(Enumerable.Range(1982, 9), PickerPages.Page(B.Year(1982), 1982, DayOfWeek.Monday, 2026).Select(y => y.Start.Year));
+        }
     }
 }

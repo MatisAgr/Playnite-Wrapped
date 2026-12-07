@@ -13,6 +13,7 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class HeatmapSlide : SlideBase
     {
+        public override bool ForOneGame => true;
         public HeatmapSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.SessionCount >= 3;

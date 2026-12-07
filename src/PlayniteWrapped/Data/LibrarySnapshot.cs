@@ -15,6 +15,15 @@ namespace PlayniteWrapped.Data
         public bool HasGameActivity => Sessions.Count > 0;
         public bool HasAchievements => Achievements.Unlocks.Count > 0 || Achievements.TotalByGame.Count > 0;
 
+        /// <summary>The same data cut down to some games: their own Wrapped.</summary>
+        public LibrarySnapshot ForGames(ICollection<System.Guid> games) => new LibrarySnapshot
+        {
+            Library = new LibraryView(Library.Where(g => games.Contains(g.Key)).ToDictionary(g => g.Key, g => g.Value)),
+            Sessions = Sessions.Where(s => games.Contains(s.GameId)).ToList(),
+            Achievements = new AchievementData(Achievements.Unlocks.Where(u => games.Contains(u.GameId)).ToList(),
+                Achievements.TotalByGame.Where(t => games.Contains(t.Key)).ToDictionary(t => t.Key, t => t.Value)),
+        };
+
         public static LibrarySnapshot Load(IPlayniteAPI api)
         {
             var ext = api.Paths.ExtensionsDataPath;

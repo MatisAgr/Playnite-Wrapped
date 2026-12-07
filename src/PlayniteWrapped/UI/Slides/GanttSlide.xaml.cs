@@ -31,6 +31,7 @@ namespace PlayniteWrapped.UI.Slides
 
         private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
 
+        public override bool ForOneGame => true;
         public GanttSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;

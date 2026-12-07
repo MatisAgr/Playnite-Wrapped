@@ -17,6 +17,7 @@ namespace PlayniteWrapped.UI
             {
                 case PeriodKind.Year: return p.Start.Year.ToString(C);
                 case PeriodKind.Month: return C.TextInfo.ToTitleCase(p.Start.ToString("MMMM yyyy", C));
+                case PeriodKind.All: return Loc.Format("LOCWrapped_Period_All", p.Start.ToString("MMMM yyyy", C));
                 default: return $"{p.Start.ToString("d MMM", C)} – {p.End.AddDays(-1).ToString("d MMM", C)}";
             }
         }

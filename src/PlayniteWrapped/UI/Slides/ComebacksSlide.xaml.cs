@@ -9,6 +9,7 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class ComebacksSlide : SlideBase
     {
+        public override bool ForOneGame => true;
         public ComebacksSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.Comebacks.Count > 0;

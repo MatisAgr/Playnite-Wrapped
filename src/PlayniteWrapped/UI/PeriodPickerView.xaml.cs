@@ -59,7 +59,8 @@ namespace PlayniteWrapped.UI
             HelpLogo.Source = Images.Load(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(GetType().Assembly.Location), "icon.png"), 128);
             LaunchButton.Content = Loc.Get("LOCWrapped_Picker_Launch");
             QuizButton.Content = Loc.Get("LOCWrapped_Picker_Quiz");
-            QuizButton.Visibility = available[PeriodKind.Year].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            // Most questions pick among four games: a game's own Wrapped, or a history that short, gets no quiz.
+            QuizButton.Visibility = available[PeriodKind.Year].Count > 0 && snap.Sessions.Select(x => x.GameId).Distinct().Skip(3).Any() ? Visibility.Visible : Visibility.Collapsed;
             MoreButton.Content = Loc.Get("LOCWrapped_Picker_More");
             HelpButton.ToolTip = Loc.Get("LOCWrapped_Help_Title");
             TrophiesButton.ToolTip = Loc.Get("LOCWrapped_Trophies_Title");
@@ -196,10 +197,12 @@ namespace PlayniteWrapped.UI
             var oldest = list.Count == 0 ? selected.Value.Start.Year : list.Last().Start.Year;
             page = PickerPages.Page(selected.Value, oldest, firstDay, opts.NowLocal.Year);
             var c = Loc.Culture;
-            PageLabel.Text = kind == PeriodKind.Year ? Loc.Get("LOCWrapped_Picker_Years")
+            // Years page only when the history spans more than one page of years.
+            var paged = kind != PeriodKind.Year || list.Any(x => x.Start < page[0].Start || x.Start >= page[page.Count - 1].End);
+            PageLabel.Text = kind == PeriodKind.Year
+                ? (paged ? page[0].Start.Year.ToString(c) + " – " + page[page.Count - 1].Start.Year.ToString(c) : Loc.Get("LOCWrapped_Picker_Years"))
                 : kind == PeriodKind.Month ? selected.Value.Start.Year.ToString(c)
                 : c.TextInfo.ToTitleCase(PickerPages.Month(selected.Value).ToString("MMMM yyyy", c));
-            var paged = kind != PeriodKind.Year;
             PagePrev.Visibility = PageNext.Visibility = paged ? Visibility.Visible : Visibility.Collapsed;
             PagePrev.IsEnabled = list.Any(x => x.Start < page[0].Start);
             PageNext.IsEnabled = list.Any(x => x.Start >= page[page.Count - 1].End);

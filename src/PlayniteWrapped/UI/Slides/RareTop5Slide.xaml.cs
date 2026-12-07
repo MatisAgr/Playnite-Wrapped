@@ -11,6 +11,7 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class RareTop5Slide : SlideBase
     {
+        public override bool ForOneGame => true;
         public RareTop5Slide() { InitializeComponent(); }
 
         // A single rare unlock is already the Achievements slide's card.

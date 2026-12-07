@@ -9,12 +9,15 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class IntroSlide : SlideBase
     {
+        public override bool ForOneGame => true;
         public IntroSlide() { InitializeComponent(); }
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             Label.Text = Format.PeriodLabel(r.Period);
-            foreach (var word in Format.ByKind("LOCWrapped_Intro_Title", r.Period.Kind).Split(' '))
+            // A game's own Wrapped opens on its name.
+            var title = r.Focus.HasValue ? lib.Find(r.Focus.Value)?.Name : null;
+            foreach (var word in (title ?? Format.ByKind("LOCWrapped_Intro_Title", r.Period.Kind)).Split(' '))
             {
                 // Resource reference: the slide is not in the window yet when bound.
                 var tb = new TextBlock { Text = word + " ", FontSize = 84, LineHeight = 90 };

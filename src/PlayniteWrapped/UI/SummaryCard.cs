@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -39,17 +40,27 @@ namespace PlayniteWrapped.UI
                 });
 
             var head = new StackPanel();
-            head.Children.Add(Text("Playnite Wrapped", "Lead", wide ? 28 : 34));
+            head.Children.Add(Text(r.Selection > 1 ? Loc.Format("LOCWrapped_Share_Selection", r.Selection) : "Playnite Wrapped", "Lead", wide ? 28 : 34));
             var big = wide ? 100 : 130;
             head.Children.Add(Text(Format.PeriodLabel(r.Period), "Hero", r.Period.Kind == PeriodKind.Week ? big * 0.77 : big, new Thickness(0, 8, 0, 0)));
 
-            var k = wide ? 0.82 : 1; // podium scale: the #1 cover must fit its third of the left column
+            if (r.Focus.HasValue)
+            {
+                root.Children.Add(GameLayout(r, lib.Find(r.Focus.Value), head, wide));
+                root.Children.Add(Logo(wide, false));
+                return root;
+            }
+            // Some games picked: the podium stays, but nothing that describes the player as a whole.
+
+            var picked = r.Selection > 1;
+            var k = picked ? (wide ? 0.92 : 1.08) : wide ? 0.82 : 1; // podium scale: the #1 cover must fit its third of the left column
             var podium = Podium(r, lib, k);
-            var stats = new UniformGrid { Columns = 3 };
-            var statSize = wide ? 60 : 76;
-            var labelSize = wide ? 24 : 30;
+            var stats = new UniformGrid { Columns = picked ? 2 : 3 };
+            var statSize = picked ? (wide ? 84 : 96) : wide ? 60 : 76; // a selection shows fewer numbers: they get the room
+            var labelSize = picked ? (wide ? 28 : 32) : wide ? 24 : 30;
             stats.Children.Add(Stat(Format.HoursShort(r.TotalTime), Loc.Get("LOCWrapped_Summary_Played"), statSize, labelSize));
-            stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
+            if (!picked) // the header already says how many games
+                stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
             stats.Children.Add(Stat(r.SessionCount.ToString("N0", Loc.Culture), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"), statSize, labelSize));
             stats.Children.Add(Stat(r.ActiveDays.ToString("N0", Loc.Culture), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days), statSize, labelSize));
             if (r.LongestStreakDays > 1) stats.Children.Add(Stat(r.LongestStreakDays.ToString("N0", Loc.Culture), Loc.Get("LOCWrapped_Streak_Day_Many"), statSize, labelSize));
@@ -58,8 +69,11 @@ namespace PlayniteWrapped.UI
             var identity = new UniformGrid { Columns = 3 };
             var idSize = wide ? 38 : 48;
             if (r.Genres.Count > 0) identity.Children.Add(Stat(Format.ShareName(r.Genres[0].Name), Loc.Get("LOCWrapped_Summary_TopGenre"), idSize, labelSize));
-            identity.Children.Add(Stat(Loc.Get("LOCWrapped_Profile_" + r.Profile), Loc.Get("LOCWrapped_Profile_Lead"), idSize, labelSize));
-            if (r.HeartYear.HasValue) identity.Children.Add(Stat(r.HeartYear.Value.ToString(), Slides.GenerationSlide.EraName(r.HeartYear.Value), idSize, labelSize));
+            if (r.Selection == 0)
+            {
+                identity.Children.Add(Stat(Loc.Get("LOCWrapped_Profile_" + r.Profile), Loc.Get("LOCWrapped_Profile_Lead"), idSize, labelSize));
+                if (r.HeartYear.HasValue) identity.Children.Add(Stat(r.HeartYear.Value.ToString(), Slides.GenerationSlide.EraName(r.HeartYear.Value), idSize, labelSize));
+            }
 
             var trophies = Trophies(r, wide ? 6 : 4, wide ? 76 : 104, wide ? 34 : 44, wide ? 19 : 24);
 
@@ -73,7 +87,7 @@ namespace PlayniteWrapped.UI
                 left.Children.Add(head);
                 podium.Margin = new Thickness(0, 50, 0, 0);
                 left.Children.Add(podium);
-                var right = new StackPanel { Margin = new Thickness(40, 90, 80, 60) };
+                var right = new StackPanel { Margin = new Thickness(40, 90, 80, 60), VerticalAlignment = picked ? VerticalAlignment.Center : VerticalAlignment.Top }; // the library card can run long: keep it top-aligned
                 Grid.SetColumn(right, 1);
                 right.Children.Add(stats);
                 right.Children.Add(identity);
@@ -84,30 +98,140 @@ namespace PlayniteWrapped.UI
             }
             else
             {
-                var stack = new StackPanel { Margin = new Thickness(80, 90, 80, 80) };
-                stack.Children.Add(head);
+                // Head and podium on top; the rest centred in the height left. A selection has fewer numbers and would leave the bottom empty.
+                var layout = new Grid { Margin = new Thickness(80, 90, 80, 80) };
+                layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                layout.RowDefinitions.Add(new RowDefinition());
+                layout.Children.Add(head);
                 podium.Margin = new Thickness(0, 70, 0, 0);
-                stack.Children.Add(podium);
+                Grid.SetRow(podium, 1);
+                layout.Children.Add(podium);
+                // The library card can run long: it stays top-aligned so an overflow loses only its bottom.
+                var stack = new StackPanel { VerticalAlignment = picked ? VerticalAlignment.Center : VerticalAlignment.Top };
+                Grid.SetRow(stack, 2);
                 stats.Margin = new Thickness(0, 60, 0, 0);
                 stack.Children.Add(stats);
                 identity.Margin = new Thickness(0, 10, 0, 0);
                 stack.Children.Add(identity);
                 if (trophies != null) stack.Children.Add(trophies);
-                root.Children.Add(stack);
+                layout.Children.Add(stack);
+                root.Children.Add(layout);
             }
 
-            // The logo: bottom left of the wide card, top right of the tall one.
+            root.Children.Add(Logo(wide, true));
+            return root;
+        }
+
+        /// <summary>The logo: bottom left of the wide card (top right when the left column runs to the bottom), top right of the tall one.</summary>
+        private static ContentControl Logo(bool wide, bool bottomLeft)
+        {
+            var low = wide && bottomLeft;
             var logo = new ContentControl
             {
                 Width = wide ? 64 : 96, Height = wide ? 64 : 96, Content = WrappedPlugin.CreateLogoIcon(),
-                HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Right,
-                VerticalAlignment = wide ? VerticalAlignment.Bottom : VerticalAlignment.Top,
-                Margin = wide ? new Thickness(80, 0, 0, 56) : new Thickness(0, 90, 80, 0)
+                HorizontalAlignment = low ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+                VerticalAlignment = low ? VerticalAlignment.Bottom : VerticalAlignment.Top,
+                Margin = low ? new Thickness(80, 0, 0, 56) : new Thickness(0, wide ? 70 : 90, 80, 0)
             };
             logo.SetResourceReference(Control.ForegroundProperty, "LogoGold");
-            root.Children.Add(logo);
-            return root;
+            return logo;
         }
+
+        /// <summary>A game's own card: its cover large with the name under it, the hours as the headline, the other numbers spread over the rest.
+        /// No games count, profile, generation or trophies: they compare games, and with one game they say nothing.</summary>
+        private static FrameworkElement GameLayout(WrappedReport r, GameInfo game, FrameworkElement head, bool wide)
+        {
+            var items = new List<KeyValuePair<string, string>>
+            {
+                Pair(r.SessionCount.ToString("N0", Loc.Culture), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many")),
+                // "out of 1,607" reads as noise when the period is the game's whole history.
+                Pair(r.ActiveDays.ToString("N0", Loc.Culture), r.Period.Kind == PeriodKind.All ? Loc.Get("LOCWrapped_Share_Days") : Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days))
+            };
+            if (r.LongestSession != null) items.Add(Pair(Format.HoursShort(r.LongestSession.Duration), Loc.Get("LOCWrapped_Share_Longest")));
+            if (r.LongestStreakDays > 1) items.Add(Pair(r.LongestStreakDays.ToString("N0", Loc.Culture), Loc.Get("LOCWrapped_Streak_Day_Many")));
+            if (r.UnlockCount > 0) items.Add(Pair(r.UnlockCount.ToString("N0", Loc.Culture), Loc.Get(r.UnlockCount == 1 ? "LOCWrapped_Ach_Unit_One" : "LOCWrapped_Ach_Unit_Many")));
+            if (r.Genres.Count > 0) items.Add(Pair(Format.ShareName(r.Genres[0].Name), Loc.Get("LOCWrapped_Share_Genre")));
+
+            var statSize = wide ? 86 : 100;
+            var labelSize = wide ? 30 : 34;
+            var grid = new UniformGrid { Columns = 2 };
+            foreach (var i in items)
+            {
+                var s = Stat(i.Key, i.Value, statSize, labelSize);
+                s.VerticalAlignment = VerticalAlignment.Center;
+                s.Margin = new Thickness(0, 0, 30, 0); // the grid's rows already space them: a bottom margin made the last line spill out of its cell and lose its descenders
+                grid.Children.Add(s);
+            }
+            var hours = new StackPanel();
+            hours.Children.Add(Text(Format.HoursShort(r.TotalTime), "Hero", wide ? 210 : 230));
+            hours.Children.Add(Text(Loc.Get("LOCWrapped_Summary_Played"), "Lead", wide ? 38 : 42, new Thickness(4, 0, 0, 0)));
+
+            var coverW = wide ? 465 : 690;
+            var cover = new Border
+            {
+                Width = coverW, Height = coverW * 4 / 3, CornerRadius = new CornerRadius(wide ? 18 : 24), Background = ArtCache.CoverBrush(game),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Effect = new DropShadowEffect { BlurRadius = 60, ShadowDepth = 14, Direction = 270, Opacity = 0.55 }
+            };
+            var name = Text(game?.Name ?? "", "Headline", wide ? 50 : 64, new Thickness(0, wide ? 22 : 30, 0, 0));
+            name.TextTrimming = TextTrimming.WordEllipsis; // two lines at most, then "…"
+            name.MaxHeight = name.LineHeight * 2 + 1;
+            name.Width = coverW;
+            name.HorizontalAlignment = HorizontalAlignment.Left; // under the cover, not centred on a column the title can make wider
+            name.TextAlignment = TextAlignment.Center;
+
+            var layout = new Grid();
+            if (wide)
+            {
+                // Left: when, then the cover and its name down to the bottom. Right: the hours on top, the other numbers filling the height.
+                layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                layout.ColumnDefinitions.Add(new ColumnDefinition());
+                var left = new StackPanel { Margin = new Thickness(80, 70, 0, 60) };
+                left.Children.Add(head);
+                cover.Margin = new Thickness(0, 36, 0, 0);
+                left.Children.Add(cover);
+                left.Children.Add(name);
+                var right = new Grid { Margin = new Thickness(110, 150, 80, 60) };
+                right.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                right.RowDefinitions.Add(new RowDefinition());
+                Grid.SetColumn(right, 1);
+                right.Children.Add(hours);
+                grid.Margin = new Thickness(0, 40, 0, 0);
+                Grid.SetRow(grid, 1);
+                right.Children.Add(grid);
+                layout.Children.Add(left);
+                layout.Children.Add(right);
+            }
+            else
+            {
+                layout.Margin = new Thickness(80, 90, 80, 90);
+                foreach (var h in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
+                    layout.RowDefinitions.Add(new RowDefinition { Height = h });
+                head.Margin = new Thickness(0, 0, 120, 0); // "Depuis juillet 2022" reaches the logo's corner otherwise
+                cover.Margin = new Thickness(0, 60, 0, 0);
+                cover.HorizontalAlignment = HorizontalAlignment.Center;
+                name.HorizontalAlignment = HorizontalAlignment.Center;
+                name.TextAlignment = TextAlignment.Center;
+                hours.Margin = new Thickness(0, 50, 0, 0);
+                grid.Margin = new Thickness(0, 30, 0, 0);
+                foreach (UIElement s in grid.Children) ((FrameworkElement)s).Margin = new Thickness(0, 0, 30, 46); // natural rows here: they need their own gap
+                // Cover and name shrink together when the title or the name takes two lines, so the numbers below keep their size.
+                var art = new StackPanel();
+                art.Children.Add(cover);
+                art.Children.Add(name);
+                var block = new Viewbox { Child = art, StretchDirection = StretchDirection.DownOnly, VerticalAlignment = VerticalAlignment.Top };
+                var row = 0;
+                foreach (var e in new FrameworkElement[] { head, block, hours, grid })
+                {
+                    Grid.SetRow(e, row++);
+                    layout.Children.Add(e);
+                }
+            }
+            return layout;
+        }
+
+        private static KeyValuePair<string, string> Pair(string value, string label) => new KeyValuePair<string, string>(value, label);
 
         public static Size ShareSize(bool wide) => wide ? new Size(1920, 1080) : new Size(1080, 2400);
 
@@ -120,8 +244,9 @@ namespace PlayniteWrapped.UI
             double[] cover = { 300, 240, 240 }, step = { 200, 140, 105 };
             for (var col = 0; col < 3; col++)
             {
-                steps.ColumnDefinitions.Add(new ColumnDefinition());
                 var rank = order[col];
+                // Columns as wide as their cover: equal thirds were narrower than the #1 cover, which got cut.
+                steps.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(cover[rank] + 20, GridUnitType.Star) });
                 if (rank >= podium.Count) continue;
                 var p = podium[rank];
                 var place = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10 * k, 0, 10 * k, 0) };
@@ -130,13 +255,8 @@ namespace PlayniteWrapped.UI
                     Width = cover[rank] * k, Height = cover[rank] * k * 4 / 3, CornerRadius = new CornerRadius(14 * k), Background = ArtCache.CoverBrush(p.Game),
                     Effect = new DropShadowEffect { BlurRadius = 40 * k, ShadowDepth = 10 * k, Direction = 270, Opacity = 0.5 }
                 });
-                var name = Text(p.Game?.Name ?? "", "Lead", 28 * k, new Thickness(0, 14 * k, 0, 0));
-                name.TextAlignment = TextAlignment.Center;
-                name.MaxHeight = 62 * k;
-                name.TextTrimming = TextTrimming.CharacterEllipsis;
-                name.SetResourceReference(TextBlock.ForegroundProperty, "Paper");
-                place.Children.Add(name);
-                var hours = Text(Format.HoursShort(p.Stat.Time), "Headline", 36 * k, new Thickness(0, 2, 0, 10 * k));
+                // No name: the covers say which game it is, and long names crowded the steps.
+                var hours = Text(Format.HoursShort(p.Stat.Time), "Headline", 36 * k, new Thickness(0, 14 * k, 0, 10 * k));
                 hours.HorizontalAlignment = HorizontalAlignment.Center;
                 place.Children.Add(hours);
                 var digit = (rank == 0 ? 88 : 64) * k;

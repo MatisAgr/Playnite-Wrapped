@@ -30,6 +30,9 @@ namespace PlayniteWrapped.UI
         private readonly Dictionary<int, Rectangle> progressFills = new Dictionary<int, Rectangle>();
         private LibrarySnapshot snap;
         private PeriodPickerView picker;
+        /// <summary>A game's own Wrapped: its story starts at once, over the period the settings pick, and closing it closes the window.</summary>
+        private readonly Guid? oneGame;
+        private readonly int selection;
         private QuizView quiz;
         private CalcOptions opts;
         private IReadOnlyList<ISlide> slides;
@@ -44,9 +47,11 @@ namespace PlayniteWrapped.UI
         private readonly PadFocus focus;
         private readonly StackPanel storyHint;
 
-        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false)
+        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false, Guid? oneGame = null, int selection = 0)
         {
             InitializeComponent();
+            this.oneGame = oneGame;
+            this.selection = selection;
             this.settings = settings;
             // Resource references, not copies: a language picked in the settings while Wrapped is open applies at once.
             SkipButton.SetResourceReference(ContentProperty, "LOCWrapped_SkipToSummary");
@@ -130,6 +135,20 @@ namespace PlayniteWrapped.UI
                     return;
                 }
                 opts = new CalcOptions { ExcludeHidden = settings.ExcludeHidden, NowLocal = DateTime.Now, FirstDayOfWeek = FirstDayOfWeek, LaterTag = Loc.Get("LOCWrapped_LaterTag") };
+                if (oneGame.HasValue)
+                {
+                    var period = GameStats.Scope(settings.GameScope, oneGame.Value, snap.Sessions, opts.NowLocal, FirstDayOfWeek, snap.Achievements.Unlocks);
+                    var report = WrappedCalculator.Calculate(period, snap.Sessions, snap.Achievements, snap.Library, opts);
+                    report.Focus = oneGame;
+                    if (report.IsEmpty)
+                    {
+                        ShowScreen(Message(Loc.Format("LOCWrapped_Game_Empty", Format.PeriodLabel(period)), null, Loc.Get("LOCWrapped_Close"), Close));
+                        return;
+                    }
+                    ScreenHost.Children.Clear();
+                    StartStory(report);
+                    return;
+                }
                 picker = new PeriodPickerView(snap, settings, opts, FirstDayOfWeek, SetBackdrop, initial);
                 picker.Launch += StartStory;
                 picker.QuizRequested += OpenQuiz;
@@ -231,7 +250,9 @@ namespace PlayniteWrapped.UI
             finally { launching = false; }
             storyPeriod = report.Period.ToString();
             storyReport = report;
+            report.Selection = selection;
             slides = NewSlides();
+            if (report.Focus.HasValue) slides = slides.Where(s => s.ForOneGame).ToArray();
             foreach (var s in slides)
             {
                 if (s.HasData(report)) s.Bind(report, snap.Library); // Bind may assume data
@@ -261,8 +282,11 @@ namespace PlayniteWrapped.UI
             UpdateStoryHint();
             PlaceSoundButtons(story: true);
             var leaving = picker;
-            leaving.IsHitTestVisible = false;
-            Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
+            if (leaving != null)
+            {
+                leaving.IsHitTestVisible = false;
+                Anim.SlideOut(leaving, 320, () => { if (InStory) leaving.Visibility = Visibility.Collapsed; });
+            }
             Show(deck.Current);
             if (settings.Music && settings.AutoDownloadMusic)
             {
@@ -477,7 +501,7 @@ namespace PlayniteWrapped.UI
             Audio.CancelPending();
             Audio.Play(Sfx.Turn);
 
-            if (slide is SummarySlide && !settings.SeenPeriods.Contains(storyPeriod))
+            if (slide is SummarySlide && !storyReport.Focus.HasValue && !settings.SeenPeriods.Contains(storyPeriod))
             {
                 // Watched to the end: the picker may now show this period's podium.
                 settings.SeenPeriods.Add(storyPeriod);
