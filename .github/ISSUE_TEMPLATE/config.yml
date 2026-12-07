@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Wiki
+    url: https://github.com/MatisAgr/Playnite-Wrapped/tree/main/docs/wiki
+    about: Theme integration, languages, quiz questions and fun facts.

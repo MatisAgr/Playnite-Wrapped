@@ -1,0 +1,21 @@
+name: Translation
+description: A new language or a fix to an existing one.
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: How to add or fix a language is in [Adding a language](https://github.com/MatisAgr/Playnite-Wrapped/blob/main/docs/wiki/Adding-a-language.md).
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "Polish (pl_PL)"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: The texts to fix, or a link to your file.
+    validations:
+      required: true
