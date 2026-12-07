@@ -175,8 +175,8 @@ namespace PlayniteWrapped.UI
                 Effect = new DropShadowEffect { BlurRadius = 60, ShadowDepth = 14, Direction = 270, Opacity = 0.55 }
             };
             var name = Text(game?.Name ?? "", "Headline", wide ? 50 : 64, new Thickness(0, wide ? 22 : 30, 0, 0));
-            name.TextWrapping = TextWrapping.NoWrap;
-            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            name.TextTrimming = TextTrimming.WordEllipsis; // two lines at most, then "…"
+            name.MaxHeight = name.LineHeight * 2 + 1;
             name.Width = coverW;
             name.HorizontalAlignment = HorizontalAlignment.Left; // under the cover, not centred on a column the title can make wider
             name.TextAlignment = TextAlignment.Center;
@@ -206,17 +206,23 @@ namespace PlayniteWrapped.UI
             else
             {
                 layout.Margin = new Thickness(80, 90, 80, 90);
-                foreach (var h in new[] { GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star) })
+                foreach (var h in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
                     layout.RowDefinitions.Add(new RowDefinition { Height = h });
                 head.Margin = new Thickness(0, 0, 120, 0); // "Depuis juillet 2022" reaches the logo's corner otherwise
                 cover.Margin = new Thickness(0, 60, 0, 0);
                 cover.HorizontalAlignment = HorizontalAlignment.Center;
                 name.HorizontalAlignment = HorizontalAlignment.Center;
                 name.TextAlignment = TextAlignment.Center;
-                hours.Margin = new Thickness(0, 60, 0, 0);
+                hours.Margin = new Thickness(0, 50, 0, 0);
                 grid.Margin = new Thickness(0, 30, 0, 0);
+                foreach (UIElement s in grid.Children) ((FrameworkElement)s).Margin = new Thickness(0, 0, 30, 46); // natural rows here: they need their own gap
+                // Cover and name shrink together when the title or the name takes two lines, so the numbers below keep their size.
+                var art = new StackPanel();
+                art.Children.Add(cover);
+                art.Children.Add(name);
+                var block = new Viewbox { Child = art, StretchDirection = StretchDirection.DownOnly, VerticalAlignment = VerticalAlignment.Top };
                 var row = 0;
-                foreach (var e in new FrameworkElement[] { head, cover, name, hours, grid })
+                foreach (var e in new FrameworkElement[] { head, block, hours, grid })
                 {
                     Grid.SetRow(e, row++);
                     layout.Children.Add(e);
@@ -248,13 +254,8 @@ namespace PlayniteWrapped.UI
                     Width = cover[rank] * k, Height = cover[rank] * k * 4 / 3, CornerRadius = new CornerRadius(14 * k), Background = ArtCache.CoverBrush(p.Game),
                     Effect = new DropShadowEffect { BlurRadius = 40 * k, ShadowDepth = 10 * k, Direction = 270, Opacity = 0.5 }
                 });
-                var name = Text(p.Game?.Name ?? "", "Lead", 28 * k, new Thickness(0, 14 * k, 0, 0));
-                name.TextAlignment = TextAlignment.Center;
-                name.MaxHeight = 62 * k;
-                name.TextTrimming = TextTrimming.CharacterEllipsis;
-                name.SetResourceReference(TextBlock.ForegroundProperty, "Paper");
-                place.Children.Add(name);
-                var hours = Text(Format.HoursShort(p.Stat.Time), "Headline", 36 * k, new Thickness(0, 2, 0, 10 * k));
+                // No name: the covers say which game it is, and long names crowded the steps.
+                var hours = Text(Format.HoursShort(p.Stat.Time), "Headline", 36 * k, new Thickness(0, 14 * k, 0, 10 * k));
                 hours.HorizontalAlignment = HorizontalAlignment.Center;
                 place.Children.Add(hours);
                 var digit = (rank == 0 ? 88 : 64) * k;
