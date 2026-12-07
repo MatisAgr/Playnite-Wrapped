@@ -36,6 +36,14 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void The_first_game_started_on_a_month_change_clears_the_separator()
+        {
+            var x = TimelineSlide.Spread(new[] { 0.5, 0.9 }, 1000, new[] { 0.5 }, out var marks);
+            Assert.Equal(new[] { 574.0, 974 }, x);
+            Assert.Equal(new[] { 500.0 }, marks);
+        }
+
+        [Fact]
         public void A_month_far_from_any_game_keeps_its_date()
         {
             var x = TimelineSlide.Spread(new[] { 0.1, 0.9 }, 1000, new[] { 0.5 }, out var marks);

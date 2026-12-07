@@ -71,13 +71,14 @@ namespace PlayniteWrapped.UI.Slides
 
             var line = new Rectangle { Width = width, Height = 2, Fill = Brushes.White, Opacity = 0.35 };
             Place(line, X0, Axis);
+            var separators = new List<Rectangle>();
             for (var d = p.Start; d < p.End; d = d.AddDays(1))
             {
                 if (year && d.Day != 1) continue;
                 var label = p.Kind == PeriodKind.Week ? d.ToString("ddd d", Loc.Culture) : p.Kind == PeriodKind.Month ? d.Day.ToString() : d.ToString("MMM", Loc.Culture);
                 var m = months.IndexOf(d);
                 var at = m >= 0 ? X0 + marks[m] : x(d);
-                if (year) Place(new Rectangle { Width = 2, Height = Lanes[3] + CoverW * 4 / 3 - Lanes[2], Fill = Brushes.White, Opacity = 0.22 }, at - 1, Lanes[2]);
+                if (year) { var sep = new Rectangle { Width = 2, Fill = Brushes.White, Opacity = 0.22 }; separators.Add(sep); Place(sep, at - 1, 0); }
                 else Place(new Rectangle { Width = 2, Height = 14, Fill = Brushes.White, Opacity = 0.5 }, at, Axis - 6);
                 var t = Text(label, "Lead", year ? 28 : 22);
                 if (year) t.Foreground = Brushes.White;
@@ -113,6 +114,14 @@ namespace PlayniteWrapped.UI.Slides
                 pops.Add(new KeyValuePair<UIElement, double>(dot, at));
                 if (game != null) passes.Add(new KeyValuePair<double, GameInfo>(at, game));
             }
+            // The separators span the lanes in use: a single row of covers either side gets half-height lines.
+            var outer = lastRight[2] > double.MinValue || lastRight[3] > double.MinValue;
+            var top = outer ? Lanes[2] : Lanes[0];
+            foreach (var sep in separators)
+            {
+                Canvas.SetTop(sep, top);
+                sep.Height = (outer ? Lanes[3] : Lanes[1]) + CoverW * 4 / 3 - top;
+            }
         }
 
         /// <summary>The most games the frieze shows: the most played of the period.</summary>
@@ -144,7 +153,7 @@ namespace PlayniteWrapped.UI.Slides
                 {
                     if (i > 0) push = Math.Max(push, x[i - 1] + clear - bounds[b] * width);
                     marks[b] = bounds[b] * width + push;
-                    crossed = i > 0;
+                    crossed = true;
                 }
                 if (i == x.Length) break;
                 if (i > 0) push = Math.Max(push, x[i - 1] + gap - fractions[i] * width);
