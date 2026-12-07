@@ -1,9 +1,9 @@
 AddonId: PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba
 Packages:
-  - Version: 1.1.1
+  - Version: 1.2.0
     RequiredApiVersion: 6.19.0
     ReleaseDate: 2026-12-07
-    PackageUrl: https://github.com/MatisAgr/Playnite-Wrapped/releases/download/1.1.1/PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba_1_1_1.pext
+    PackageUrl: https://github.com/MatisAgr/Playnite-Wrapped/releases/download/1.2.0/PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba_1_2_0.pext
     Changelog:
       - "The timeline shows up to 40 games for a week, 65 for a month and 200 for a year, and the play periods up to 40, 65 and 100, so games started late in the period are no longer left out"
       - "Both slides say how many games they show; the timeline fits the screen when it can, spreads out only where games start close together and separates the months of a year with a gap and a line"
