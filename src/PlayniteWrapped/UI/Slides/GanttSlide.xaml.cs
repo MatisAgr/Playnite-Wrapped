@@ -19,8 +19,8 @@ namespace PlayniteWrapped.UI.Slides
     /// </summary>
     public partial class GanttSlide : SlideBase
     {
-        private const double X0 = 560, X1 = 1770, ChartTop = 330, ViewH = 690, RowH = 60, BarH = 22, MinBar = 10, StartMs = 600, ScrollMs = 9000;
-        private const int MaxGames = 40;
+        private const double X0 = 560, X1 = 1770, ChartTop = 330, ViewH = 690, RowH = 60, BarH = 22, MinBar = 10, StartMs = 600, BaseScrollMs = 9000;
+        private double scrollMs = BaseScrollMs;
 
         private readonly List<KeyValuePair<UIElement, double>> pops = new List<KeyValuePair<UIElement, double>>();
         private readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
@@ -29,14 +29,14 @@ namespace PlayniteWrapped.UI.Slides
         private double shift, targetY, contentH, dragFromMouse, dragFromY;
         private bool exploring, dragging, dragged;
 
-        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
+        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + scrollMs;
 
         public override bool ForOneGame => true;
         public GanttSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;
 
-        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 3000);
+        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + scrollMs + 3000);
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
@@ -65,8 +65,9 @@ namespace PlayniteWrapped.UI.Slides
                 Axis.Children.Add(t);
             }
 
-            var keep = new HashSet<Guid>(r.PlayedGames.Take(MaxGames));
+            var keep = new HashSet<Guid>(r.PlayedGames.Take(TimelineSlide.MaxGames(p.Kind)));
             var entries = r.Timeline.Where(e => keep.Contains(e.GameId)).ToList();
+            scrollMs = ScrollMsFor(entries.Count);
             Featured = Music = lib.Find(r.PlayedGames[0]);
             var bars = new GeometryGroup();
             for (var i = 0; i < entries.Count; i++)
@@ -93,7 +94,7 @@ namespace PlayniteWrapped.UI.Slides
                 Canvas.SetTop(name, top + (RowH - 30) / 2);
                 Rows.Children.Add(cover);
                 Rows.Children.Add(name);
-                var at = StartMs + ScrollMs * (x(e.FirstLocal) - X0) / (X1 - X0);
+                var at = StartMs + scrollMs * (x(e.FirstLocal) - X0) / (X1 - X0);
                 pops.Add(new KeyValuePair<UIElement, double>(cover, at));
                 pops.Add(new KeyValuePair<UIElement, double>(name, at));
                 foreach (var s in e.Spans)
@@ -113,6 +114,9 @@ namespace PlayniteWrapped.UI.Slides
             shift = Math.Max(0, contentH - ViewH);
         }
 
+        /// <summary>A list longer than 40 rows scrolls for longer so it stays readable, up to two and a half times.</summary>
+        public static double ScrollMsFor(int rows) => BaseScrollMs * Math.Max(1, Math.Min(2.5, rows / 40.0));
+
         public override void PlayIn()
         {
             exploring = dragging = false;
@@ -121,14 +125,14 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Lead, 0);
             Anim.FadeUp(Title, 100);
             Playhead.Restart(OpacityProperty, Anim.To(0, 0.85, 300, StartMs - 300));
-            head.Restart(TranslateTransform.XProperty, Anim.To(X0, X1, ScrollMs, StartMs, Anim.Linear));
+            head.Restart(TranslateTransform.XProperty, Anim.To(X0, X1, scrollMs, StartMs, Anim.Linear));
             uncovered.Restart(RectangleGeometry.RectProperty, new RectAnimation(new Rect(0, 0, X0, contentH), new Rect(0, 0, X1 + MinBar, contentH),
-                TimeSpan.FromMilliseconds(ScrollMs)) { BeginTime = TimeSpan.FromMilliseconds(StartMs), EasingFunction = Anim.Linear });
-            scroll.Restart(TranslateTransform.YProperty, Anim.To(0, -shift, ScrollMs, StartMs, Anim.Linear));
+                TimeSpan.FromMilliseconds(scrollMs)) { BeginTime = TimeSpan.FromMilliseconds(StartMs), EasingFunction = Anim.Linear });
+            scroll.Restart(TranslateTransform.YProperty, Anim.To(0, -shift, scrollMs, StartMs, Anim.Linear));
             targetY = -shift;
             foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
             Hint.Opacity = 0;
-            if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + ScrollMs, Anim.Soft));
+            if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + scrollMs, Anim.Soft));
         }
 
         /// <summary>First wheel: the list stops scrolling on its own, every bar shows, and the story pauses.</summary>

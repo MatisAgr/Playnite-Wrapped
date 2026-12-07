@@ -15,8 +15,8 @@ namespace PlayniteWrapped.UI.Slides
     /// <summary>A frieze of the period that scrolls slowly; each game pops in when the playhead reaches its first session. Hovering a cover plays its music over its artwork.</summary>
     public partial class TimelineSlide : SlideBase
     {
-        private const double X0 = 150, View = 1620, Axis = 700, CoverW = 100, StartMs = 600, ScrollMs = 9000;
-        private const int MaxGames = 40;
+        private const double X0 = 150, View = 1620, Axis = 700, CoverW = 100, StartMs = 600, BaseScrollMs = 9000;
+        private double scrollMs = BaseScrollMs;
         private static readonly double[] Lanes = { Axis - 24 - CoverW * 4 / 3, Axis + 60, Axis - 174 - CoverW * 4 / 3, Axis + 210 };
 
         private readonly List<KeyValuePair<UIElement, double>> pops = new List<KeyValuePair<UIElement, double>>();
@@ -33,7 +33,7 @@ namespace PlayniteWrapped.UI.Slides
         private const double BackdropMs = 1500;
 
         /// <summary>Hovering plays a game only once the frieze stops moving: while it scrolls, the covers slide under a still mouse.</summary>
-        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + ScrollMs;
+        private bool HoverReady => exploring || clock.Elapsed.TotalMilliseconds >= StartMs + scrollMs;
 
         public TimelineSlide()
         {
@@ -43,7 +43,7 @@ namespace PlayniteWrapped.UI.Slides
 
         public override bool HasData(WrappedReport r) => r.Timeline.Count >= 2;
 
-        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + ScrollMs + 3000); // time to hover or drag once it stops
+        public override TimeSpan Duration => TimeSpan.FromMilliseconds(StartMs + scrollMs + 3000); // time to hover or drag once it stops
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
@@ -53,7 +53,12 @@ namespace PlayniteWrapped.UI.Slides
             Track.RenderTransform = track;
             Playhead.RenderTransform = head;
             Title.Text = Format.ByKind("LOCWrapped_Timeline_Title", p.Kind);
-            width = p.Kind == PeriodKind.Week ? View : p.Kind == PeriodKind.Month ? p.Days * 110 : p.Days * 14;
+            var baseWidth = p.Kind == PeriodKind.Week ? View : p.Kind == PeriodKind.Month ? p.Days * 110 : p.Days * 14;
+            var keep = new HashSet<Guid>(r.PlayedGames.Take(MaxGames(p.Kind)));
+            var entries = r.Timeline.Where(e => keep.Contains(e.GameId)).ToList();
+            // Games started close together widen the frieze, and it scrolls for longer at the same speed.
+            width = FitWidth(entries.Select(e => (e.FirstLocal - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds).ToList(), baseWidth);
+            scrollMs = BaseScrollMs * width / baseWidth;
             Func<DateTime, double> x = t => X0 + (t - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds * width;
 
             var line = new Rectangle { Width = width, Height = 2, Fill = Brushes.White, Opacity = 0.35 };
@@ -68,10 +73,6 @@ namespace PlayniteWrapped.UI.Slides
                 Place(t, x(d) + 6, Axis + 12);
             }
 
-            // Half of what the lanes hold end to end, leaving room for games started close together; a year's frieze keeps far more than 40.
-            var max = Math.Max(MaxGames, (int)(width / (CoverW + 8) * Lanes.Length / 2));
-            var keep = new HashSet<Guid>(r.PlayedGames.Take(max));
-            var entries = r.Timeline.Where(e => keep.Contains(e.GameId)).ToList();
             Featured = lib.Find(entries[0].GameId);
             var lastRight = Lanes.Select(_ => double.MinValue).ToArray();
             foreach (var e in entries)
@@ -94,11 +95,35 @@ namespace PlayniteWrapped.UI.Slides
                 Place(cover, left, Lanes[lane]);
                 var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White };
                 Place(dot, cx - 6, Axis - 5);
-                var at = StartMs + ScrollMs * (cx - X0) / width;
+                var at = StartMs + scrollMs * (cx - X0) / width;
                 pops.Add(new KeyValuePair<UIElement, double>(cover, at));
                 pops.Add(new KeyValuePair<UIElement, double>(dot, at));
                 if (game != null) passes.Add(new KeyValuePair<double, GameInfo>(at, game));
             }
+        }
+
+        /// <summary>The most games the frieze and the play periods show: the most played of the period.</summary>
+        public static int MaxGames(PeriodKind k) => k == PeriodKind.Week ? 40 : k == PeriodKind.Month ? 65 : 100;
+
+        /// <summary>The frieze's width once every cover finds a lane: grows from <paramref name="width"/> until none overlaps, at most twice.</summary>
+        public static double FitWidth(IReadOnlyList<double> fractions, double width)
+        {
+            var w = width;
+            while (!Fits(fractions, w) && w < width * 2) w = Math.Min(width * 2, w * 1.15);
+            return w;
+        }
+
+        private static bool Fits(IReadOnlyList<double> fractions, double width)
+        {
+            var lastRight = Lanes.Select(_ => double.MinValue).ToArray();
+            foreach (var f in fractions)
+            {
+                var left = f * width - CoverW / 2;
+                var lane = Array.FindIndex(lastRight, r => r + 8 <= left);
+                if (lane < 0) return false;
+                lastRight[lane] = left + CoverW;
+            }
+            return true;
         }
 
         private void Place(UIElement e, double left, double top)
@@ -118,12 +143,12 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(Title, 100);
             shift = Math.Max(0, width - View);
             Cursor = shift > 0 ? Cursors.ScrollWE : null;
-            track.Restart(TranslateTransform.XProperty, Anim.To(0, -shift, ScrollMs, StartMs, Anim.Linear));
-            head.Restart(TranslateTransform.XProperty, Anim.To(X0, X0 + Math.Min(width, View), ScrollMs, StartMs, Anim.Linear));
+            track.Restart(TranslateTransform.XProperty, Anim.To(0, -shift, scrollMs, StartMs, Anim.Linear));
+            head.Restart(TranslateTransform.XProperty, Anim.To(X0, X0 + Math.Min(width, View), scrollMs, StartMs, Anim.Linear));
             Playhead.Restart(OpacityProperty, Anim.To(0.85, 0.85, 1));
             foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
             Hint.Opacity = 0;
-            if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + ScrollMs, Anim.Soft));
+            if (shift > 0) Hint.Restart(OpacityProperty, Anim.To(0, 0.8, 800, StartMs + scrollMs, Anim.Soft));
         }
 
         /// <summary>While the frieze scrolls, the backdrop shows the game the playhead last passed; the music stays.</summary>
@@ -132,7 +157,7 @@ namespace PlayniteWrapped.UI.Slides
             var now = clock.Elapsed.TotalMilliseconds;
             if (exploring) { follow.Stop(); return; }
             var g = passes.Where(p => p.Key <= now).OrderBy(p => p.Key).LastOrDefault().Value;
-            if (g == null || g == passed) { if (now > StartMs + ScrollMs) follow.Stop(); return; }
+            if (g == null || g == passed) { if (now > StartMs + scrollMs) follow.Stop(); return; }
             if (passed != null && now - passedAt < BackdropMs) return; // the last game still shows once the wait is over
             passed = g;
             passedAt = now;
