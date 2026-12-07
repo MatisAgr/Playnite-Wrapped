@@ -7,6 +7,7 @@ Packages:
     Changelog:
       - "The timeline and the play periods show up to 40 games for a week, 65 for a month and 100 for a year, so games started late in the period are no longer left out"
       - "The timeline widens when games start close together, and both slides last longer when there are many games"
+      - "The play periods list scrolls only once its newest row nears the bottom of the screen"
   - Version: 1.1.0
     RequiredApiVersion: 6.19.0
     ReleaseDate: 2026-12-07

@@ -40,5 +40,13 @@ namespace PlayniteWrapped.Tests
         [InlineData(200, 22500)]
         public void The_play_periods_scroll_longer_when_the_list_is_long(int rows, double ms) =>
             Assert.Equal(ms, GanttSlide.ScrollMsFor(rows));
+
+        [Theory]
+        [InlineData(0, 0)]      // the first rows show without scrolling
+        [InlineData(9, 0)]      // row 10 ends at 600 px, inside the 690 px chart less one row
+        [InlineData(11, 90)]    // row 12 ends at 720 px: the list moves just enough to keep it a row above the bottom
+        [InlineData(99, 5310)]  // the last row stops at the list's end
+        public void The_play_periods_scroll_only_once_the_reveal_nears_the_bottom(int row, double offset) =>
+            Assert.Equal(offset, GanttSlide.ScrollFor(row, 100));
     }
 }

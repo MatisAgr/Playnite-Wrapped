@@ -23,6 +23,7 @@ namespace PlayniteWrapped.UI.Slides
         private double scrollMs = BaseScrollMs;
 
         private readonly List<KeyValuePair<UIElement, double>> pops = new List<KeyValuePair<UIElement, double>>();
+        private readonly List<double> rowAt = new List<double>(); // when each row appears
         private readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
         private readonly TranslateTransform scroll = new TranslateTransform(), head = new TranslateTransform();
         private readonly RectangleGeometry uncovered = new RectangleGeometry();
@@ -97,6 +98,7 @@ namespace PlayniteWrapped.UI.Slides
                 var at = StartMs + scrollMs * (x(e.FirstLocal) - X0) / (X1 - X0);
                 pops.Add(new KeyValuePair<UIElement, double>(cover, at));
                 pops.Add(new KeyValuePair<UIElement, double>(name, at));
+                rowAt.Add(at);
                 foreach (var s in e.Spans)
                 {
                     var w = Math.Max(MinBar, x(s.End) - x(s.Start));
@@ -117,6 +119,10 @@ namespace PlayniteWrapped.UI.Slides
         /// <summary>A list longer than 40 rows scrolls for longer so it stays readable, up to two and a half times.</summary>
         public static double ScrollMsFor(int rows) => BaseScrollMs * Math.Max(1, Math.Min(2.5, rows / 40.0));
 
+        /// <summary>How far the list has scrolled when row <paramref name="row"/> appears: enough to keep it a row above the chart's bottom.</summary>
+        public static double ScrollFor(int row, int rows) =>
+            Math.Max(0, Math.Min(Math.Max(0, rows * RowH - ViewH), (row + 1) * RowH - (ViewH - RowH)));
+
         public override void PlayIn()
         {
             exploring = dragging = false;
@@ -128,7 +134,12 @@ namespace PlayniteWrapped.UI.Slides
             head.Restart(TranslateTransform.XProperty, Anim.To(X0, X1, scrollMs, StartMs, Anim.Linear));
             uncovered.Restart(RectangleGeometry.RectProperty, new RectAnimation(new Rect(0, 0, X0, contentH), new Rect(0, 0, X1 + MinBar, contentH),
                 TimeSpan.FromMilliseconds(scrollMs)) { BeginTime = TimeSpan.FromMilliseconds(StartMs), EasingFunction = Anim.Linear });
-            scroll.Restart(TranslateTransform.YProperty, Anim.To(0, -shift, scrollMs, StartMs, Anim.Linear));
+            // The list follows the reveal: it moves only once the newest row nears the bottom of the chart.
+            var follow = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(StartMs + scrollMs) };
+            follow.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            for (var i = 0; i < rowAt.Count; i++)
+                follow.KeyFrames.Add(new LinearDoubleKeyFrame(-ScrollFor(i, rowAt.Count), KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(rowAt[i]))));
+            scroll.Restart(TranslateTransform.YProperty, follow);
             targetY = -shift;
             foreach (var kv in pops) Anim.Reveal(kv.Key, kv.Value, 0.5, 600);
             Hint.Opacity = 0;
