@@ -122,15 +122,15 @@ namespace PlayniteWrapped
         public void OpenGameWrapped(ICollection<Guid> games)
         {
             var set = new HashSet<Guid>(games);
-            Open(() => LibrarySnapshot.Load(PlayniteApi).ForGames(set), null, set.Count == 1 ? set.First() : (Guid?)null);
+            Open(() => LibrarySnapshot.Load(PlayniteApi).ForGames(set), null, set.Count == 1 ? set.First() : (Guid?)null, set.Count > 1 ? set.Count : 0);
         }
 
-        private void Open(Func<LibrarySnapshot> load, Period? initial, Guid? focus = null)
+        private void Open(Func<LibrarySnapshot> load, Period? initial, Guid? focus = null, int selection = 0)
         {
             try
             {
                 var app = PlayniteApi.Dialogs.GetCurrentAppWindow();
-                var window = new WrappedWindow(load, Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen, focus);
+                var window = new WrappedWindow(load, Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen, focus, selection);
                 // Owned through Win32 only: as a WPF child, Playnite darkens its window whenever one of its own dialogs opens meanwhile, and keeps it dark after Wrapped closes.
                 new System.Windows.Interop.WindowInteropHelper(window).Owner = new System.Windows.Interop.WindowInteropHelper(app).Handle;
                 window.Closing += (_, __) => app.Activate();

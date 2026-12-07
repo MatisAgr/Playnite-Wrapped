@@ -545,4 +545,8 @@
     <sys:String x:Key="LOCWrapped_Settings_GameScope_Month">This month</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_GameScope_Week">This week</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_GameScopeHint">A game's Wrapped tab and its own Wrapped (the game's button, right-click) cover this period.</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Selection">Wrapped of {0} picked games</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Days">days played</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Longest">longest session</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Genre">genre</sys:String>
 </ResourceDictionary>

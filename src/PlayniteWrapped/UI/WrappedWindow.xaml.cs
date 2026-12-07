@@ -32,6 +32,7 @@ namespace PlayniteWrapped.UI
         private PeriodPickerView picker;
         /// <summary>A game's own Wrapped: its story starts at once, over the period the settings pick, and closing it closes the window.</summary>
         private readonly Guid? oneGame;
+        private readonly int selection;
         private QuizView quiz;
         private CalcOptions opts;
         private IReadOnlyList<ISlide> slides;
@@ -46,10 +47,11 @@ namespace PlayniteWrapped.UI
         private readonly PadFocus focus;
         private readonly StackPanel storyHint;
 
-        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false, Guid? oneGame = null)
+        public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false, Guid? oneGame = null, int selection = 0)
         {
             InitializeComponent();
             this.oneGame = oneGame;
+            this.selection = selection;
             this.settings = settings;
             // Resource references, not copies: a language picked in the settings while Wrapped is open applies at once.
             SkipButton.SetResourceReference(ContentProperty, "LOCWrapped_SkipToSummary");
@@ -248,6 +250,7 @@ namespace PlayniteWrapped.UI
             finally { launching = false; }
             storyPeriod = report.Period.ToString();
             storyReport = report;
+            report.Selection = selection;
             slides = NewSlides();
             if (report.Focus.HasValue) slides = slides.Where(s => s.ForOneGame).ToArray();
             foreach (var s in slides)

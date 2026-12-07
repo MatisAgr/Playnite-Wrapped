@@ -38,30 +38,39 @@ namespace PlayniteWrapped.UI
                     OpacityMask = new LinearGradientBrush(Colors.Black, Colors.Transparent, wide ? 0 : 90)
                 });
 
+            // One game: its cover instead of the podium, and only what describes that game. Some games: the podium, but nothing that describes the player.
+            var one = r.Focus.HasValue ? lib.Find(r.Focus.Value) : null;
             var head = new StackPanel();
-            head.Children.Add(Text("Playnite Wrapped", "Lead", wide ? 28 : 34));
+            head.Children.Add(Text(r.Selection > 1 ? Loc.Format("LOCWrapped_Share_Selection", r.Selection) : "Playnite Wrapped", "Lead", wide ? 28 : 34));
             var big = wide ? 100 : 130;
             head.Children.Add(Text(Format.PeriodLabel(r.Period), "Hero", r.Period.Kind == PeriodKind.Week ? big * 0.77 : big, new Thickness(0, 8, 0, 0)));
 
             var k = wide ? 0.82 : 1; // podium scale: the #1 cover must fit its third of the left column
-            var podium = Podium(r, lib, k);
+            var podium = r.Focus.HasValue ? Feature(one, wide) : Podium(r, lib, k);
             var stats = new UniformGrid { Columns = 3 };
-            var statSize = wide ? 60 : 76;
-            var labelSize = wide ? 24 : 30;
+            var statSize = r.Focus.HasValue ? (wide ? 84 : 96) : wide ? 60 : 76; // one game has fewer numbers: they get the room
+            var labelSize = r.Focus.HasValue ? (wide ? 28 : 34) : wide ? 24 : 30;
             stats.Children.Add(Stat(Format.HoursShort(r.TotalTime), Loc.Get("LOCWrapped_Summary_Played"), statSize, labelSize));
-            stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
+            if (!r.Focus.HasValue)
+                stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
             stats.Children.Add(Stat(r.SessionCount.ToString("N0", Loc.Culture), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"), statSize, labelSize));
-            stats.Children.Add(Stat(r.ActiveDays.ToString("N0", Loc.Culture), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days), statSize, labelSize));
+            // "out of 1,607" reads as noise when the period is a game's whole history.
+            stats.Children.Add(Stat(r.ActiveDays.ToString("N0", Loc.Culture), r.Period.Kind == PeriodKind.All ? Loc.Get("LOCWrapped_Share_Days") : Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days), statSize, labelSize));
             if (r.LongestStreakDays > 1) stats.Children.Add(Stat(r.LongestStreakDays.ToString("N0", Loc.Culture), Loc.Get("LOCWrapped_Streak_Day_Many"), statSize, labelSize));
+            if (r.Focus.HasValue && r.LongestSession != null) stats.Children.Add(Stat(Format.HoursShort(r.LongestSession.Duration), Loc.Get("LOCWrapped_Share_Longest"), statSize, labelSize));
             if (r.UnlockCount > 0) stats.Children.Add(Stat(r.UnlockCount.ToString("N0", Loc.Culture), Loc.Get(r.UnlockCount == 1 ? "LOCWrapped_Ach_Unit_One" : "LOCWrapped_Ach_Unit_Many"), statSize, labelSize));
 
             var identity = new UniformGrid { Columns = 3 };
             var idSize = wide ? 38 : 48;
-            if (r.Genres.Count > 0) identity.Children.Add(Stat(Format.ShareName(r.Genres[0].Name), Loc.Get("LOCWrapped_Summary_TopGenre"), idSize, labelSize));
-            identity.Children.Add(Stat(Loc.Get("LOCWrapped_Profile_" + r.Profile), Loc.Get("LOCWrapped_Profile_Lead"), idSize, labelSize));
-            if (r.HeartYear.HasValue) identity.Children.Add(Stat(r.HeartYear.Value.ToString(), Slides.GenerationSlide.EraName(r.HeartYear.Value), idSize, labelSize));
+            if (r.Genres.Count > 0) identity.Children.Add(Stat(Format.ShareName(r.Genres[0].Name), Loc.Get(r.Focus.HasValue ? "LOCWrapped_Share_Genre" : "LOCWrapped_Summary_TopGenre"), idSize, labelSize));
+            if (!r.Focus.HasValue && r.Selection == 0)
+            {
+                identity.Children.Add(Stat(Loc.Get("LOCWrapped_Profile_" + r.Profile), Loc.Get("LOCWrapped_Profile_Lead"), idSize, labelSize));
+                if (r.HeartYear.HasValue) identity.Children.Add(Stat(r.HeartYear.Value.ToString(), Slides.GenerationSlide.EraName(r.HeartYear.Value), idSize, labelSize));
+            }
 
-            var trophies = Trophies(r, wide ? 6 : 4, wide ? 76 : 104, wide ? 34 : 44, wide ? 19 : 24);
+            // Trophies compare games with each other: for one game most would be won by default.
+            var trophies = r.Focus.HasValue ? null : Trophies(r, wide ? 6 : 4, wide ? 76 : 104, wide ? 34 : 44, wide ? 19 : 24);
 
             if (wide)
             {
@@ -156,6 +165,43 @@ namespace PlayniteWrapped.UI
                 steps.Children.Add(place);
             }
             return steps;
+        }
+
+        /// <summary>A game's own card: its cover, large, with its name beside it.</summary>
+        private static FrameworkElement Feature(GameInfo game, bool wide)
+        {
+            var w = wide ? 420 : 640;
+            if (!wide)
+            {
+                // The tall card has height to spare: cover centred and large, the name under it.
+                var stack = new StackPanel();
+                stack.Children.Add(new Border
+                {
+                    Width = w, Height = w * 4 / 3, CornerRadius = new CornerRadius(22), Background = ArtCache.CoverBrush(game),
+                    Effect = new DropShadowEffect { BlurRadius = 60, ShadowDepth = 14, Direction = 270, Opacity = 0.55 }
+                });
+                var title = Text(game?.Name ?? "", "Headline", 76, new Thickness(0, 40, 0, 0));
+                title.TextAlignment = TextAlignment.Center;
+                title.MaxHeight = 76 * 1.08 * 2;
+                title.TextTrimming = TextTrimming.WordEllipsis;
+                stack.Children.Add(title);
+                return stack;
+            }
+            var row = new Grid();
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition());
+            row.Children.Add(new Border
+            {
+                Width = w, Height = w * 4 / 3, CornerRadius = new CornerRadius(18), Background = ArtCache.CoverBrush(game),
+                Effect = new DropShadowEffect { BlurRadius = 50, ShadowDepth = 12, Direction = 270, Opacity = 0.55 }
+            });
+            var name = Text(game?.Name ?? "", "Headline", wide ? 58 : 66, new Thickness(44, 0, 0, 0));
+            name.VerticalAlignment = VerticalAlignment.Bottom;
+            name.MaxHeight = (wide ? 58 : 66) * 1.08 * 4;
+            name.TextTrimming = TextTrimming.WordEllipsis;
+            Grid.SetColumn(name, 1);
+            row.Children.Add(name);
+            return row;
         }
 
         private static StackPanel Trophies(WrappedReport r, int columns, double medalSize, double titleSize, double labelSize)

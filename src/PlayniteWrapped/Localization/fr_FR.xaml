@@ -545,4 +545,8 @@
     <sys:String x:Key="LOCWrapped_Settings_GameScope_Month">Ce mois-ci</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_GameScope_Week">Cette semaine</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_GameScopeHint">Les stats de l'onglet Wrapped d'un jeu et son propre Wrapped (bouton du jeu, clic droit) couvrent cette période.</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Selection">Wrapped de {0} jeux choisis</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Days">jours de jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Longest">plus longue session</sys:String>
+    <sys:String x:Key="LOCWrapped_Share_Genre">genre</sys:String>
 </ResourceDictionary>
