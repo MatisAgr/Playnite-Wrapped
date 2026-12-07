@@ -19,13 +19,31 @@ namespace PlayniteWrapped.UI
     public sealed class ThemeData : INotifyPropertyChanged
     {
         private bool hasData;
-        private string totalTime = "";
-        private int sessions, unlocked;
+        private string totalTime = "", firstPlayed = "", lastPlayed = "", longestSession = "", averageSession = "";
+        private int sessions, unlocked, daysPlayed, longestStreak, achievementTotal;
+        private double totalHours;
+        private Guid game;
+
+        public ThemeData()
+        {
+            OpenWrapped = new Playnite.SDK.RelayCommand(() => WrappedPlugin.Instance?.OpenGameWrapped(new[] { game }), () => hasData && game != Guid.Empty);
+        }
 
         public bool HasData { get => hasData; set => Set(ref hasData, value, nameof(HasData)); }
         public string TotalTime { get => totalTime; set => Set(ref totalTime, value, nameof(TotalTime)); }
+        public double TotalHours { get => totalHours; set => Set(ref totalHours, value, nameof(TotalHours)); }
         public int Sessions { get => sessions; set => Set(ref sessions, value, nameof(Sessions)); }
+        public int DaysPlayed { get => daysPlayed; set => Set(ref daysPlayed, value, nameof(DaysPlayed)); }
+        public string FirstPlayed { get => firstPlayed; set => Set(ref firstPlayed, value, nameof(FirstPlayed)); }
+        public string LastPlayed { get => lastPlayed; set => Set(ref lastPlayed, value, nameof(LastPlayed)); }
+        public string LongestSession { get => longestSession; set => Set(ref longestSession, value, nameof(LongestSession)); }
+        public string AverageSession { get => averageSession; set => Set(ref averageSession, value, nameof(AverageSession)); }
+        public int LongestStreak { get => longestStreak; set => Set(ref longestStreak, value, nameof(LongestStreak)); }
         public int Unlocked { get => unlocked; set => Set(ref unlocked, value, nameof(Unlocked)); }
+        /// <summary>The game's achievement count; 0 when no source knows it.</summary>
+        public int AchievementTotal { get => achievementTotal; set => Set(ref achievementTotal, value, nameof(AchievementTotal)); }
+        /// <summary>Opens the selected game's Wrapped, for a theme's own button.</summary>
+        public System.Windows.Input.ICommand OpenWrapped { get; }
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -36,12 +54,23 @@ namespace PlayniteWrapped.UI
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
-        public void Show(GameStats g)
+        public void Show(Guid id, GameStats g)
         {
+            game = id;
+            var played = g != null && g.Sessions > 0;
             HasData = g != null && g.HasData;
-            TotalTime = g == null || g.Sessions == 0 ? "" : Format.HoursShort(g.Total);
+            TotalTime = played ? Format.HoursShort(g.Total) : "";
+            TotalHours = played ? Math.Round(g.Total.TotalHours, 1) : 0;
             Sessions = g?.Sessions ?? 0;
+            DaysPlayed = g?.DaysPlayed ?? 0;
+            FirstPlayed = played ? Format.Date(g.First) : "";
+            LastPlayed = played ? Format.Date(g.Last) : "";
+            LongestSession = played ? Format.Duration(g.LongestDuration) : "";
+            AverageSession = played ? Format.Duration(g.Average) : "";
+            LongestStreak = g?.LongestStreak ?? 0;
             Unlocked = g?.Unlocked ?? 0;
+            AchievementTotal = g?.AchievementTotal ?? 0;
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
         }
     }
 
