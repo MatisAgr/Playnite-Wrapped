@@ -142,13 +142,14 @@ namespace PlayniteWrapped.UI
             if (r.UnlockCount > 0) items.Add(Pair(r.UnlockCount.ToString("N0", Loc.Culture), Loc.Get(r.UnlockCount == 1 ? "LOCWrapped_Ach_Unit_One" : "LOCWrapped_Ach_Unit_Many")));
             if (r.Genres.Count > 0) items.Add(Pair(Format.ShareName(r.Genres[0].Name), Loc.Get("LOCWrapped_Share_Genre")));
 
-            var statSize = wide ? 92 : 100;
+            var statSize = wide ? 86 : 100;
             var labelSize = wide ? 30 : 34;
             var grid = new UniformGrid { Columns = 2 };
             foreach (var i in items)
             {
                 var s = Stat(i.Key, i.Value, statSize, labelSize);
                 s.VerticalAlignment = VerticalAlignment.Center;
+                s.Margin = new Thickness(0, 0, 30, 0); // the grid's rows already space them: a bottom margin made the last line spill out of its cell and lose its descenders
                 grid.Children.Add(s);
             }
             var hours = new StackPanel();
@@ -166,6 +167,8 @@ namespace PlayniteWrapped.UI
             name.TextWrapping = TextWrapping.NoWrap;
             name.TextTrimming = TextTrimming.CharacterEllipsis;
             name.Width = coverW;
+            name.HorizontalAlignment = HorizontalAlignment.Left; // under the cover, not centred on a column the title can make wider
+            name.TextAlignment = TextAlignment.Center;
 
             var layout = new Grid();
             if (wide)
@@ -178,7 +181,7 @@ namespace PlayniteWrapped.UI
                 cover.Margin = new Thickness(0, 36, 0, 0);
                 left.Children.Add(cover);
                 left.Children.Add(name);
-                var right = new Grid { Margin = new Thickness(110, 170, 80, 70) };
+                var right = new Grid { Margin = new Thickness(110, 150, 80, 60) };
                 right.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 right.RowDefinitions.Add(new RowDefinition());
                 Grid.SetColumn(right, 1);
