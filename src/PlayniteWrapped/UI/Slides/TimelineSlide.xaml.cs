@@ -68,7 +68,9 @@ namespace PlayniteWrapped.UI.Slides
                 Place(t, x(d) + 6, Axis + 12);
             }
 
-            var keep = new HashSet<Guid>(r.PlayedGames.Take(MaxGames));
+            // Half of what the lanes hold end to end, leaving room for games started close together; a year's frieze keeps far more than 40.
+            var max = Math.Max(MaxGames, (int)(width / (CoverW + 8) * Lanes.Length / 2));
+            var keep = new HashSet<Guid>(r.PlayedGames.Take(max));
             var entries = r.Timeline.Where(e => keep.Contains(e.GameId)).ToList();
             Featured = lib.Find(entries[0].GameId);
             var lastRight = Lanes.Select(_ => double.MinValue).ToArray();
