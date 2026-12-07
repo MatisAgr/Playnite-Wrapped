@@ -160,12 +160,10 @@
     <sys:String x:Key="LOCWrapped_Unit_Months_Many">{0} months</sys:String>
     <sys:String x:Key="LOCWrapped_Unit_Days_One">{0} day</sys:String>
     <sys:String x:Key="LOCWrapped_Unit_Days_Many">{0} days</sys:String>
-    <sys:String x:Key="LOCWrapped_Timeline_Lead">In the order you started them</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Week">Your week, game by game</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Your month, game by game</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Your year, game by game</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Hint">Scroll or drag to travel back in time</sys:String>
-    <sys:String x:Key="LOCWrapped_Gantt_Lead">And how long each one kept you</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Your week, in play periods</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Your month, in play periods</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Your year, in play periods</sys:String>
@@ -549,4 +547,7 @@
     <sys:String x:Key="LOCWrapped_Share_Days">days played</sys:String>
     <sys:String x:Key="LOCWrapped_Share_Longest">longest session</sys:String>
     <sys:String x:Key="LOCWrapped_Share_Genre">genre</sys:String>
+    <sys:String x:Key="LOCWrapped_Timeline_LeadCount">{0}, in the order you started them</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_LeadCount">{0}, and how long each one kept you</sys:String>
+    <sys:String x:Key="LOCWrapped_Games_OfTotal">{0} of {1} games</sys:String>
 </ResourceDictionary>

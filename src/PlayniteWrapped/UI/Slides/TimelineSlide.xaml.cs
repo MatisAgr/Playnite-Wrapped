@@ -48,18 +48,21 @@ namespace PlayniteWrapped.UI.Slides
         public override void Bind(WrappedReport r, LibraryView lib)
         {
             var p = r.Period;
-            Lead.Text = Loc.Get("LOCWrapped_Timeline_Lead");
             Hint.Text = Loc.Get("LOCWrapped_Timeline_Hint");
             Track.RenderTransform = track;
             Playhead.RenderTransform = head;
             Title.Text = Format.ByKind("LOCWrapped_Timeline_Title", p.Kind);
-            var baseWidth = p.Kind == PeriodKind.Week ? View : p.Kind == PeriodKind.Month ? p.Days * 110 : p.Days * 14;
+            var normal = p.Kind == PeriodKind.Week ? View : p.Kind == PeriodKind.Month ? p.Days * 110 : p.Days * 14;
             var keep = new HashSet<Guid>(r.PlayedGames.Take(MaxGames(p.Kind)));
             var entries = r.Timeline.Where(e => keep.Contains(e.GameId)).ToList();
-            // Games started close together widen the frieze, and it scrolls for longer at the same speed.
-            width = FitWidth(entries.Select(e => (e.FirstLocal - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds).ToList(), baseWidth);
-            scrollMs = BaseScrollMs * width / baseWidth;
-            Func<DateTime, double> x = t => X0 + (t - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds * width;
+            Lead.Text = Loc.Format("LOCWrapped_Timeline_LeadCount", GameCount(entries.Count, r.Timeline.Count));
+            // Games started close together push each other apart: only those moments widen, and the frieze scrolls for longer at the same speed.
+            Func<DateTime, double> frac = t => (t - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds;
+            var fractions = entries.Select(e => frac(e.FirstLocal)).ToList();
+            width = FitWidth(fractions, normal, out var baseWidth);
+            var spread = Spread(fractions, baseWidth);
+            scrollMs = BaseScrollMs * Math.Max(1, width / normal);
+            Func<DateTime, double> x = t => X0 + MapX(frac(t), fractions, spread, baseWidth);
 
             var line = new Rectangle { Width = width, Height = 2, Fill = Brushes.White, Opacity = 0.35 };
             Place(line, X0, Axis);
@@ -75,9 +78,10 @@ namespace PlayniteWrapped.UI.Slides
 
             Featured = lib.Find(entries[0].GameId);
             var lastRight = Lanes.Select(_ => double.MinValue).ToArray();
-            foreach (var e in entries)
+            for (var i = 0; i < entries.Count; i++)
             {
-                var cx = x(e.FirstLocal);
+                var e = entries[i];
+                var cx = X0 + spread[i];
                 var left = cx - CoverW / 2;
                 var lane = Enumerable.Range(0, Lanes.Length).Where(i => lastRight[i] + 8 <= left).DefaultIfEmpty(-1).First();
                 if (lane < 0) lane = Array.IndexOf(lastRight, lastRight.Min());
@@ -102,29 +106,55 @@ namespace PlayniteWrapped.UI.Slides
             }
         }
 
-        /// <summary>The most games the frieze and the play periods show: the most played of the period.</summary>
-        public static int MaxGames(PeriodKind k) => k == PeriodKind.Week ? 40 : k == PeriodKind.Month ? 65 : 100;
+        /// <summary>The most games the frieze shows: the most played of the period.</summary>
+        public static int MaxGames(PeriodKind k) => k == PeriodKind.Week ? 40 : k == PeriodKind.Month ? 65 : k == PeriodKind.Year ? 200 : 100;
 
-        /// <summary>The frieze's width once every cover finds a lane: grows from <paramref name="width"/> until none overlaps, at most twice.</summary>
-        public static double FitWidth(IReadOnlyList<double> fractions, double width)
+        /// <summary>
+        /// Where each game sits on the frieze, in order of first play: at its date, or a quarter cover after the previous one
+        /// when they started close together. The push only grows, so everything after a crowd moves right with it and the
+        /// months keep at least their usual spacing.
+        /// </summary>
+        public static double[] Spread(IReadOnlyList<double> fractions, double width)
         {
-            var w = width;
-            while (!Fits(fractions, w) && w < width * 2) w = Math.Min(width * 2, w * 1.15);
-            return w;
-        }
-
-        private static bool Fits(IReadOnlyList<double> fractions, double width)
-        {
-            var lastRight = Lanes.Select(_ => double.MinValue).ToArray();
-            foreach (var f in fractions)
+            const double gap = (CoverW + 8) / 4; // four lanes: every fourth cover clears the one before
+            var x = new double[fractions.Count];
+            var push = 0.0;
+            for (var i = 0; i < x.Length; i++)
             {
-                var left = f * width - CoverW / 2;
-                var lane = Array.FindIndex(lastRight, r => r + 8 <= left);
-                if (lane < 0) return false;
-                lastRight[lane] = left + CoverW;
+                if (i > 0) push = Math.Max(push, x[i - 1] + gap - fractions[i] * width);
+                x[i] = fractions[i] * width + push;
             }
-            return true;
+            return x;
         }
+
+        /// <summary>
+        /// The frieze's width: the narrower of the screen-wide and the usual layout once games started close together are
+        /// pushed apart, so a few games fit the screen and a crowded period widens only where it needs to.
+        /// </summary>
+        public static double FitWidth(IReadOnlyList<double> fractions, double normal, out double baseWidth)
+        {
+            Func<double, double> total = w =>
+            {
+                var x = Spread(fractions, w);
+                return w + (x.Length == 0 ? 0 : Math.Max(0, x[x.Length - 1] - fractions[fractions.Count - 1] * w));
+            };
+            var screen = total(View);
+            var usual = total(normal);
+            baseWidth = screen <= usual ? View : normal;
+            return Math.Min(screen, usual);
+        }
+
+        /// <summary>A date on the spread frieze: its place in time, moved right by the push of the games before it.</summary>
+        public static double MapX(double fraction, IReadOnlyList<double> fractions, double[] spread, double width)
+        {
+            var push = 0.0;
+            for (var i = 0; i < fractions.Count && fractions[i] <= fraction; i++) push = spread[i] - fractions[i] * width;
+            return fraction * width + push;
+        }
+
+        /// <summary>"101 games", or "100 of 101 games" when the slide keeps only the most played.</summary>
+        public static string GameCount(int shown, int total) =>
+            shown >= total ? Format.Count("LOCWrapped_Games", shown) : Loc.Format("LOCWrapped_Games_OfTotal", shown, total);
 
         private void Place(UIElement e, double left, double top)
         {

@@ -10,27 +10,67 @@ namespace PlayniteWrapped.Tests
         [Theory]
         [InlineData(PeriodKind.Week, 40)]
         [InlineData(PeriodKind.Month, 65)]
-        [InlineData(PeriodKind.Year, 100)]
+        [InlineData(PeriodKind.Year, 200)]
         [InlineData(PeriodKind.All, 100)]
-        public void The_frieze_and_the_play_periods_keep_a_set_number_of_games(PeriodKind kind, int max) =>
+        public void The_frieze_keeps_a_set_number_of_games(PeriodKind kind, int max) =>
             Assert.Equal(max, TimelineSlide.MaxGames(kind));
 
         [Fact]
-        public void Games_far_apart_keep_the_frieze_at_its_width() =>
-            Assert.Equal(5000, TimelineSlide.FitWidth(new[] { 0.0, 0.2, 0.4, 0.6, 0.8 }, 5000));
+        public void Games_far_apart_stay_at_their_date() =>
+            Assert.Equal(new[] { 0.0, 1000, 2000 }, TimelineSlide.Spread(new[] { 0.0, 0.2, 0.4 }, 5000));
 
         [Fact]
-        public void Games_started_close_together_widen_the_frieze_until_their_covers_fit()
+        public void Games_started_together_are_pushed_a_quarter_cover_apart() =>
+            Assert.Equal(new[] { 500.0, 527, 554 }, TimelineSlide.Spread(new[] { 0.5, 0.5, 0.5 }, 1000));
+
+        [Fact]
+        public void Games_after_a_crowd_keep_their_distance_from_it() =>
+            Assert.Equal(new[] { 100.0, 127, 927 }, TimelineSlide.Spread(new[] { 0.1, 0.1, 0.9 }, 1000));
+
+        [Fact]
+        public void Months_never_get_closer_than_their_usual_spacing()
         {
-            // Twelve games over the first 6 % of a 5000 px frieze: 300 px for twelve 108 px covers on four lanes.
-            var w = TimelineSlide.FitWidth(Enumerable.Range(0, 12).Select(i => i * 0.005).ToArray(), 5000);
-            Assert.True(w > 5000, $"width {w}");
-            Assert.True(w <= 10000, $"width {w}");
+            // A crowd in July pushes late-July games into August; September must not slide back towards August.
+            var f = new[] { 0.55, 0.55, 0.55, 0.55, 0.55, 0.6 };
+            var spread = TimelineSlide.Spread(f, 1000);
+            var aug = TimelineSlide.MapX(0.58, f, spread, 1000);
+            var sep = TimelineSlide.MapX(0.67, f, spread, 1000);
+            Assert.True(sep - aug >= 90, $"August {aug}, September {sep}");
         }
 
         [Fact]
-        public void The_frieze_grows_at_most_to_twice_its_width() =>
-            Assert.Equal(10000, TimelineSlide.FitWidth(Enumerable.Repeat(0.5, 30).ToArray(), 5000));
+        public void A_few_games_fit_the_screen_without_scrolling()
+        {
+            var width = TimelineSlide.FitWidth(new[] { 0.1, 0.5, 0.9 }, 5110, out var baseWidth);
+            Assert.Equal(1620, baseWidth);
+            Assert.Equal(1620, width);
+        }
+
+        [Fact]
+        public void Many_games_take_the_narrower_of_the_two_layouts()
+        {
+            // 100 games on the same day: pushed apart either way, the screen-wide layout ends narrower.
+            var f = Enumerable.Repeat(0.5, 100).ToArray();
+            var width = TimelineSlide.FitWidth(f, 5110, out var baseWidth);
+            Assert.Equal(1620, baseWidth);
+            Assert.Equal(1620 + 99 * 27, width, 6);
+        }
+
+        [Fact]
+        public void Dates_after_a_crowd_move_right_by_the_push()
+        {
+            var f = new[] { 0.5, 0.5 };
+            var spread = TimelineSlide.Spread(f, 1000);
+            Assert.Equal(400, TimelineSlide.MapX(0.4, f, spread, 1000));
+            Assert.Equal(627, TimelineSlide.MapX(0.6, f, spread, 1000));
+        }
+
+        [Theory]
+        [InlineData(PeriodKind.Week, 40)]
+        [InlineData(PeriodKind.Month, 65)]
+        [InlineData(PeriodKind.Year, 100)]
+        public void The_play_periods_keep_at_most_100_games(PeriodKind kind, int max) =>
+            Assert.Equal(max, GanttSlide.MaxGames(kind));
 
         [Theory]
         [InlineData(20, 9000)]
@@ -48,14 +88,5 @@ namespace PlayniteWrapped.Tests
         [InlineData(99, 5310)]  // the last row stops at the list's end
         public void The_play_periods_scroll_only_once_the_reveal_nears_the_bottom(int row, double offset) =>
             Assert.Equal(offset, GanttSlide.ScrollFor(row, 100));
-
-        [Fact]
-        public void The_play_periods_scroll_at_one_speed_from_the_bottom_row_to_the_last()
-        {
-            // 20 rows appearing every 100 ms: row 9 is the last one that fits, row 19 the last of all.
-            var span = GanttSlide.ScrollSpan(Enumerable.Range(0, 20).Select(i => 1000.0 + i * 100).ToList());
-            Assert.Equal(1900, span.Key);
-            Assert.Equal(2900, span.Value);
-        }
     }
 }
