@@ -101,11 +101,11 @@ namespace PlayniteWrapped.UI.Slides
                 var game = lib.Find(e.GameId);
                 var cover = CoverTile(game, CoverW, 8);
                 // Hovering a cover lifts its dot on the axis: it grows and turns gold.
-                var grow = new ScaleTransform();
-                var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White, RenderTransform = grow, RenderTransformOrigin = new Point(0.5, 0.5) };
+                var dot = new Ellipse { Width = 12, Height = 12, Fill = Brushes.White};
                 Place(dot, cx - 6, Axis - 5);
                 Action<double> lift = to =>
                 {
+                    var grow = Anim.Transform<ScaleTransform>(dot); // Reveal owns the dot's transform group
                     grow.Restart(ScaleTransform.ScaleXProperty, Anim.To(grow.ScaleX, to, 250, 0, Anim.Soft));
                     grow.Restart(ScaleTransform.ScaleYProperty, Anim.To(grow.ScaleY, to, 250, 0, Anim.Soft));
                     if (to > 1) { dot.SetResourceReference(Shape.FillProperty, "LogoGold"); Panel.SetZIndex(dot, ++front); }

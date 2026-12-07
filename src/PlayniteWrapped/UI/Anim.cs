@@ -42,7 +42,7 @@ namespace PlayniteWrapped.UI
                 FillBehavior = FillBehavior.HoldEnd
             };
 
-        private static T Transform<T>(UIElement e) where T : Transform, new()
+        public static T Transform<T>(UIElement e) where T : Transform, new()
         {
             if (!(e.RenderTransform is TransformGroup group))
             {
