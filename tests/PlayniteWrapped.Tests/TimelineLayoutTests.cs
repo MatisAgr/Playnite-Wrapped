@@ -48,5 +48,14 @@ namespace PlayniteWrapped.Tests
         [InlineData(99, 5310)]  // the last row stops at the list's end
         public void The_play_periods_scroll_only_once_the_reveal_nears_the_bottom(int row, double offset) =>
             Assert.Equal(offset, GanttSlide.ScrollFor(row, 100));
+
+        [Fact]
+        public void The_play_periods_scroll_at_one_speed_from_the_bottom_row_to_the_last()
+        {
+            // 20 rows appearing every 100 ms: row 9 is the last one that fits, row 19 the last of all.
+            var span = GanttSlide.ScrollSpan(Enumerable.Range(0, 20).Select(i => 1000.0 + i * 100).ToList());
+            Assert.Equal(1900, span.Key);
+            Assert.Equal(2900, span.Value);
+        }
     }
 }
