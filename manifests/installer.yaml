@@ -8,6 +8,7 @@ Packages:
       - "A game's own Wrapped: right-click a game, or use the Wrapped button and tab on its page (theme elements Wrapped_PluginButton and Wrapped_PluginPanel)"
       - "The game's tab sums up your story with it; its story keeps the slides that suit one game and ends on its own share card"
       - "A setting picks the period a game's Wrapped covers: all time, this year, this month or this week"
+      - "Themes can bind the selected game's values (time, sessions, days, first and last session, longest and average session, streak, achievements) and an OpenWrapped command"
       - "Wrapped of several picked games, from their right-click menu"
       - "The year grid shows 12 years per page; the total time trend uses an arrow icon"
   - Version: 1.0.1

@@ -76,11 +76,11 @@ namespace PlayniteWrapped
         public override void OnGameSelected(OnGameSelectedEventArgs args)
         {
             var game = args.NewValue?.Count == 1 ? args.NewValue[0].Id : Guid.Empty;
-            if (game == Guid.Empty) { Theme.Show(null); return; }
+            if (game == Guid.Empty) { Theme.Show(Guid.Empty, null); return; }
             History().ContinueWith(t =>
             {
                 var stats = t.Status == TaskStatus.RanToCompletion ? GameStats.For(game, t.Result.Sessions, t.Result.Achievements) : null;
-                Application.Current?.Dispatcher.BeginInvoke((Action)(() => Theme.Show(stats)));
+                Application.Current?.Dispatcher.BeginInvoke((Action)(() => Theme.Show(game, stats)));
             });
         }
 
