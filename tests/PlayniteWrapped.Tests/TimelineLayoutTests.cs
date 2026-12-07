@@ -28,6 +28,29 @@ namespace PlayniteWrapped.Tests
             Assert.Equal(new[] { 100.0, 127, 927 }, TimelineSlide.Spread(new[] { 0.1, 0.1, 0.9 }, 1000));
 
         [Fact]
+        public void Covers_either_side_of_a_month_change_leave_a_gap_with_the_separator_in_the_middle()
+        {
+            var x = TimelineSlide.Spread(new[] { 0.49, 0.51 }, 1000, new[] { 0.5 }, out var marks);
+            Assert.Equal(new[] { 490.0, 638 }, x); // 100 of cover + 48 of gap
+            Assert.Equal(new[] { 564.0 }, marks);
+        }
+
+        [Fact]
+        public void A_month_far_from_any_game_keeps_its_date()
+        {
+            var x = TimelineSlide.Spread(new[] { 0.1, 0.9 }, 1000, new[] { 0.5 }, out var marks);
+            Assert.Equal(new[] { 100.0, 900 }, x);
+            Assert.Equal(new[] { 500.0 }, marks);
+        }
+
+        [Fact]
+        public void The_month_gaps_widen_the_frieze()
+        {
+            var w = TimelineSlide.FitWidth(new[] { 0.49, 0.51 }, 1000, out _, new[] { 0.5 });
+            Assert.Equal(1000 + 128, w, 6); // the usual layout, pushed right by the gap
+        }
+
+        [Fact]
         public void Months_never_get_closer_than_their_usual_spacing()
         {
             // A crowd in July pushes late-July games into August; September must not slide back towards August.

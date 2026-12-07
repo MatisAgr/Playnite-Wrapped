@@ -15,7 +15,7 @@ namespace PlayniteWrapped.UI.Slides
     /// <summary>A frieze of the period that scrolls slowly; each game pops in when the playhead reaches its first session. Hovering a cover plays its music over its artwork.</summary>
     public partial class TimelineSlide : SlideBase
     {
-        private const double X0 = 150, View = 1620, Axis = 700, CoverW = 100, StartMs = 600, BaseScrollMs = 9000;
+        private const double X0 = 150, View = 1620, Axis = 700, CoverW = 100, MonthGap = 48, StartMs = 600, BaseScrollMs = 9000;
         private double scrollMs = BaseScrollMs;
         private static readonly double[] Lanes = { Axis - 24 - CoverW * 4 / 3, Axis + 60, Axis - 174 - CoverW * 4 / 3, Axis + 210 };
 
@@ -59,8 +59,13 @@ namespace PlayniteWrapped.UI.Slides
             // Games started close together push each other apart: only those moments widen, and the frieze scrolls for longer at the same speed.
             Func<DateTime, double> frac = t => (t - p.Start).TotalSeconds / (p.End - p.Start).TotalSeconds;
             var fractions = entries.Select(e => frac(e.FirstLocal)).ToList();
-            width = FitWidth(fractions, normal, out var baseWidth);
-            var spread = Spread(fractions, baseWidth);
+            // A year is cut into months: a gap and a full-height line between the last cover of a month and the first of the next.
+            var year = p.Kind == PeriodKind.Year;
+            var months = new List<DateTime>();
+            for (var d = p.Start; year && d < p.End; d = d.AddDays(1)) if (d.Day == 1 && d > p.Start) months.Add(d);
+            var bounds = months.Select(frac).ToList();
+            width = FitWidth(fractions, normal, out var baseWidth, bounds);
+            var spread = Spread(fractions, baseWidth, bounds, out var marks);
             scrollMs = BaseScrollMs * Math.Max(1, width / normal);
             Func<DateTime, double> x = t => X0 + MapX(frac(t), fractions, spread, baseWidth);
 
@@ -68,12 +73,16 @@ namespace PlayniteWrapped.UI.Slides
             Place(line, X0, Axis);
             for (var d = p.Start; d < p.End; d = d.AddDays(1))
             {
-                if (p.Kind == PeriodKind.Year && d.Day != 1) continue;
+                if (year && d.Day != 1) continue;
                 var label = p.Kind == PeriodKind.Week ? d.ToString("ddd d", Loc.Culture) : p.Kind == PeriodKind.Month ? d.Day.ToString() : d.ToString("MMM", Loc.Culture);
-                Place(new Rectangle { Width = 2, Height = 14, Fill = Brushes.White, Opacity = 0.5 }, x(d), Axis - 6);
-                var t = Text(label, "Lead", 22);
-                t.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-                Place(t, x(d) + 6, Axis + 12);
+                var m = months.IndexOf(d);
+                var at = m >= 0 ? X0 + marks[m] : x(d);
+                if (year) Place(new Rectangle { Width = 2, Height = Lanes[3] + CoverW * 4 / 3 - Lanes[2], Fill = Brushes.White, Opacity = 0.22 }, at - 1, Lanes[2]);
+                else Place(new Rectangle { Width = 2, Height = 14, Fill = Brushes.White, Opacity = 0.5 }, at, Axis - 6);
+                var t = Text(label, "Lead", year ? 28 : 22);
+                if (year) t.Foreground = Brushes.White;
+                else t.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+                Place(t, at + 8, Axis + 12);
             }
 
             Featured = lib.Find(entries[0].GameId);
@@ -114,14 +123,32 @@ namespace PlayniteWrapped.UI.Slides
         /// when they started close together. The push only grows, so everything after a crowd moves right with it and the
         /// months keep at least their usual spacing.
         /// </summary>
-        public static double[] Spread(IReadOnlyList<double> fractions, double width)
+        public static double[] Spread(IReadOnlyList<double> fractions, double width) => Spread(fractions, width, new double[0], out _);
+
+        /// <summary>
+        /// The same, with separators at the sorted fractions <paramref name="bounds"/> (month starts): the covers on either
+        /// side keep <see cref="MonthGap"/> between them and <paramref name="marks"/> gets each separator, in the middle.
+        /// </summary>
+        public static double[] Spread(IReadOnlyList<double> fractions, double width, IReadOnlyList<double> bounds, out double[] marks)
         {
             const double gap = (CoverW + 8) / 4; // four lanes: every fourth cover clears the one before
+            const double clear = CoverW / 2 + MonthGap / 2; // from a cover's centre to the separator
             var x = new double[fractions.Count];
+            marks = new double[bounds.Count];
             var push = 0.0;
-            for (var i = 0; i < x.Length; i++)
+            var b = 0;
+            for (var i = 0; i <= x.Length; i++)
             {
+                var crossed = false;
+                for (; b < bounds.Count && (i == x.Length || bounds[b] <= fractions[i]); b++)
+                {
+                    if (i > 0) push = Math.Max(push, x[i - 1] + clear - bounds[b] * width);
+                    marks[b] = bounds[b] * width + push;
+                    crossed = i > 0;
+                }
+                if (i == x.Length) break;
                 if (i > 0) push = Math.Max(push, x[i - 1] + gap - fractions[i] * width);
+                if (crossed) push = Math.Max(push, marks[b - 1] + clear - fractions[i] * width);
                 x[i] = fractions[i] * width + push;
             }
             return x;
@@ -131,12 +158,15 @@ namespace PlayniteWrapped.UI.Slides
         /// The frieze's width: the narrower of the screen-wide and the usual layout once games started close together are
         /// pushed apart, so a few games fit the screen and a crowded period widens only where it needs to.
         /// </summary>
-        public static double FitWidth(IReadOnlyList<double> fractions, double normal, out double baseWidth)
+        public static double FitWidth(IReadOnlyList<double> fractions, double normal, out double baseWidth, IReadOnlyList<double> bounds = null)
         {
+            bounds = bounds ?? new double[0];
             Func<double, double> total = w =>
             {
-                var x = Spread(fractions, w);
-                return w + (x.Length == 0 ? 0 : Math.Max(0, x[x.Length - 1] - fractions[fractions.Count - 1] * w));
+                var x = Spread(fractions, w, bounds, out var marks);
+                var end = x.Length == 0 ? 0 : x[x.Length - 1] - fractions[fractions.Count - 1] * w;
+                if (marks.Length > 0) end = Math.Max(end, marks[marks.Length - 1] - bounds[bounds.Count - 1] * w);
+                return w + Math.Max(0, end);
             };
             var screen = total(View);
             var usual = total(normal);
