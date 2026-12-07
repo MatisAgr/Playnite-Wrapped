@@ -244,8 +244,9 @@ namespace PlayniteWrapped.UI
             double[] cover = { 300, 240, 240 }, step = { 200, 140, 105 };
             for (var col = 0; col < 3; col++)
             {
-                steps.ColumnDefinitions.Add(new ColumnDefinition());
                 var rank = order[col];
+                // Columns as wide as their cover: equal thirds were narrower than the #1 cover, which got cut.
+                steps.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(cover[rank] + 20, GridUnitType.Star) });
                 if (rank >= podium.Count) continue;
                 var p = podium[rank];
                 var place = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10 * k, 0, 10 * k, 0) };
