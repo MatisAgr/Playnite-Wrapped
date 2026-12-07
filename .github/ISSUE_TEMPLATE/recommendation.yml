@@ -1,0 +1,23 @@
+name: Recommendation
+description: An idea for Wrapped, a slide, a stat, a setting or anything you would like to see.
+labels: [recommendation]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What you would like and why. A sketch or an example from another app is welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - The story (slides, stats, quiz)
+        - Share card, video or GIF
+        - A game's own Wrapped
+        - Music and sounds
+        - Fullscreen mode and controller
+        - Settings
+        - Something else

@@ -134,7 +134,7 @@ home screen shows which of them are installed.
 
 ## Usage
 
-- **Desktop mode:** the **W** icon in the sidebar, or Extensions → Wrapped.
+- **Desktop mode:** the **Wrapped** logo in the sidebar, or Extensions → Wrapped.
 - **Fullscreen mode:** game menu → **Wrapped**. A connected **controller** works there
   (see below).
 - **Notification:** at the start of each week, month or year, Playnite tells you your
