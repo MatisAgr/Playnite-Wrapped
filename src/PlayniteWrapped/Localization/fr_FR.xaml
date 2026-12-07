@@ -527,4 +527,7 @@
     <sys:String x:Key="LOCWrapped_Game_Months">Temps de jeu par mois</sys:String>
     <sys:String x:Key="LOCWrapped_Days_One">{0} jour</sys:String>
     <sys:String x:Key="LOCWrapped_Days_Many">{0} jours</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Story">Ton histoire avec {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Spread">en {0}, sur {1}</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_RarestShare">{0}, débloqué par {1} des joueurs</sys:String>
 </ResourceDictionary>

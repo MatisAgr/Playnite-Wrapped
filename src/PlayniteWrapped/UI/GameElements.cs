@@ -60,16 +60,17 @@ namespace PlayniteWrapped.UI
             WrappedPlugin.Instance.History().ContinueWith(t =>
             {
                 var stats = t.Status == TaskStatus.RanToCompletion ? GameStats.For(id, t.Result.Sessions, t.Result.Achievements) : null;
+                var info = t.Status == TaskStatus.RanToCompletion ? t.Result.Library.Find(id) : null;
                 Dispatcher.BeginInvoke((Action)(() =>
                 {
                     if (shown != id) return; // the selection moved on meanwhile
                     Visibility = stats != null && stats.HasData ? Visibility.Visible : Visibility.Collapsed;
-                    if (Visibility == Visibility.Visible) Show(stats);
+                    if (Visibility == Visibility.Visible) Show(stats, info);
                 }));
             });
         }
 
-        protected abstract void Show(GameStats g);
+        protected abstract void Show(GameStats g, GameInfo game);
 
         protected void OpenStory() { if (GameContext != null) WrappedPlugin.Instance.OpenGameWrapped(new[] { GameContext.Id }); }
 
@@ -97,82 +98,176 @@ namespace PlayniteWrapped.UI
             Content = button;
         }
 
-        protected override void Show(GameStats g) { }
+        protected override void Show(GameStats g, GameInfo game) { }
     }
 
-    /// <summary>Wrapped_PluginPanel: the game's whole history, laid out in the theme's own fonts and colours.</summary>
+    /// <summary>Wrapped_PluginPanel: the game's whole history as a Wrapped card (its own colours, so it reads the same in every theme).</summary>
     public sealed class GamePanel : GameElement
     {
-        private const int Columns = 3;
+        private static readonly Color Ink = Color.FromRgb(0x14, 0x0F, 0x2E), Paper = Color.FromRgb(0xF7, 0xF4, 0xFF), Muted = Color.FromRgb(0xC2, 0xBB, 0xE4);
+        private static readonly FontFamily Display = new FontFamily("Bahnschrift"), Body = new FontFamily("Segoe UI Variable Text, Segoe UI"), Icons = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
 
-        protected override void Show(GameStats g)
+        protected override void Show(GameStats g, GameInfo game)
         {
             var c = Loc.Culture;
+            var accent = ArtCache.Accent(game);
             var root = new StackPanel();
 
-            var tiles = new UniformGrid { Columns = Columns, Margin = new Thickness(0, 0, 0, 16) };
-            void Tile(string labelKey, string value, string detail = null)
-            {
-                if (string.IsNullOrEmpty(value)) return;
-                var box = new StackPanel { Margin = new Thickness(0, 0, 16, 14) };
-                box.Children.Add(Text(Loc.Get(labelKey), "FontSizeSmall", "TextBrushDarker"));
-                box.Children.Add(Text(value, "FontSizeLarge", "TextBrush", true));
-                if (detail != null) box.Children.Add(Text(detail, "FontSizeSmall", "TextBrushDarker"));
-                tiles.Children.Add(box);
-            }
+            root.Children.Add(Label(game == null ? "" : Loc.Format("LOCWrapped_Game_Story", game.Name), 15, Muted));
 
             if (g.Sessions > 0)
             {
-                Tile("LOCWrapped_Game_Total", Format.HoursShort(g.Total));
-                Tile("LOCWrapped_Game_Sessions", g.Sessions.ToString("N0", c));
-                Tile("LOCWrapped_Game_Days", g.DaysPlayed.ToString("N0", c));
-                Tile("LOCWrapped_Game_First", Format.Date(g.First));
-                Tile("LOCWrapped_Game_Last", Format.Date(g.Last));
-                Tile("LOCWrapped_Game_Longest", Format.Duration(g.LongestDuration), Format.Date(g.LongestStart));
-                Tile("LOCWrapped_Game_Average", Format.Duration(g.Average));
-                Tile("LOCWrapped_Game_Streak", Format.Count("LOCWrapped_Days", g.LongestStreak));
-                Tile("LOCWrapped_Game_BestMonth", c.TextInfo.ToTitleCase(g.BestMonth.ToString("MMMM yyyy", c)), Format.HoursShort(g.BestMonthTime));
-                Tile("LOCWrapped_Game_Day", c.TextInfo.ToTitleCase(c.DateTimeFormat.GetDayName(g.FavoriteDay)));
-                Tile("LOCWrapped_Game_Hour", DateTime.Today.AddHours(g.PeakHour).ToString("t", c));
-            }
-            if (g.Unlocked > 0)
-            {
-                Tile("LOCWrapped_Game_Achievements", g.AchievementTotal.HasValue ? g.Unlocked + " / " + g.AchievementTotal.Value : g.Unlocked.ToString("N0", c));
-                if (g.Rarest != null) Tile("LOCWrapped_Game_Rarest", g.Rarest.Name, Format.Percent(g.Rarest.GlobalPercent.Value / 100));
-            }
-            root.Children.Add(tiles);
+                // The hero line, as on the story's total time slide: a giant number, its unit beside it.
+                var hours = g.Total.TotalHours >= 1;
+                var hero = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
+                hero.Children.Add(Big(hours ? string.Format(c, Format.HoursFormat(g.Total), Format.Hours(g.Total)) : Format.Duration(g.Total), 96, FontWeights.Bold, FontStretches.Condensed));
+                if (hours) hero.Children.Add(new TextBlock
+                {
+                    Text = Loc.Get("LOCWrapped_TotalTime_Unit"), FontFamily = Display, FontWeight = FontWeights.SemiBold, FontStretch = FontStretches.SemiCondensed,
+                    FontSize = 32, Foreground = new SolidColorBrush(Paper), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 0, 16)
+                });
+                root.Children.Add(hero);
+                root.Children.Add(Label(Loc.Format("LOCWrapped_Game_Spread", Format.Count("LOCWrapped_Sessions", g.Sessions), Format.Count("LOCWrapped_Days", g.DaysPlayed)), 16, Paper));
 
-            if (g.Months.Count > 1)
-            {
-                root.Children.Add(Text(Loc.Get("LOCWrapped_Game_Months"), "FontSizeSmall", "TextBrushDarker"));
-                root.Children.Add(MonthBars(g));
+                var cards = new UniformGrid { Columns = 3, Margin = new Thickness(-5, 18, -5, 0) };
+                cards.Children.Add(Card("", "LOCWrapped_Game_Longest", Format.Duration(g.LongestDuration), Format.Date(g.LongestStart), accent));
+                cards.Children.Add(Card("", "LOCWrapped_Game_BestMonth", c.TextInfo.ToTitleCase(g.BestMonth.ToString("MMM yyyy", c)), Format.HoursShort(g.BestMonthTime), accent));
+                cards.Children.Add(Card("", "LOCWrapped_Game_Streak", Format.Count("LOCWrapped_Days", g.LongestStreak), null, accent));
+                cards.Children.Add(Card("", "LOCWrapped_Game_Average", Format.Duration(g.Average), null, accent));
+                cards.Children.Add(Card("", "LOCWrapped_Game_Day", c.TextInfo.ToTitleCase(c.DateTimeFormat.GetDayName(g.FavoriteDay)), null, accent));
+                cards.Children.Add(Card("", "LOCWrapped_Game_Hour", DateTime.Today.AddHours(g.PeakHour).ToString("t", c), null, accent));
+                root.Children.Add(cards);
+
+                var dates = new UniformGrid { Columns = 2, Margin = new Thickness(0, 14, 0, 0) };
+                dates.Children.Add(Pair("LOCWrapped_Game_First", Format.Date(g.First)));
+                dates.Children.Add(Pair("LOCWrapped_Game_Last", Format.Date(g.Last)));
+                root.Children.Add(dates);
+
+                if (g.Months.Count > 1) root.Children.Add(MonthBars(g, accent));
             }
 
-            var open = new Button { Content = Loc.Get("LOCWrapped_Game_Open"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 16, 0, 0) };
+            if (g.Unlocked > 0) root.Children.Add(Achievements(g, accent));
+
+            var open = new Button
+            {
+                Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { LogoIcon(Ink), new TextBlock { Text = Loc.Get("LOCWrapped_Game_Open"), FontFamily = Body, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } } },
+                Foreground = new SolidColorBrush(Ink), Background = new SolidColorBrush(Paper), Cursor = System.Windows.Input.Cursors.Hand,
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0), Template = PillTemplate(),
+            };
             open.Click += (_, __) => OpenStory();
             root.Children.Add(open);
-            Content = root;
+
+            // A dark card tinted by the game's own colour, like the story's backdrops.
+            Content = new Border
+            {
+                CornerRadius = new CornerRadius(18), Padding = new Thickness(26, 22, 26, 24), Child = root,
+                Background = new LinearGradientBrush(ArtCache.Mix(accent, Ink, 0.55), Ink, 55),
+            };
         }
 
-        private static UIElement MonthBars(GameStats g)
+        private static TextBlock Label(string text, double size, Color color) =>
+            new TextBlock { Text = text, FontFamily = Body, FontSize = size, Foreground = new SolidColorBrush(color), TextWrapping = TextWrapping.Wrap };
+
+        private static TextBlock Big(string text, double size, FontWeight weight, FontStretch stretch) => new TextBlock
         {
-            const double height = 70;
+            Text = text, FontFamily = Display, FontSize = size, FontWeight = weight, FontStretch = stretch, Foreground = new SolidColorBrush(Paper),
+            LineStackingStrategy = LineStackingStrategy.BlockLineHeight, LineHeight = size * 0.92, TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+
+        private static UIElement Card(string glyph, string labelKey, string value, string detail, Color accent)
+        {
+            var box = new StackPanel();
+            box.Children.Add(new TextBlock { Text = glyph, FontFamily = Icons, FontSize = 18, Foreground = new SolidColorBrush(ArtCache.Mix(accent, Paper, 0.45)), Margin = new Thickness(0, 0, 0, 8) });
+            box.Children.Add(Label(Loc.Get(labelKey), 12, Muted));
+            box.Children.Add(Big(value, 28, FontWeights.SemiBold, FontStretches.SemiCondensed));
+            if (detail != null) box.Children.Add(Label(detail, 12, Muted));
+            return new Border { Background = new SolidColorBrush(Color.FromArgb(0x16, 255, 255, 255)), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(5), Child = box };
+        }
+
+        private static UIElement Pair(string labelKey, string value)
+        {
+            var box = new StackPanel();
+            box.Children.Add(Label(Loc.Get(labelKey), 12, Muted));
+            box.Children.Add(Label(value, 15, Paper));
+            return box;
+        }
+
+        private static UIElement MonthBars(GameStats g, Color accent)
+        {
+            const double height = 80;
+            var c = Loc.Culture;
+            var box = new StackPanel { Margin = new Thickness(0, 20, 0, 0) };
+            box.Children.Add(Label(Loc.Get("LOCWrapped_Game_Months"), 12, Muted));
             var max = g.Months.Max(m => m.Value.TotalHours);
-            var bars = new UniformGrid { Rows = 1, Height = height, Margin = new Thickness(0, 6, 0, 0) };
+            var bars = new UniformGrid { Rows = 1, Height = height, Margin = new Thickness(0, 8, 0, 0) };
+            var bright = ArtCache.Mix(accent, Paper, 0.35);
             foreach (var m in g.Months)
             {
-                var bar = new Rectangle
+                var bar = new Border
                 {
-                    Height = Math.Max(2, max > 0 ? height * m.Value.TotalHours / max : 0),
-                    VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(1, 0, 1, 0), RadiusX = 2, RadiusY = 2,
-                    Opacity = m.Value > TimeSpan.Zero ? 1 : 0.25,
-                    ToolTip = Loc.Culture.TextInfo.ToTitleCase(m.Key.ToString("MMMM yyyy", Loc.Culture)) + " · " + Format.HoursShort(m.Value),
+                    Height = Math.Max(3, max > 0 ? height * m.Value.TotalHours / max : 0), VerticalAlignment = VerticalAlignment.Bottom,
+                    Margin = new Thickness(2, 0, 2, 0), CornerRadius = new CornerRadius(3, 3, 1, 1),
+                    // The best month in full colour, the others dimmer, empty months a mere tick.
+                    Background = new SolidColorBrush(m.Key == g.BestMonth ? bright : Color.FromArgb(m.Value > TimeSpan.Zero ? (byte)0x90 : (byte)0x30, bright.R, bright.G, bright.B)),
                 };
-                bar.SetResourceReference(Shape.FillProperty, "GlyphBrush");
-                // An empty rectangle has no hit area for its tooltip: a transparent column catches the mouse.
-                bars.Children.Add(new Grid { Background = Brushes.Transparent, Children = { bar } });
+                // A transparent column carries the tooltip, so a short bar is easy to point at.
+                bars.Children.Add(new Grid { Background = Brushes.Transparent, Children = { bar }, ToolTip = c.TextInfo.ToTitleCase(m.Key.ToString("MMMM yyyy", c)) + " : " + Format.HoursShort(m.Value) });
             }
-            return bars;
+            box.Children.Add(bars);
+            var ends = new Grid { Margin = new Thickness(2, 6, 2, 0) };
+            ends.Children.Add(Label(c.TextInfo.ToTitleCase(g.Months[0].Key.ToString("MMM yyyy", c)), 11, Muted));
+            var last = Label(c.TextInfo.ToTitleCase(g.Months[g.Months.Count - 1].Key.ToString("MMM yyyy", c)), 11, Muted);
+            last.HorizontalAlignment = HorizontalAlignment.Right;
+            ends.Children.Add(last);
+            box.Children.Add(ends);
+            return box;
+        }
+
+        private static UIElement Achievements(GameStats g, Color accent)
+        {
+            var box = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
+            box.Children.Add(Label(Loc.Get("LOCWrapped_Game_Achievements"), 12, Muted));
+            var line = new WrapPanel();
+            line.Children.Add(Big(g.Unlocked.ToString("N0", Loc.Culture), 44, FontWeights.Bold, FontStretches.Condensed));
+            if (g.AchievementTotal.HasValue)
+                line.Children.Add(new TextBlock { Text = "/ " + g.AchievementTotal.Value.ToString("N0", Loc.Culture), FontFamily = Display, FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Muted), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 0, 0, 8) });
+            box.Children.Add(line);
+            if (g.AchievementTotal.HasValue && g.AchievementTotal.Value > 0)
+            {
+                var share = Math.Min(1, (double)g.Unlocked / g.AchievementTotal.Value);
+                var track = new Grid { Height = 8, Margin = new Thickness(0, 6, 0, 0) };
+                track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(share, GridUnitType.Star) });
+                track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - share, GridUnitType.Star) });
+                var back = new Border { CornerRadius = new CornerRadius(4), Background = new SolidColorBrush(Color.FromArgb(0x22, 255, 255, 255)) };
+                Grid.SetColumnSpan(back, 2);
+                track.Children.Add(back);
+                track.Children.Add(new Border { CornerRadius = new CornerRadius(4), Background = new SolidColorBrush(ArtCache.Mix(accent, Paper, 0.35)) });
+                box.Children.Add(track);
+            }
+            if (g.Rarest != null)
+            {
+                var rarest = Label(Loc.Get("LOCWrapped_Game_Rarest"), 12, Muted);
+                rarest.Margin = new Thickness(0, 12, 0, 0);
+                box.Children.Add(rarest);
+                box.Children.Add(Label(Loc.Format("LOCWrapped_Game_RarestShare", g.Rarest.Name, Format.Percent(g.Rarest.GlobalPercent.Value / 100)), 15, Paper));
+            }
+            return box;
+        }
+
+        private static FrameworkElement LogoIcon(Color color)
+        {
+            return new Path { Data = Geometry.Parse(WrappedPlugin.LogoGeometry), Stretch = Stretch.Uniform, Width = 18, Height = 18, Fill = new SolidColorBrush(color) };
+        }
+
+        /// <summary>A pill drawn from the button's own Background, whatever the theme's button template.</summary>
+        private static ControlTemplate PillTemplate()
+        {
+            var border = new FrameworkElementFactory(typeof(Border));
+            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(22));
+            border.SetValue(Border.PaddingProperty, new Thickness(22, 11, 24, 11));
+            border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding(nameof(Background)) { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            border.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
+            return new ControlTemplate(typeof(Button)) { VisualTree = border };
         }
     }
 }

@@ -9,11 +9,10 @@ its game views; when Wrapped is not installed, they stay empty and nothing break
 | Element | What it shows |
 |---|---|
 | `Wrapped_PluginButton` | A square button with the Wrapped logo. It opens the game's own Wrapped. |
-| `Wrapped_PluginPanel` | The game's whole history: total time, sessions, days played, first and last session, longest and average session, longest streak, best month, favourite day, peak hour, achievements and the rarest one, play time per month, and a button that opens the game's Wrapped. |
+| `Wrapped_PluginPanel` | A Wrapped card in its own colours (tinted by the game) with the game's whole history: total time, sessions, days played, first and last session, longest and average session, longest streak, best month, favourite day, peak hour, achievements and the rarest one, play time per month, and a button that opens the game's Wrapped. |
 
-Both collapse when the game has no session and no achievement. They use the theme's own
-resources (`BaseTextBlockStyle`, `TextBrush`, `TextBrushDarker`, `GlyphBrush`,
-`FontSizeSmall`, `FontSizeLarge`) and its default `Button` style, so they look native.
+Both collapse when the game has no session and no achievement. The button uses the theme's
+default `Button` style; the panel is a dark card that reads the same on any theme.
 
 ```xml
 <ContentControl x:Name="Wrapped_PluginButton" Height="40" />
