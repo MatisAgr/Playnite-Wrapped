@@ -52,13 +52,15 @@ namespace PlayniteWrapped.UI
             }
             // Some games picked: the podium stays, but nothing that describes the player as a whole.
 
-            var k = wide ? 0.82 : 1; // podium scale: the #1 cover must fit its third of the left column
+            var picked = r.Selection > 1;
+            var k = picked ? (wide ? 0.92 : 1.08) : wide ? 0.82 : 1; // podium scale: the #1 cover must fit its third of the left column
             var podium = Podium(r, lib, k);
-            var stats = new UniformGrid { Columns = 3 };
-            var statSize = wide ? 60 : 76;
-            var labelSize = wide ? 24 : 30;
+            var stats = new UniformGrid { Columns = picked ? 2 : 3 };
+            var statSize = picked ? (wide ? 84 : 96) : wide ? 60 : 76; // a selection shows fewer numbers: they get the room
+            var labelSize = picked ? (wide ? 28 : 32) : wide ? 24 : 30;
             stats.Children.Add(Stat(Format.HoursShort(r.TotalTime), Loc.Get("LOCWrapped_Summary_Played"), statSize, labelSize));
-            stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
+            if (!picked) // the header already says how many games
+                stats.Children.Add(Stat(r.DistinctGames.ToString("N0", Loc.Culture), Loc.Get(r.DistinctGames == 1 ? "LOCWrapped_Summary_Game_One" : "LOCWrapped_Summary_Game_Many"), statSize, labelSize));
             stats.Children.Add(Stat(r.SessionCount.ToString("N0", Loc.Culture), Loc.Get(r.SessionCount == 1 ? "LOCWrapped_Rhythm_Sessions_One" : "LOCWrapped_Rhythm_Sessions_Many"), statSize, labelSize));
             stats.Children.Add(Stat(r.ActiveDays.ToString("N0", Loc.Culture), Loc.Format("LOCWrapped_Rhythm_ActiveDays", r.Period.Days), statSize, labelSize));
             if (r.LongestStreakDays > 1) stats.Children.Add(Stat(r.LongestStreakDays.ToString("N0", Loc.Culture), Loc.Get("LOCWrapped_Streak_Day_Many"), statSize, labelSize));
@@ -85,7 +87,7 @@ namespace PlayniteWrapped.UI
                 left.Children.Add(head);
                 podium.Margin = new Thickness(0, 50, 0, 0);
                 left.Children.Add(podium);
-                var right = new StackPanel { Margin = new Thickness(40, 90, 80, 60) };
+                var right = new StackPanel { Margin = new Thickness(40, 90, 80, 60), VerticalAlignment = picked ? VerticalAlignment.Center : VerticalAlignment.Top }; // the library card can run long: keep it top-aligned
                 Grid.SetColumn(right, 1);
                 right.Children.Add(stats);
                 right.Children.Add(identity);
@@ -96,16 +98,25 @@ namespace PlayniteWrapped.UI
             }
             else
             {
-                var stack = new StackPanel { Margin = new Thickness(80, 90, 80, 80) };
-                stack.Children.Add(head);
+                // Head and podium on top; the rest centred in the height left. A selection has fewer numbers and would leave the bottom empty.
+                var layout = new Grid { Margin = new Thickness(80, 90, 80, 80) };
+                layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                layout.RowDefinitions.Add(new RowDefinition());
+                layout.Children.Add(head);
                 podium.Margin = new Thickness(0, 70, 0, 0);
-                stack.Children.Add(podium);
+                Grid.SetRow(podium, 1);
+                layout.Children.Add(podium);
+                // The library card can run long: it stays top-aligned so an overflow loses only its bottom.
+                var stack = new StackPanel { VerticalAlignment = picked ? VerticalAlignment.Center : VerticalAlignment.Top };
+                Grid.SetRow(stack, 2);
                 stats.Margin = new Thickness(0, 60, 0, 0);
                 stack.Children.Add(stats);
                 identity.Margin = new Thickness(0, 10, 0, 0);
                 stack.Children.Add(identity);
                 if (trophies != null) stack.Children.Add(trophies);
-                root.Children.Add(stack);
+                layout.Children.Add(stack);
+                root.Children.Add(layout);
             }
 
             root.Children.Add(Logo(wide, true));
