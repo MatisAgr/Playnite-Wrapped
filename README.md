@@ -76,6 +76,25 @@ watched that period's Wrapped to the end (two settings show them anyway). It als
 
 ![Quiz](docs/screenshots/quiz.jpg)
 
+## A game's own Wrapped
+
+Every game gets its own Wrapped: right-click it and pick **Wrapped → Wrapped for this game**,
+or use the Wrapped button and tab on its page (Stardust and any theme that adds the
+[theme elements](docs/wiki/Theme-integration.md)). The tab sums up your story with the game,
+and **Play its Wrapped** starts a story made for one game, ending on its own share card. The
+settings choose the period it covers: all time (default), this year, this month or this week.
+
+| | |
+|---|---|
+| ![Wrapped tab on a game's page](docs/screenshots/game-panel.jpg) | ![The story of one game](docs/screenshots/game-intro.jpg) ![Longest session](docs/screenshots/game-marathon.jpg) |
+
+![Share card of one game](docs/screenshots/game-card-landscape.jpg)
+
+Select **several games** and right-click → **Wrapped for these N games** for a Wrapped of just
+those games, with their own podium and card:
+
+![Wrapped of picked games](docs/screenshots/game-range.gif)
+
 ## Requirements
 
 | Extension | | Role |

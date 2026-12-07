@@ -1,5 +1,15 @@
 AddonId: PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba
 Packages:
+  - Version: 1.1.0
+    RequiredApiVersion: 6.19.0
+    ReleaseDate: 2026-12-07
+    PackageUrl: https://github.com/MatisAgr/Playnite-Wrapped/releases/download/1.1.0/PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba_1_1_0.pext
+    Changelog:
+      - "A game's own Wrapped: right-click a game, or use the Wrapped button and tab on its page (theme elements Wrapped_PluginButton and Wrapped_PluginPanel)"
+      - "The game's tab sums up your story with it; its story keeps the slides that suit one game and ends on its own share card"
+      - "A setting picks the period a game's Wrapped covers: all time, this year, this month or this week"
+      - "Wrapped of several picked games, from their right-click menu"
+      - "The year grid shows 12 years per page; the total time trend uses an arrow icon"
   - Version: 1.0.1
     RequiredApiVersion: 6.19.0
     ReleaseDate: 2026-12-06
