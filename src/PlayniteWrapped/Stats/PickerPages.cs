@@ -9,14 +9,18 @@ namespace PlayniteWrapped.Stats
         /// <summary>The month a week belongs to: the one holding its fourth day, so each week sits on exactly one page.</summary>
         public static DateTime Month(Period week) => new DateTime(week.Start.AddDays(3).Year, week.Start.AddDays(3).Month, 1);
 
+        public const int YearsPerPage = 12;
+
         public static IReadOnlyList<Period> Page(Period p, int oldestYear, DayOfWeek firstDay, int? lastYear = null)
         {
             var page = new List<Period>();
             switch (p.Kind)
             {
                 case PeriodKind.Year:
+                    // Pages of 12 years (two rows), counted back from the last year so the newest page is full.
                     var last = Math.Max(lastYear ?? p.Start.Year, p.Start.Year);
-                    for (var y = Math.Min(oldestYear, p.Start.Year); y <= last; y++)
+                    var end = last - (last - p.Start.Year) / YearsPerPage * YearsPerPage;
+                    for (var y = Math.Max(end - YearsPerPage + 1, Math.Min(oldestYear, p.Start.Year)); y <= end; y++)
                         page.Add(Period.Containing(PeriodKind.Year, new DateTime(y, 1, 1), firstDay));
                     break;
                 case PeriodKind.Month:

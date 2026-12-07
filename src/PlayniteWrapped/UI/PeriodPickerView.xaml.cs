@@ -196,10 +196,12 @@ namespace PlayniteWrapped.UI
             var oldest = list.Count == 0 ? selected.Value.Start.Year : list.Last().Start.Year;
             page = PickerPages.Page(selected.Value, oldest, firstDay, opts.NowLocal.Year);
             var c = Loc.Culture;
-            PageLabel.Text = kind == PeriodKind.Year ? Loc.Get("LOCWrapped_Picker_Years")
+            // Years page only when the history spans more than one page of years.
+            var paged = kind != PeriodKind.Year || list.Any(x => x.Start < page[0].Start || x.Start >= page[page.Count - 1].End);
+            PageLabel.Text = kind == PeriodKind.Year
+                ? (paged ? page[0].Start.Year.ToString(c) + " – " + page[page.Count - 1].Start.Year.ToString(c) : Loc.Get("LOCWrapped_Picker_Years"))
                 : kind == PeriodKind.Month ? selected.Value.Start.Year.ToString(c)
                 : c.TextInfo.ToTitleCase(PickerPages.Month(selected.Value).ToString("MMMM yyyy", c));
-            var paged = kind != PeriodKind.Year;
             PagePrev.Visibility = PageNext.Visibility = paged ? Visibility.Visible : Visibility.Collapsed;
             PagePrev.IsEnabled = list.Any(x => x.Start < page[0].Start);
             PageNext.IsEnabled = list.Any(x => x.Start >= page[page.Count - 1].End);
