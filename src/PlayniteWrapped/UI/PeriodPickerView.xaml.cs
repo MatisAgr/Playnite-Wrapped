@@ -59,7 +59,8 @@ namespace PlayniteWrapped.UI
             HelpLogo.Source = Images.Load(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(GetType().Assembly.Location), "icon.png"), 128);
             LaunchButton.Content = Loc.Get("LOCWrapped_Picker_Launch");
             QuizButton.Content = Loc.Get("LOCWrapped_Picker_Quiz");
-            QuizButton.Visibility = available[PeriodKind.Year].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            // Most questions pick among four games: a game's own Wrapped, or a history that short, gets no quiz.
+            QuizButton.Visibility = available[PeriodKind.Year].Count > 0 && snap.Sessions.Select(x => x.GameId).Distinct().Skip(3).Any() ? Visibility.Visible : Visibility.Collapsed;
             MoreButton.Content = Loc.Get("LOCWrapped_Picker_More");
             HelpButton.ToolTip = Loc.Get("LOCWrapped_Help_Title");
             TrophiesButton.ToolTip = Loc.Get("LOCWrapped_Trophies_Title");

@@ -36,3 +36,5 @@ To see it in Playnite, build and install the plugin (see *Build* in the
 
 Open a pull request against the `dev` branch. Say what you added and, for a quiz question,
 paste a screenshot of it if you can.
+
+Theme authors: [Theme integration](Theme-integration.md) lists the button, the panel and the values Wrapped gives themes.

@@ -506,4 +506,25 @@
     <sys:String x:Key="LOCWrapped_Pad_Close">Close</sys:String>
     <sys:String x:Key="LOCWrapped_Pad_Slides">Slides</sys:String>
     <sys:String x:Key="LOCWrapped_Pad_Home">Home</sys:String>
+    <sys:String x:Key="LOCWrapped_GameMenu_ThisGame">Wrapped for this game</sys:String>
+    <sys:String x:Key="LOCWrapped_GameMenu_TheseGames">Wrapped for these {0} games</sys:String>
+    <sys:String x:Key="LOCWrapped_GameMenu_Open">Open Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_ButtonTip">See this game's Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Open">Play its Wrapped</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Total">Total time</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Sessions">Sessions</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Days">Days played</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_First">First session</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Last">Last session</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Longest">Longest session</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Average">Average session</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Streak">Longest streak</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_BestMonth">Best month</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Day">Favourite day</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Hour">Peak hour</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Achievements">Achievements</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Rarest">Rarest</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Months">Play time per month</sys:String>
+    <sys:String x:Key="LOCWrapped_Days_One">{0} day</sys:String>
+    <sys:String x:Key="LOCWrapped_Days_Many">{0} days</sys:String>
 </ResourceDictionary>

@@ -31,6 +31,57 @@ namespace PlayniteWrapped
             Loc.Load(api.ApplicationSettings.Language, Settings.Language);
             Settings.Plugin = this;
             Properties = new GenericPluginProperties { HasSettings = true };
+            // Theme bricks: Wrapped_PluginButton, Wrapped_PluginPanel and {PluginSettings Plugin=Wrapped, Path=...} (docs/wiki/Theme-integration.md).
+            AddCustomElementSupport(new AddCustomElementSupportArgs { SourceName = ThemeSource, ElementList = new List<string> { "PluginButton", "PluginPanel" } });
+            AddSettingsSupport(new AddSettingsSupportArgs { SourceName = ThemeSource, SettingsRoot = nameof(Theme) });
+        }
+
+        public const string ThemeSource = "Wrapped";
+        public ThemeData Theme { get; } = new ThemeData();
+
+        public override Control GetGameViewControl(GetGameViewControlArgs args)
+        {
+            switch (args.Name)
+            {
+                case "PluginButton": return new GameButton();
+                case "PluginPanel": return new GamePanel();
+                default: return null;
+            }
+        }
+
+        private readonly object historyLock = new object();
+        private Task<LibrarySnapshot> history;
+        private DateTime historyAt;
+
+        /// <summary>Every session and unlock, read in the background and reused for two minutes (a finished game refreshes it).</summary>
+        public Task<LibrarySnapshot> History()
+        {
+            lock (historyLock)
+            {
+                if (history == null || history.IsFaulted || (history.IsCompleted && DateTime.Now - historyAt > TimeSpan.FromMinutes(2)))
+                {
+                    history = Task.Run(() => LibrarySnapshot.Load(PlayniteApi));
+                    historyAt = DateTime.Now;
+                }
+                return history;
+            }
+        }
+
+        // GameActivity writes the session when the game stops: read again shortly after.
+        public override void OnGameStopped(OnGameStoppedEventArgs args)
+        {
+            lock (historyLock) historyAt = DateTime.MinValue;
+        }
+
+        public override void OnGameSelected(OnGameSelectedEventArgs args)
+        {
+            var game = args.NewValue?.Count == 1 ? args.NewValue[0].Id : Guid.Empty;
+            if (game == Guid.Empty) { Theme.Show(null); return; }
+            History().ContinueWith(t =>
+            {
+                var stats = t.Status == TaskStatus.RanToCompletion ? GameStats.For(game, t.Result.Sessions, t.Result.Achievements) : null;
+                Application.Current?.Dispatcher.BeginInvoke((Action)(() => Theme.Show(stats)));
+            });
         }
 
         public override ISettings GetSettings(bool firstRunSettings) => Settings;
@@ -64,12 +115,17 @@ namespace PlayniteWrapped
 
         public void OpenWrapped() => OpenWrapped(null);
 
-        public void OpenWrapped(Period? initial)
+        public void OpenWrapped(Period? initial) => Open(() => LibrarySnapshot.Load(PlayniteApi), initial);
+
+        /// <summary>The Wrapped of some games only: their sessions, unlocks and periods.</summary>
+        public void OpenGameWrapped(ICollection<Guid> games) => Open(() => LibrarySnapshot.Load(PlayniteApi).ForGames(new HashSet<Guid>(games)), null);
+
+        private void Open(Func<LibrarySnapshot> load, Period? initial)
         {
             try
             {
                 var app = PlayniteApi.Dialogs.GetCurrentAppWindow();
-                var window = new WrappedWindow(() => LibrarySnapshot.Load(PlayniteApi), Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen);
+                var window = new WrappedWindow(load, Settings, initial, PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen);
                 // Owned through Win32 only: as a WPF child, Playnite darkens its window whenever one of its own dialogs opens meanwhile, and keeps it dark after Wrapped closes.
                 new System.Windows.Interop.WindowInteropHelper(window).Owner = new System.Windows.Interop.WindowInteropHelper(app).Handle;
                 window.Closing += (_, __) => app.Activate();
@@ -118,7 +174,14 @@ namespace PlayniteWrapped
         // Fullscreen mode has no main menu for extensions; the game menu is the fallback entry.
         public override IEnumerable<GameMenuItem> GetGameMenuItems(GetGameMenuItemsArgs args)
         {
-            yield return new GameMenuItem { Description = "Wrapped", Action = _ => OpenWrapped() };
+            var games = args.Games.Select(g => g.Id).ToList();
+            yield return new GameMenuItem
+            {
+                MenuSection = "Wrapped",
+                Description = games.Count == 1 ? Loc.Get("LOCWrapped_GameMenu_ThisGame") : Loc.Format("LOCWrapped_GameMenu_TheseGames", games.Count),
+                Action = _ => OpenGameWrapped(games)
+            };
+            yield return new GameMenuItem { MenuSection = "Wrapped", Description = Loc.Get("LOCWrapped_GameMenu_Open"), Action = _ => OpenWrapped() };
         }
     }
 }
