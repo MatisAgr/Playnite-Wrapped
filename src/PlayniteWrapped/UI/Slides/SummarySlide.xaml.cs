@@ -17,6 +17,7 @@ namespace PlayniteWrapped.UI.Slides
         private WrappedReport report;
         private LibraryView lib;
 
+        public override bool ForOneGame => true;
         public SummarySlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => !r.IsEmpty;

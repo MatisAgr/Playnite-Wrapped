@@ -16,6 +16,7 @@ namespace PlayniteWrapped.UI.Slides
         private const int RainIcons = 18;
         private static readonly Random random = new Random();
 
+        public override bool ForOneGame => true;
         public AchievementsSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.UnlockCount > 0;

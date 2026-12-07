@@ -30,11 +30,22 @@ namespace PlayniteWrapped.Stats
         public int? AchievementTotal { get; private set; }
         public Unlock Rarest { get; private set; }
 
-        public static GameStats For(Guid game, IEnumerable<Session> sessions, AchievementData achievements)
+        /// <summary>The period the stats and the game's story cover: the current week, month or year, or (All) the whole history.</summary>
+        public static Period Scope(PeriodKind kind, Guid game, IEnumerable<Session> sessions, DateTime now, DayOfWeek firstDay, IEnumerable<Unlock> unlocks = null)
+        {
+            if (kind != PeriodKind.All) return Period.Containing(kind, now, firstDay);
+            // Unlocks too: achievements often predate GameActivity.
+            var s = sessions.Where(x => x.GameId == game).Select(x => x.StartLocal)
+                .Concat((unlocks ?? Enumerable.Empty<Unlock>()).Where(u => u.GameId == game).Select(u => u.UnlockLocal)).ToList();
+            return s.Count == 0 ? Period.AllTime(now, now) : Period.AllTime(s.Min(), s.Max());
+        }
+
+        public static GameStats For(Guid game, IEnumerable<Session> sessions, AchievementData achievements, Period? scope = null)
         {
             var g = new GameStats();
-            var s = sessions.Where(x => x.GameId == game).OrderBy(x => x.StartLocal).ToList();
-            var unlocks = achievements.Unlocks.Where(u => u.GameId == game).ToList();
+            bool In(DateTime t) => !scope.HasValue || scope.Value.Contains(t);
+            var s = sessions.Where(x => x.GameId == game && In(x.StartLocal)).OrderBy(x => x.StartLocal).ToList();
+            var unlocks = achievements.Unlocks.Where(u => u.GameId == game && In(u.UnlockLocal)).ToList();
             g.Unlocked = unlocks.Count;
             g.AchievementTotal = achievements.TotalByGame.TryGetValue(game, out var total) ? total : (int?)null;
             g.Rarest = unlocks.Where(u => u.GlobalPercent.HasValue).OrderBy(u => u.GlobalPercent.Value).FirstOrDefault();

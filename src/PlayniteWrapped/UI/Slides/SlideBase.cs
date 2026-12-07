@@ -11,6 +11,7 @@ namespace PlayniteWrapped.UI.Slides
     public class SlideBase : UserControl, ISlide
     {
         public virtual bool HasData(WrappedReport r) => true;
+        public virtual bool ForOneGame => false;
         public virtual void Bind(WrappedReport r, LibraryView lib) { }
         public GameInfo Featured { get; protected set; }
 

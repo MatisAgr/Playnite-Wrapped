@@ -59,5 +59,17 @@ namespace PlayniteWrapped.Tests
             Assert.False(w.Contains(new DateTime(2026, 12, 7)));
             Assert.True(w.Contains(new DateTime(2026, 12, 6, 23, 59, 59)));
         }
+
+        [Fact]
+        public void All_time_runs_from_the_first_day_to_the_end_of_the_last_and_has_an_empty_previous_of_the_same_length()
+        {
+            var p = Period.AllTime(new DateTime(2026, 2, 9, 20, 0, 0), new DateTime(2026, 12, 1, 21, 0, 0));
+            Assert.Equal(PeriodKind.All, p.Kind);
+            Assert.Equal(new DateTime(2026, 2, 9), p.Start);
+            Assert.Equal(new DateTime(2026, 12, 2), p.End);
+            Assert.True(p.Contains(new DateTime(2026, 12, 1, 23, 0, 0)));
+            Assert.Equal(p.Start, p.Previous().End);
+            Assert.Equal(p.Days, p.Previous().Days);
+        }
     }
 }

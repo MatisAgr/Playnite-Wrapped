@@ -73,5 +73,41 @@ namespace PlayniteWrapped.Tests
         {
             Assert.False(Stats(null, B.S(Other, "2026-03-02 10:00", 50)).HasData);
         }
+
+        [Fact]
+        public void A_scope_keeps_only_its_sessions_and_unlocks()
+        {
+            var a = new AchievementData(new[]
+            {
+                new Unlock { GameId = Game, Name = "Old", UnlockLocal = new DateTime(2025, 5, 2) },
+                new Unlock { GameId = Game, Name = "New", UnlockLocal = new DateTime(2026, 3, 4) },
+            }, new Dictionary<Guid, int> { { Game, 10 } });
+            var s = new[] { B.S(Game, "2025-05-02 20:00", 60), B.S(Game, "2026-03-02 20:00", 30) };
+            var g = GameStats.For(Game, s, a, B.Year(2026));
+            Assert.Equal(TimeSpan.FromMinutes(30), g.Total);
+            Assert.Equal(1, g.Unlocked);
+            Assert.Equal(10, g.AchievementTotal);
+        }
+
+        [Fact]
+        public void The_scope_setting_gives_the_current_period_or_the_whole_history()
+        {
+            var s = new[] { B.S(Game, "2025-05-02 20:00", 60), B.S(Game, "2026-03-02 20:00", 30), B.S(Other, "2020-01-01 10:00", 5) };
+            var now = new DateTime(2026, 12, 7);
+            Assert.Equal(B.Year(2026), GameStats.Scope(PeriodKind.Year, Game, s, now, DayOfWeek.Monday));
+            Assert.Equal(B.Week("2026-12-07"), GameStats.Scope(PeriodKind.Week, Game, s, now, DayOfWeek.Monday));
+            var all = GameStats.Scope(PeriodKind.All, Game, s, now, DayOfWeek.Monday);
+            Assert.Equal(new DateTime(2025, 5, 2), all.Start);
+            Assert.Equal(new DateTime(2026, 3, 3), all.End);
+        }
+
+        [Fact]
+        public void All_time_also_covers_unlocks_older_than_the_first_session()
+        {
+            var s = new[] { B.S(Game, "2026-03-02 20:00", 30) };
+            var unlocks = new[] { new Unlock { GameId = Game, Name = "Old", UnlockLocal = new DateTime(2024, 5, 2) } };
+            var all = GameStats.Scope(PeriodKind.All, Game, s, new DateTime(2026, 12, 7), DayOfWeek.Monday, unlocks);
+            Assert.Equal(new DateTime(2024, 5, 2), all.Start);
+        }
     }
 }

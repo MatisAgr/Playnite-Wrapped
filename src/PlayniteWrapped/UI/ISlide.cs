@@ -7,6 +7,8 @@ namespace PlayniteWrapped.UI
     public interface ISlide
     {
         bool HasData(WrappedReport r);
+        /// <summary>Kept in a game's own Wrapped (one game: no ranking, no genre mix, no backlog).</summary>
+        bool ForOneGame { get; }
         void Bind(WrappedReport r, LibraryView lib);
         /// <summary>Game whose artwork and colour dress the backdrop; null keeps the previous one.</summary>
         GameInfo Featured { get; }

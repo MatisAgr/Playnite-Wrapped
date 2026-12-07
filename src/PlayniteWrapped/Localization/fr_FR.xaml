@@ -530,4 +530,19 @@
     <sys:String x:Key="LOCWrapped_Game_Story">Ton histoire avec {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Game_Spread">en {0}, sur {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Game_RarestShare">{0}, débloqué par {1} des joueurs</sys:String>
+    <sys:String x:Key="LOCWrapped_Period_All">Depuis {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Empty">Pas de session pour ce jeu : {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Intro_Title_All">Ton histoire en jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_All">Ton histoire, en périodes de jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Timeline_Title_All">Ton histoire, jeu par jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Top5_Title_All">Ton top de tous les temps</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Lead_All">Ton jeu de tous les temps</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_All">Soit {0} de tout ce temps, nuits comprises.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Game">Page d'un jeu</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope">Période couverte</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_All">Depuis le début</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_Year">Cette année</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_Month">Ce mois-ci</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_Week">Cette semaine</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScopeHint">Les stats de l'onglet Wrapped d'un jeu et son propre Wrapped (bouton du jeu, clic droit) couvrent cette période.</sys:String>
 </ResourceDictionary>

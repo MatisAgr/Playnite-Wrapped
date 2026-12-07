@@ -10,6 +10,7 @@ namespace PlayniteWrapped.UI.Slides
 {
     public partial class MilestonesSlide : SlideBase
     {
+        public override bool ForOneGame => true;
         public MilestonesSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.Milestones.Count > 0;

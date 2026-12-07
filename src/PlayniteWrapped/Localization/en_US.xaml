@@ -530,4 +530,19 @@
     <sys:String x:Key="LOCWrapped_Game_Story">Your story with {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Game_Spread">over {0}, across {1}</sys:String>
     <sys:String x:Key="LOCWrapped_Game_RarestShare">{0}, unlocked by {1} of players</sys:String>
+    <sys:String x:Key="LOCWrapped_Period_All">Since {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Game_Empty">No session for this game: {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Intro_Title_All">Your story in games</sys:String>
+    <sys:String x:Key="LOCWrapped_Gantt_Title_All">Your story, in play periods</sys:String>
+    <sys:String x:Key="LOCWrapped_Timeline_Title_All">Your story, game by game</sys:String>
+    <sys:String x:Key="LOCWrapped_Top5_Title_All">Your all-time top</sys:String>
+    <sys:String x:Key="LOCWrapped_TopGame_Lead_All">Your game of all time</sys:String>
+    <sys:String x:Key="LOCWrapped_Fact_PeriodShare_All">That's {0} of all that time, nights included.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Game">Game page</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope">Period covered</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_All">All time</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_Year">This year</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_Month">This month</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScope_Week">This week</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_GameScopeHint">A game's Wrapped tab and its own Wrapped (the game's button, right-click) cover this period.</sys:String>
 </ResourceDictionary>

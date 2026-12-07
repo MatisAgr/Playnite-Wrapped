@@ -12,6 +12,7 @@ namespace PlayniteWrapped.UI.Slides
     {
         private bool hasFact;
 
+        public override bool ForOneGame => true;
         public MarathonSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.LongestSession != null && r.LongestSession.Duration >= TimeSpan.FromMinutes(20);

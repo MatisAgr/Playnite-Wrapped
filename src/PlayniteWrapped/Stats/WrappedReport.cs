@@ -115,6 +115,8 @@ namespace PlayniteWrapped.Stats
         public int? GuessedAge { get; set; }
         public IReadOnlyList<TimelineEntry> Timeline { get; set; } = Array.Empty<TimelineEntry>();
         public IReadOnlyList<Unlock> RarestUnlocks { get; set; } = Array.Empty<Unlock>();
+        /// <summary>Set for a game's own Wrapped: the story keeps the slides that make sense for one game.</summary>
+        public Guid? Focus { get; set; }
         public bool IsEmpty => TotalTime == TimeSpan.Zero && UnlockCount == 0;
     }
 }

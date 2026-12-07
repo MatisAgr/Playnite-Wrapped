@@ -43,6 +43,8 @@ namespace PlayniteWrapped
         /// <summary>The last game track played and its game: a game without music keeps it instead of the default music.</summary>
         public string LastMusic { get; set; }
         public string LastMusicGame { get; set; }
+        /// <summary>What a game's page and its own Wrapped cover: the current week, month or year, or All its history.</summary>
+        public Stats.PeriodKind GameScope { get; set; } = Stats.PeriodKind.All;
 
         private string language = "";
         /// <summary>A code from Loc.Languages, or empty to follow Playnite's language. Applied as soon as it is picked, so the settings page changes language too.</summary>
@@ -77,6 +79,7 @@ namespace PlayniteWrapped
             SeenPeriods = editing.SeenPeriods;
             SpoilCovers = editing.SpoilCovers;
             SpoilStats = editing.SpoilStats;
+            GameScope = editing.GameScope;
             Language = editing.Language; // puts the previous language back
         }
 

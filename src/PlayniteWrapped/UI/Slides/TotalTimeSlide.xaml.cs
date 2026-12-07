@@ -17,6 +17,7 @@ namespace PlayniteWrapped.UI.Slides
         private List<string> facts = new List<string>();
         private int factIndex;
 
+        public override bool ForOneGame => true;
         public TotalTimeSlide() { InitializeComponent(); }
 
         public override bool HasData(WrappedReport r) => r.TotalTime > TimeSpan.Zero;
@@ -38,7 +39,7 @@ namespace PlayniteWrapped.UI.Slides
                 var delta = (r.TotalTime.TotalSeconds - prev.TotalSeconds) / prev.TotalSeconds;
                 var key = delta >= 0 ? "LOCWrapped_Trend_Up" : "LOCWrapped_Trend_Down";
                 // "8 931 % de plus" reads as noise: past ×4, say how many times more.
-                TrendIcon.Text = delta >= 0 ? "" : "";
+                TrendIcon.Text = delta >= 0 ? "\uE74A" : "\uE74B";
                 TrendText.Text = (delta >= 3
                     ? Loc.Format("LOCWrapped_Trend_Times", (r.TotalTime.TotalSeconds / prev.TotalSeconds).ToString("N0", Loc.Culture), Format.PreviousLabel(r.Period))
                     : Loc.Format(key, Format.Percent(Math.Abs(delta)), Format.PreviousLabel(r.Period)));
