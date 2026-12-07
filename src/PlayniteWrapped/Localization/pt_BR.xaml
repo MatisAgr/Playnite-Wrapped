@@ -160,12 +160,10 @@
     <sys:String x:Key="LOCWrapped_Unit_Months_Many">{0} meses</sys:String>
     <sys:String x:Key="LOCWrapped_Unit_Days_One">{0} dia</sys:String>
     <sys:String x:Key="LOCWrapped_Unit_Days_Many">{0} dias</sys:String>
-    <sys:String x:Key="LOCWrapped_Timeline_Lead">Na ordem em que você começou</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Week">Sua semana, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Month">Seu mês, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Title_Year">Seu ano, jogo a jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Timeline_Hint">Role ou arraste para voltar no tempo</sys:String>
-    <sys:String x:Key="LOCWrapped_Gantt_Lead">E por quanto tempo cada um te prendeu</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Week">Sua semana, em períodos de jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Month">Seu mês, em períodos de jogo</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_Title_Year">Seu ano, em períodos de jogo</sys:String>
