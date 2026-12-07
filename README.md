@@ -79,14 +79,19 @@ watched that period's Wrapped to the end (two settings show them anyway). It als
 ## A game's own Wrapped
 
 Every game gets its own Wrapped: right-click it and pick **Wrapped → Wrapped for this game**,
-or use the Wrapped button and tab on its page (Stardust and any theme that adds the
-[theme elements](docs/wiki/Theme-integration.md)). The tab sums up your story with the game,
+or use the Wrapped button and tab on its page in a theme that adds the
+[theme elements](docs/wiki/Theme-integration.md). The tab sums up your story with the game,
 and **Play its Wrapped** starts a story made for one game, ending on its own share card. The
 settings choose the period it covers: all time (default), this year, this month or this week.
 
+![Wrapped button and tab on a game's page](docs/screenshots/game-page-stardust.jpg)
+
+*The Wrapped button and tab on Big Ambitions' page: a prototype for the Stardust theme. Theme
+makers can add them with the [theme elements](docs/wiki/Theme-integration.md).*
+
 | | |
 |---|---|
-| ![Wrapped tab on a game's page](docs/screenshots/game-panel.jpg) | ![The story of one game](docs/screenshots/game-intro.jpg) ![Longest session](docs/screenshots/game-marathon.jpg) |
+| ![The story of one game](docs/screenshots/game-intro.jpg) | ![Longest session](docs/screenshots/game-marathon.jpg) |
 
 ![Share card of one game](docs/screenshots/game-card-landscape.jpg)
 
