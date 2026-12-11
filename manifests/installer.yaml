@@ -6,6 +6,7 @@ Packages:
     PackageUrl: https://github.com/MatisAgr/Playnite-Wrapped/releases/download/1.2.1/PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba_1_2_1.pext
     Changelog:
       - "Video and GIF export work again: they failed on the play periods slide since 1.2.0"
+      - "Spanish, German, Italian and Portuguese (Brazil) translate the texts added in 1.1.0 and 1.2.0: a game's own Wrapped, its tab and settings, and the game counts"
   - Version: 1.2.0
     RequiredApiVersion: 6.19.0
     ReleaseDate: 2026-12-07
