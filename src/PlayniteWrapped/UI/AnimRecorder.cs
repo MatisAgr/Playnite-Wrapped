@@ -94,6 +94,20 @@ namespace PlayniteWrapped.UI
                     var r1 = ra.To ?? r0;
                     var k = Ease(ra.EasingFunction, p);
                     return new Rect(r0.X + (r1.X - r0.X) * k, r0.Y + (r1.Y - r0.Y) * k, r0.Width + (r1.Width - r0.Width) * k, r0.Height + (r1.Height - r0.Height) * k);
+                case DoubleAnimationUsingKeyFrames ka:
+                    // Key frames at set times, in order: each one moves from the previous value to its own.
+                    var now = p * d;
+                    var prev = (double)t.From;
+                    var prevAt = 0.0;
+                    foreach (DoubleKeyFrame f in ka.KeyFrames)
+                    {
+                        if (f.KeyTime.Type != KeyTimeType.TimeSpan) throw new NotSupportedException("Key frames without a set time cannot be recorded");
+                        var at = f.KeyTime.TimeSpan.TotalSeconds;
+                        if (now < at) return f.InterpolateValue(prev, (now - prevAt) / (at - prevAt));
+                        prev = f.Value;
+                        prevAt = at;
+                    }
+                    return prev;
                 default:
                     throw new NotSupportedException(a.GetType().Name + " cannot be recorded");
             }

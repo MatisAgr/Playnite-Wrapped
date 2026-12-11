@@ -111,6 +111,27 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void A_key_frame_animation_is_recorded()
+        {
+            // The play periods list scrolls with the reveal through linear key frames (issue #14).
+            Recording(rec =>
+            {
+                var scroll = new TranslateTransform();
+                var follow = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(3) };
+                follow.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+                follow.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1))));
+                follow.KeyFrames.Add(new LinearDoubleKeyFrame(-100, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(2))));
+                scroll.Restart(TranslateTransform.YProperty, follow);
+                rec.Seek(0.5);
+                Assert.Equal(0, scroll.Y, 3);
+                rec.Seek(1.5);
+                Assert.Equal(-50, scroll.Y, 3);
+                rec.Seek(2.5);
+                Assert.Equal(-100, scroll.Y, 3); // holds the last key frame
+            });
+        }
+
+        [Fact]
         public void A_looping_animation_keeps_looping()
         {
             Recording(rec =>
