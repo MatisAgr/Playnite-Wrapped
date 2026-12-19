@@ -213,6 +213,7 @@
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Comebacks</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenresProfileSlide">Genres und Profil</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenerationSlide">Deine Generation</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ReleaseAgesSlide">Neuerscheinungen und Klassiker</sys:String>
     <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Studios</sys:String>
     <sys:String x:Key="LOCWrapped_Part_PlatformsSlide">Plattformen</sys:String>
     <sys:String x:Key="LOCWrapped_Part_HeatmapSlide">Wann du spielst</sys:String>
@@ -550,4 +551,11 @@
     <sys:String x:Key="LOCWrapped_Timeline_LeadCount">{0}, in der Reihenfolge, in der du sie gestartet hast</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_LeadCount">{0}, und wie lange dich jedes gefesselt hat</sys:String>
     <sys:String x:Key="LOCWrapped_Games_OfTotal">{0} von {1} Spielen</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Lead">Neuerscheinungen, neuere Spiele und Klassiker</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New">Neuerscheinungen</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent">Neuere Spiele</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic">Klassiker</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Erschienen {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Erschienen zwischen {1} und {2}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Erschienen {3} oder früher</sys:String>
 </ResourceDictionary>

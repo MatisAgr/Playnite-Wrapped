@@ -34,6 +34,17 @@ namespace PlayniteWrapped.Stats
         public int DaysAway { get; set; }
     }
 
+    /// <summary>New = released in the period's year, Recent = 1 to 7 years before, Classic = 8 years or more.</summary>
+    public enum ReleaseAge { New, Recent, Classic }
+
+    public sealed class ReleaseAgeShare
+    {
+        public ReleaseAge Age { get; set; }
+        public double Fraction { get; set; }
+        /// <summary>The most played game of this age.</summary>
+        public Guid TopGame { get; set; }
+    }
+
     public sealed class TimelineEntry
     {
         public Guid GameId { get; set; }
@@ -113,6 +124,8 @@ namespace PlayniteWrapped.Stats
         public int? HeartYear { get; set; }
         public int? OldYear { get; set; }
         public int? GuessedAge { get; set; }
+        /// <summary>Share of dated play time by release age, in New, Recent, Classic order; ages with no time are left out.</summary>
+        public IReadOnlyList<ReleaseAgeShare> ReleaseAges { get; set; } = Array.Empty<ReleaseAgeShare>();
         public IReadOnlyList<TimelineEntry> Timeline { get; set; } = Array.Empty<TimelineEntry>();
         public IReadOnlyList<Unlock> RarestUnlocks { get; set; } = Array.Empty<Unlock>();
         /// <summary>Set for a game's own Wrapped: the story keeps the slides that make sense for one game.</summary>
