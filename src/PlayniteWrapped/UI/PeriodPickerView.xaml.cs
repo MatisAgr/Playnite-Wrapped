@@ -105,7 +105,7 @@ namespace PlayniteWrapped.UI
         private WrappedReport Report(Period p)
         {
             if (!reports.TryGetValue(p, out var r))
-                reports[p] = r = WrappedCalculator.Calculate(p, snap.Sessions, snap.Achievements, snap.Library, opts);
+                reports[p] = r = WrappedCalculator.Calculate(p, snap.Sessions, snap.Achievements, snap.Library, opts, snap.Screenshots);
             return r;
         }
 
@@ -337,6 +337,7 @@ namespace PlayniteWrapped.UI
             HelpBody.Children.Add(lead);
             AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", "playnite-gameactivity-plugin");
             AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", "PlayniteAchievements", "playnite-successstory-plugin");
+            AddExtension("ScreenshotsVisualizer", "LOCWrapped_Help_Screenshots", "playnite-screenshotsvisualizer-plugin");
             AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", Audio.UniPlaySongAddon);
             if (Audio.UniPlaySongCanDownload() == false) AddSetupNote();
 

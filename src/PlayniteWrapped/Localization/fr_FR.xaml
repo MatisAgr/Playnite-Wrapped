@@ -329,6 +329,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lit les données d'autres extensions Playnite, sans jamais les modifier.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoire. Elle enregistre tes sessions de jeu : c'est la matière de tout le Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facultatif. Ajoute la diapo Succès, le top 5 des succès les plus rares et les trophées liés aux succès.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Facultatif. Ajoute la diapo de tes captures d'écran. Il n'en prend aucune : indique-lui dans ses réglages où elles sont (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fait jouer la musique de tes jeux pendant la story, sinon une musique de Wrapped ; il se met en pause le temps du Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configure-le pour une bonne expérience : sans yt-dlp ni FFmpeg réglés dans ses paramètres, il ne peut pas télécharger la musique de tes jeux, et Wrapped joue sa propre musique.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Ouvrir ses réglages</sys:String>
@@ -558,4 +559,10 @@
     <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Sortis en {0}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Sortis entre {1} et {2}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Sortis en {3} ou avant</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Tes captures</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">Tes moments immortalisés</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">capture d'écran</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">captures d'écran</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Surtout dans {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Clique sur une capture pour la voir en grand.</sys:String>
 </ResourceDictionary>

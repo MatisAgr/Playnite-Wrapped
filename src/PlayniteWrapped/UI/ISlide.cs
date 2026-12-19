@@ -27,5 +27,6 @@ namespace PlayniteWrapped.UI
         event Action PauseRequested;
         /// <summary>A cover was clicked: the window shows that game's sheet, with the slide's own main button when it gives one.</summary>
         event Action<GameInfo, SheetAction> GameOpened;
+        event Action<Func<Action, System.Windows.FrameworkElement>> OverlayOpened;
     }
 }

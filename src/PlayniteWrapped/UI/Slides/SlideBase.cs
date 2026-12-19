@@ -64,6 +64,10 @@ namespace PlayniteWrapped.UI.Slides
             return element;
         }
 
+        /// <summary>Asks the window to show an overlay over the slide, built with the action that closes it.</summary>
+        public event Action<Func<Action, FrameworkElement>> OverlayOpened;
+        protected void OpenOverlay(Func<Action, FrameworkElement> build) => OverlayOpened?.Invoke(build);
+
         protected void OpenGame(GameInfo g, SheetAction action = null) { if (g != null) GameOpened?.Invoke(g, action); }
 
         protected Border CoverTile(GameInfo g, double width, double radius = 10, bool opens = true)

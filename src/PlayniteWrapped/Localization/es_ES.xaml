@@ -329,6 +329,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lee los datos de otras extensiones de Playnite y nunca los modifica.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoria. Registra tus sesiones de juego: todo el Wrapped sale de ella.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Opcional. Añade la diapositiva de logros, el top 5 de logros más raros y los trofeos de logros.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Opcional. Añade la diapositiva de tus capturas de pantalla. No hace ninguna: indícale en sus ajustes dónde están (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Opcional. Pone la música de tus juegos durante la historia; si no, una música de Wrapped. Se pausa mientras Wrapped está abierto.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configúralo para una buena experiencia: sin yt-dlp ni FFmpeg en sus ajustes, no puede descargar la música de tus juegos y Wrapped pone su propia música.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Abrir sus ajustes</sys:String>
@@ -558,4 +559,10 @@
     <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Lanzados en {0}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Lanzados entre {1} y {2}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Lanzados en {3} o antes</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Tus capturas</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">Los momentos que capturaste</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">captura de pantalla</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">capturas de pantalla</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Sobre todo en {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Haz clic en una captura para verla en grande.</sys:String>
 </ResourceDictionary>

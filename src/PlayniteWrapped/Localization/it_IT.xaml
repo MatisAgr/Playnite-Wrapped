@@ -329,6 +329,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped legge i dati di altre estensioni di Playnite e non li modifica mai.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obbligatoria. Registra le tue sessioni di gioco: tutto il Wrapped nasce da lì.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facoltativa. Aggiunge la diapositiva degli obiettivi, la top 5 degli obiettivi più rari e i trofei degli obiettivi.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Facoltativo. Aggiunge la slide dei tuoi screenshot. Non ne scatta: indica nelle sue impostazioni dove si trovano (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facoltativo. Suona la musica dei tuoi giochi durante la storia, altrimenti una musica di Wrapped; si mette in pausa mentre Wrapped è aperto.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configuralo per una buona esperienza: senza yt-dlp e FFmpeg nelle sue impostazioni non può scaricare la musica dei tuoi giochi, e Wrapped suona la propria musica.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Apri le sue impostazioni</sys:String>
@@ -558,4 +559,10 @@
     <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Usciti nel {0}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Usciti tra il {1} e il {2}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Usciti nel {3} o prima</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">I tuoi screenshot</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">I momenti che hai catturato</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">screenshot</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">screenshot</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Soprattutto in {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Clicca su uno screenshot per vederlo in grande.</sys:String>
 </ResourceDictionary>

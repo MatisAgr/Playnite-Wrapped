@@ -329,6 +329,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">O Wrapped lê os dados de outras extensões do Playnite e nunca os altera.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obrigatória. Registra suas sessões de jogo: todo o Wrapped vem daí.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Opcional. Adiciona o slide de conquistas, o top 5 das mais raras e os troféus de conquistas.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Opcional. Adiciona o slide das suas capturas de tela. Ele não tira nenhuma: indique nas configurações dele onde elas estão (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Opcional. Toca a música dos seus jogos durante a história, senão uma música do Wrapped; ele pausa enquanto o Wrapped está aberto.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configure-o para uma boa experiência: sem yt-dlp e FFmpeg nas configurações dele, ele não consegue baixar a música dos seus jogos, e o Wrapped toca a própria música.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Abrir as configurações</sys:String>
@@ -558,4 +559,10 @@
     <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Lançados em {0}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Lançados entre {1} e {2}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Lançados em {3} ou antes</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Suas capturas</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">Os momentos que você capturou</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">captura de tela</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">capturas de tela</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Principalmente em {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Clique em uma captura para vê-la em tamanho grande.</sys:String>
 </ResourceDictionary>

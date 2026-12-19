@@ -329,6 +329,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped reads data from other Playnite extensions and never changes it.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Required. It records your play sessions: everything in Wrapped comes from it.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Optional. Adds the Achievements slide, the top 5 rarest achievements and achievement trophies.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Optional. Adds the slide of your screenshots. It takes none itself: tell it in its settings where yours are (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Optional. Plays your games' music during the story, else Wrapped's own music; it pauses itself while Wrapped is open.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Set it up for a good experience: without yt-dlp and FFmpeg set in its settings, it cannot download your games' music, and Wrapped plays its own music.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Open its settings</sys:String>
@@ -558,4 +559,10 @@
     <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Released in {0}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Released between {1} and {2}</sys:String>
     <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Released in {3} or earlier</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Your screenshots</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">The moments you captured</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">screenshot</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">screenshots</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Mostly in {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Click a screenshot to see it full size.</sys:String>
 </ResourceDictionary>

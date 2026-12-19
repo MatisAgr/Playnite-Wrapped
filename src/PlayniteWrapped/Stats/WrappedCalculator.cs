@@ -33,7 +33,7 @@ namespace PlayniteWrapped.Stats
             return TimeSpan.FromSeconds(sec);
         }
 
-        public static WrappedReport Calculate(Period p, IReadOnlyList<Session> all, AchievementData ach, LibraryView lib, CalcOptions o)
+        public static WrappedReport Calculate(Period p, IReadOnlyList<Session> all, AchievementData ach, LibraryView lib, CalcOptions o, IReadOnlyList<Screenshot> shots = null)
         {
             var prev = p.Previous();
             long totalSec = 0, prevSec = 0, countedSec = 0;
@@ -110,6 +110,8 @@ namespace PlayniteWrapped.Stats
             Stats.Awards.FillAchievements(report, ach ?? AchievementData.Empty, id => Visible(id, lib, o), lib);
             report.Awards = Stats.Awards.Compute(report, inPeriod, lib);
             Extras.Fill(report, all, inPeriod, lib, id => Visible(id, lib, o), o.LaterTag);
+            report.Screenshots = (shots ?? new Screenshot[0]).Where(x => p.Contains(x.TakenLocal) && lib.Find(x.GameId) != null && Visible(x.GameId, lib, o))
+                .OrderBy(x => x.TakenLocal).ToList();
             return report;
         }
 

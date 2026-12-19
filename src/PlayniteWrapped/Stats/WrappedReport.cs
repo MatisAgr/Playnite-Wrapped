@@ -127,6 +127,8 @@ namespace PlayniteWrapped.Stats
         /// <summary>Share of dated play time by release age, in New, Recent, Classic order; ages with no time are left out.</summary>
         public IReadOnlyList<ReleaseAgeShare> ReleaseAges { get; set; } = Array.Empty<ReleaseAgeShare>();
         public IReadOnlyList<TimelineEntry> Timeline { get; set; } = Array.Empty<TimelineEntry>();
+        /// <summary>ScreenshotsVisualizer pictures taken in the period, oldest first.</summary>
+        public IReadOnlyList<Screenshot> Screenshots { get; set; } = Array.Empty<Screenshot>();
         public IReadOnlyList<Unlock> RarestUnlocks { get; set; } = Array.Empty<Unlock>();
         /// <summary>Set for a game's own Wrapped: the story keeps the slides that make sense for one game.</summary>
         public Guid? Focus { get; set; }
