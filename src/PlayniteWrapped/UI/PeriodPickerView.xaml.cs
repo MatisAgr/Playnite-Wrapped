@@ -411,7 +411,7 @@ namespace PlayniteWrapped.UI
         }
 
         // Three rules depend on the period's length: the list spells them out in full.
-        private static string Rule(AwardId id) =>
+        internal static string Rule(AwardId id) =>
             id == AwardId.Explorer ? Loc.Format("LOCWrapped_Trophies_Explorer", Awards.ExplorerGames(PeriodKind.Week), Awards.ExplorerGames(PeriodKind.Month), Awards.ExplorerGames(PeriodKind.Year))
             : id == AwardId.Regular ? Loc.Format("LOCWrapped_Trophies_Regular", Awards.RegularStreak(PeriodKind.Week), Awards.RegularStreak(PeriodKind.Month))
             : id == AwardId.Photographer ? Loc.Format("LOCWrapped_Trophies_Photographer", Awards.PhotographerShots(PeriodKind.Week), Awards.PhotographerShots(PeriodKind.Month), Awards.PhotographerShots(PeriodKind.Year))

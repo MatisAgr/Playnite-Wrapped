@@ -52,13 +52,17 @@ smooth, and adds no browser engine to your memory.
 - **Marathon**: your longest session in one go, then the top 5 games by longest session.
 - Timeline, then your **play periods** (a Gantt chart of when each game kept you), milestones,
   discoveries and comebacks.
-- Genres and player profile, game generations, **studios** (developers, with hours and the
+- Genres and player profile, game generations, **new releases, recent games and classics**
+  (how your time splits between them), **studios** (developers, with hours and the
   games you played from each).
 - Platforms and stores, when you play (hour × day heat map), and your **longest streak**
   with a time axis.
 - **Achievements**, including your rarest one with its description.
+- **Screenshots** taken in the period (with ScreenshotsVisualizer), scrolling by month; click one
+  to see it full size with its game, date and source (Steam, Xbox Game Bar…).
 - A **backlog pick** chosen by similarity to what you played ("because you played X and Y").
-- Wrapped awards, then a 9:16 summary card to export as PNG or copy.
+- Wrapped awards (19 trophies; click one to see what it rewards), then a 9:16 summary card to
+  export as PNG or copy.
 
 | | |
 |---|---|
@@ -67,6 +71,7 @@ smooth, and adds no browser engine to your memory.
 | ![Marathon](docs/screenshots/marathon.jpg) | ![Play periods](docs/screenshots/gantt.jpg) |
 | ![Timeline](docs/screenshots/timeline.jpg) | ![Genres and player profile](docs/screenshots/genres-profile.jpg) |
 | ![When you play](docs/screenshots/when-you-play.jpg) | ![Achievements](docs/screenshots/achievements.jpg) |
+| ![New releases, recent games and classics](docs/screenshots/release-ages.jpg) | ![Screenshots](docs/screenshots/screenshots.jpg) |
 | ![Wrapped trophies](docs/screenshots/trophies.jpg) | ![Summary](docs/screenshots/summary.jpg) |
 
 <p align="center"><img src="docs/screenshots/card-portrait.jpg" width="300" alt="Summary card exported as PNG (portrait)"/></p>
@@ -108,6 +113,7 @@ those games, with their own podium and card:
 | [Playnite Achievements](https://github.com/justin-delano/PlayniteAchievements) ([add-on page](https://playnite.link/addons.html#PlayniteAchievements)) | Optional | Achievement slides, rarest achievements and awards. |
 | [SuccessStory](https://github.com/Lacro59/playnite-successstory-plugin) ([add-on page](https://playnite.link/addons.html#playnite-successstory-plugin)) | Optional | Same as above, if you use it instead of (or with) Playnite Achievements. |
 | [UniPlaySong](https://github.com/aHuddini/UniPlaySong) | Optional | Each game's own music during the story and the quiz. Downloading missing music needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/), set in UniPlaySong's settings. |
+| [ScreenshotsVisualizer](https://github.com/Lacro59/playnite-screenshotsvisualizer-plugin) ([add-on page](https://playnite.link/addons.html#playnite-screenshotsvisualizer-plugin)) | Optional | The screenshots slide: set the folders where your screenshots are saved (presets for Steam, Xbox Game Bar, GOG…). |
 | [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) | Optional | Game trailers in the game sheet. |
 
 Without any of the optional ones, Wrapped still works: it skips the slides that have no data.
@@ -121,6 +127,7 @@ flowchart LR
     PA[PlayniteAchievements<br/>optional] -->|achievements, SQLite| Wrapped
     SS[SuccessStory<br/>optional] -->|achievements, JSON| Wrapped
     UPS[UniPlaySong<br/>optional] -.->|game music| Wrapped
+    SV[ScreenshotsVisualizer<br/>optional] -->|screenshots, JSON| Wrapped
     Wrapped[Playnite Wrapped] -->|stats per week / month / year| Story[Full-screen story]
     Wrapped --> Quiz[Quiz]
     Story --> Card[Summary card PNG]
