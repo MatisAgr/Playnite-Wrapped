@@ -108,10 +108,10 @@ namespace PlayniteWrapped.Stats
             };
             Distributions.Fill(report, inPeriod, lib, o);
             Stats.Awards.FillAchievements(report, ach ?? AchievementData.Empty, id => Visible(id, lib, o), lib);
-            report.Awards = Stats.Awards.Compute(report, inPeriod, lib);
             Extras.Fill(report, all, inPeriod, lib, id => Visible(id, lib, o), o.LaterTag);
             report.Screenshots = (shots ?? new Screenshot[0]).Where(x => p.Contains(x.TakenLocal) && lib.Find(x.GameId) != null && Visible(x.GameId, lib, o))
                 .OrderBy(x => x.TakenLocal).ToList();
+            report.Awards = Stats.Awards.Compute(report, inPeriod, lib); // last: some trophies read the extras and the screenshots
             return report;
         }
 

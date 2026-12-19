@@ -26,15 +26,16 @@ namespace PlayniteWrapped.UI.Slides
             var accent = ArtCache.Accent(Featured);
             Title.Text = Loc.Get("LOCWrapped_Awards_Title");
             Sub.Text = Format.Count("LOCWrapped_Awards_Count", r.Awards.Count);
-            // Fewer badges → bigger badges.
-            var size = r.Awards.Count <= 4 ? 220 : r.Awards.Count <= 6 ? 180 : 150;
-            var width = r.Awards.Count <= 4 ? 400 : r.Awards.Count <= 6 ? 270 : 270;
+            // Fewer badges → bigger badges; past ten, six to a row without their descriptions so three rows fit.
+            var compact = r.Awards.Count > 10;
+            var size = r.Awards.Count <= 4 ? 220 : r.Awards.Count <= 6 ? 180 : compact ? 110 : 150;
+            var width = r.Awards.Count <= 4 ? 400 : compact ? 230 : 270;
             foreach (var id in r.Awards)
             {
                 var medal = AwardIcons.Medal(id, size, accent);
-                var name = new TextBlock { Text = Loc.Get("LOCWrapped_Award_" + id), FontSize = 40, LineHeight = 44, Margin = new Thickness(0, 22, 0, 0) };
+                var name = new TextBlock { Text = Loc.Get("LOCWrapped_Award_" + id), FontSize = compact ? 30 : 40, LineHeight = compact ? 34 : 44, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, compact ? 16 : 22, 0, 0) };
                 name.SetResourceReference(StyleProperty, "Headline");
-                var desc = new TextBlock { Text = Loc.Get("LOCWrapped_Award_" + id + "_Desc"), FontSize = 24, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+                var desc = new TextBlock { Text = Loc.Get("LOCWrapped_Award_" + id + "_Desc"), FontSize = 24, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Visibility = compact ? Visibility.Collapsed : Visibility.Visible };
                 desc.SetResourceReference(StyleProperty, "Lead");
                 var badge = new StackPanel { Width = width, Margin = new Thickness(0, 0, 40, 44) };
                 badge.Children.Add(medal);
