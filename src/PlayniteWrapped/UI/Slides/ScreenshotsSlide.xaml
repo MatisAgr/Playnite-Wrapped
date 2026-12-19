@@ -18,13 +18,13 @@
                 </DockPanel>
                 <TextBlock x:Name="Hint" Style="{DynamicResource Small}" FontSize="24" Margin="0,44,0,0" TextWrapping="Wrap" />
             </StackPanel>
-            <!-- The strip scrolls under a soft fade at both edges. -->
+            <!-- The strip scrolls under a soft fade at both edges, in pixels: a relative mask would stretch over the whole strip. -->
             <Border x:Name="Viewport" Grid.Column="1" ClipToBounds="True" Margin="0,0,80,0">
                 <Border.OpacityMask>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1080" MappingMode="Absolute">
                         <GradientStop Offset="0" Color="Transparent" />
-                        <GradientStop Offset="0.1" Color="Black" />
-                        <GradientStop Offset="0.9" Color="Black" />
+                        <GradientStop Offset="0.07" Color="Black" />
+                        <GradientStop Offset="0.93" Color="Black" />
                         <GradientStop Offset="1" Color="Transparent" />
                     </LinearGradientBrush>
                 </Border.OpacityMask>

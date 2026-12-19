@@ -25,6 +25,7 @@ namespace PlayniteWrapped.UI.Slides
         private const double StartMs = 1200, PxPerMs = 0.24, MinScrollMs = 4000;
         private readonly TranslateTransform scroll = new TranslateTransform();
         private double shift, scrollMs;
+        private double? targetY; // set once the reader takes over from the slow scroll
         private int count;
         private LibraryView lib;
 
@@ -128,15 +129,18 @@ namespace PlayniteWrapped.UI.Slides
             Anim.FadeUp(TopRow, 1000);
             Anim.FadeUp(Hint, 1600);
             Anim.FadeUp(Viewport, 200, 80, 900); // not the strip: FadeUp would replace its scroll transform
+            targetY = null;
             scroll.Restart(TranslateTransform.YProperty, Anim.To(0, -shift, scrollMs, StartMs, Anim.Linear));
         }
 
         /// <summary>Stops the slow scroll where it is: the story's pause only stops its clock, not the slide's own motion.</summary>
         private void Hold()
         {
+            if (targetY.HasValue) return;
             var y = scroll.Y;
             scroll.BeginAnimation(TranslateTransform.YProperty, null);
             scroll.Y = y;
+            targetY = y;
         }
 
         /// <summary>The wheel takes over from the slow scroll; the window already pauses the story on it.</summary>
@@ -144,8 +148,10 @@ namespace PlayniteWrapped.UI.Slides
         {
             base.OnMouseWheel(e);
             if (shift <= 0) return;
-            var y = Math.Max(-shift, Math.Min(0, scroll.Y + e.Delta * 1.5));
-            scroll.Restart(TranslateTransform.YProperty, Anim.To(scroll.Y, y, 300));
+            Hold();
+            // Notches add up to a target, so a quick spin travels far instead of restarting from where the glide is.
+            targetY = Math.Max(-shift, Math.Min(0, targetY.Value + e.Delta * 3));
+            scroll.Restart(TranslateTransform.YProperty, Anim.To(scroll.Y, targetY.Value, 350));
             e.Handled = true;
         }
 
