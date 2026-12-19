@@ -56,7 +56,7 @@ namespace PlayniteWrapped.UI.Slides
             ProfileDesc.Text = Loc.Get("LOCWrapped_Profile_" + r.Profile + "_Desc");
         }
 
-        private static Path Arc(double startDeg, double sweepDeg, Color color)
+        internal static Path Arc(double startDeg, double sweepDeg, Color color)
         {
             sweepDeg = Math.Max(0.5, Math.Min(359.9, sweepDeg));
             const double c = 300;

@@ -138,7 +138,7 @@ namespace PlayniteWrapped.UI
                 if (oneGame.HasValue)
                 {
                     var period = GameStats.Scope(settings.GameScope, oneGame.Value, snap.Sessions, opts.NowLocal, FirstDayOfWeek, snap.Achievements.Unlocks);
-                    var report = WrappedCalculator.Calculate(period, snap.Sessions, snap.Achievements, snap.Library, opts);
+                    var report = WrappedCalculator.Calculate(period, snap.Sessions, snap.Achievements, snap.Library, opts, snap.Screenshots);
                     report.Focus = oneGame;
                     if (report.IsEmpty)
                     {
@@ -229,8 +229,8 @@ namespace PlayniteWrapped.UI
         {
             new IntroSlide(), new TotalTimeSlide(), new RhythmSlide(), new PodiumGuessSlide(), new TopGameSlide(), new Top5Slide(), new MarathonSlide(), new MarathonTop5Slide(),
             new TimelineSlide(), new GanttSlide(), new MilestonesSlide(), new DiscoveriesSlide(), new ComebacksSlide(),
-            new GenresProfileSlide(), new GenerationSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
-            new AchievementsSlide(), new RareTop5Slide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
+            new GenresProfileSlide(), new GenerationSlide(), new ReleaseAgesSlide(), new StudiosSlide(), new PlatformsSlide(), new HeatmapSlide(), new StreaksSlide(),
+            new AchievementsSlide(), new RareTop5Slide(), new ScreenshotsSlide(), new BacklogSlide(), new AwardsSlide(), new SummarySlide(),
         };
 
         private string storyPeriod;
@@ -260,6 +260,7 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
+                s.OverlayOpened += build => { if (!InStory) return; userPaused = true; UpdateClock(); SheetHost.Children.Clear(); SheetHost.Children.Add(build(CloseSheet)); };
                 s.Spotlighted += (g, music) =>
                 {
                     if (!InStory || slides[deck.Current] != slide) return;

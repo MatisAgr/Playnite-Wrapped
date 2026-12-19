@@ -139,6 +139,22 @@
     <sys:String x:Key="LOCWrapped_Award_Completionist_Desc">Un juego completado al 100 %.</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile">Polivalente</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile_Desc">Al menos 3 plataformas distintas.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_NewReleases">A la última</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_NewReleases_Desc">La mitad de tu tiempo en juegos lanzados este año.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Classics">Guardián de los clásicos</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Classics_Desc">La mitad de tu tiempo en juegos lanzados hace 8 años o más.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_WideSpan">Viajero del tiempo</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_WideSpan_Desc">Al menos 20 años entre tu juego más antiguo y el más reciente.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Photographer">Fotógrafo</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Photographer_Desc">Muchas capturas de pantalla en el periodo.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_GlobeTrotter">Trotamundos</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_GlobeTrotter_Desc">Capturas de pantalla en al menos 5 juegos distintos.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Revenant">Resucitado</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Revenant_Desc">Volviste a un juego tras un año o más sin jugarlo.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Collector">Coleccionista</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Collector_Desc">Al menos 10 juegos añadidos a tu biblioteca.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Sprinter">Velocista</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Sprinter_Desc">Un juego empezado y completado al 100 % en el periodo.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Title">Tu Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Sub">Tu tarjeta está lista para compartir.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Export">Exportar en PNG</sys:String>
@@ -213,6 +229,7 @@
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Regresos</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenresProfileSlide">Géneros y perfil</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenerationSlide">Tu generación</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ReleaseAgesSlide">Novedades y clásicos</sys:String>
     <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Estudios</sys:String>
     <sys:String x:Key="LOCWrapped_Part_PlatformsSlide">Plataformas</sys:String>
     <sys:String x:Key="LOCWrapped_Part_HeatmapSlide">Cuándo juegas</sys:String>
@@ -328,6 +345,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lee los datos de otras extensiones de Playnite y nunca los modifica.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoria. Registra tus sesiones de juego: todo el Wrapped sale de ella.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Opcional. Añade la diapositiva de logros, el top 5 de logros más raros y los trofeos de logros.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Opcional. Añade la diapositiva de tus capturas de pantalla. No hace ninguna: indícale en sus ajustes dónde están (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Opcional. Pone la música de tus juegos durante la historia; si no, una música de Wrapped. Se pausa mientras Wrapped está abierto.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configúralo para una buena experiencia: sin yt-dlp ni FFmpeg en sus ajustes, no puede descargar la música de tus juegos y Wrapped pone su propia música.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Abrir sus ajustes</sys:String>
@@ -481,6 +499,7 @@
     <sys:String x:Key="LOCWrapped_Trophies_Won">ganado aquí</sys:String>
     <sys:String x:Key="LOCWrapped_Trophies_Explorer">Al menos {0} juegos distintos en una semana, {1} en un mes, {2} en un año.</sys:String>
     <sys:String x:Key="LOCWrapped_Trophies_Regular">Al menos {0} días de juego seguidos en una semana, {1} en un mes o un año.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Photographer">Al menos {0} capturas de pantalla en una semana, {1} en un mes, {2} en un año.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Video">Vídeo exportado (MP4)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_VideoQuality">Calidad</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_VideoFps">Imágenes por segundo</sys:String>
@@ -550,4 +569,17 @@
     <sys:String x:Key="LOCWrapped_Timeline_LeadCount">{0}, en el orden en que los empezaste</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_LeadCount">{0}, y cuánto tiempo te tuvo cada uno</sys:String>
     <sys:String x:Key="LOCWrapped_Games_OfTotal">{0} de {1} juegos</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Lead">Novedades, juegos recientes y clásicos</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New">Novedades</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent">Juegos recientes</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic">Clásicos</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Lanzados en {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Lanzados entre {1} y {2}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Lanzados en {3} o antes</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Tus capturas</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">Los momentos que capturaste</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">captura de pantalla</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">capturas de pantalla</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Sobre todo en {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Haz clic en una captura para verla en grande.</sys:String>
 </ResourceDictionary>

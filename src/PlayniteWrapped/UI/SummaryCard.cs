@@ -119,6 +119,15 @@ namespace PlayniteWrapped.UI
                 root.Children.Add(layout);
             }
 
+            // Too many trophies for the card: measured once laid out, the medals stay and their names go.
+            if (trophies != null && Overflows(root, trophies, size))
+            {
+                var parent = (Panel)trophies.Parent;
+                var at = parent.Children.IndexOf(trophies);
+                parent.Children.RemoveAt(at);
+                parent.Children.Insert(at, Trophies(r, wide ? 9 : 6, wide ? 76 : 104, wide ? 34 : 44, 0));
+            }
+
             root.Children.Add(Logo(wide, true));
             return root;
         }
@@ -278,6 +287,15 @@ namespace PlayniteWrapped.UI
             return steps;
         }
 
+        /// <summary>Whether the element ends below the card's bottom margin once the card is laid out at its size.</summary>
+        private static bool Overflows(FrameworkElement root, FrameworkElement element, Size size)
+        {
+            root.Measure(size);
+            root.Arrange(new Rect(size));
+            return element.TransformToAncestor(root).Transform(new Point(0, element.RenderSize.Height)).Y > size.Height - 40;
+        }
+
+        /// <param name="labelSize">0: medals only, without their names.</param>
         private static StackPanel Trophies(WrappedReport r, int columns, double medalSize, double titleSize, double labelSize)
         {
             if (r.Awards.Count == 0) return null;
@@ -291,9 +309,12 @@ namespace PlayniteWrapped.UI
                 medal.Children.Add(new Ellipse { Fill = new SolidColorBrush(Color.FromArgb(0x30, 255, 255, 255)), Stroke = new SolidColorBrush(Color.FromArgb(0x60, 255, 255, 255)), StrokeThickness = 2 });
                 medal.Children.Add(new Path { Data = AwardIcons.Get(id), Stroke = Brushes.White, StrokeThickness = 1.7, Stretch = Stretch.Uniform, Margin = new Thickness(medalSize * 0.27), StrokeLineJoin = PenLineJoin.Round });
                 item.Children.Add(medal);
-                var label = Text(Loc.Get("LOCWrapped_Award_" + id), "Lead", labelSize, new Thickness(6, 10, 6, 0));
-                label.TextAlignment = TextAlignment.Center;
-                item.Children.Add(label);
+                if (labelSize > 0)
+                {
+                    var label = Text(Loc.Get("LOCWrapped_Award_" + id), "Lead", labelSize, new Thickness(6, 10, 6, 0));
+                    label.TextAlignment = TextAlignment.Center;
+                    item.Children.Add(label);
+                }
                 medals.Children.Add(item);
             }
             panel.Children.Add(medals);

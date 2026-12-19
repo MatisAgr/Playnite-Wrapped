@@ -139,6 +139,22 @@
     <sys:String x:Key="LOCWrapped_Award_Completionist_Desc">A game completed at 100%.</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile">All-rounder</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile_Desc">At least 3 different platforms.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_NewReleases">Cutting edge</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_NewReleases_Desc">Half your time on games released this year.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Classics">Keeper of the classics</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Classics_Desc">Half your time on games released 8 or more years ago.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_WideSpan">Time traveller</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_WideSpan_Desc">At least 20 years between your oldest and newest game.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Photographer">Photographer</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Photographer_Desc">Lots of screenshots in the period.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_GlobeTrotter">Globetrotter</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_GlobeTrotter_Desc">Screenshots in at least 5 different games.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Revenant">Revenant</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Revenant_Desc">Back to a game after a year or more away.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Collector">Collector</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Collector_Desc">At least 10 games added to your library.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Sprinter">Sprinter</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Sprinter_Desc">A game started and completed 100% in the period.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Title">Your Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Sub">Your card is ready to share.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Export">Export as PNG</sys:String>
@@ -213,6 +229,7 @@
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Comebacks</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenresProfileSlide">Genres and profile</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenerationSlide">Your generation</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ReleaseAgesSlide">New releases and classics</sys:String>
     <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Studios</sys:String>
     <sys:String x:Key="LOCWrapped_Part_PlatformsSlide">Platforms</sys:String>
     <sys:String x:Key="LOCWrapped_Part_HeatmapSlide">When you play</sys:String>
@@ -328,6 +345,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped reads data from other Playnite extensions and never changes it.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Required. It records your play sessions: everything in Wrapped comes from it.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Optional. Adds the Achievements slide, the top 5 rarest achievements and achievement trophies.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Optional. Adds the slide of your screenshots. It takes none itself: tell it in its settings where yours are (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Optional. Plays your games' music during the story, else Wrapped's own music; it pauses itself while Wrapped is open.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Set it up for a good experience: without yt-dlp and FFmpeg set in its settings, it cannot download your games' music, and Wrapped plays its own music.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Open its settings</sys:String>
@@ -481,6 +499,7 @@
     <sys:String x:Key="LOCWrapped_Trophies_Won">won here</sys:String>
     <sys:String x:Key="LOCWrapped_Trophies_Explorer">At least {0} different games in a week, {1} in a month, {2} in a year.</sys:String>
     <sys:String x:Key="LOCWrapped_Trophies_Regular">At least {0} days of play in a row in a week, {1} in a month or a year.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Photographer">At least {0} screenshots in a week, {1} in a month, {2} in a year.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Video">Exported video (MP4)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_VideoQuality">Quality</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_VideoFps">Frames per second</sys:String>
@@ -550,4 +569,17 @@
     <sys:String x:Key="LOCWrapped_Timeline_LeadCount">{0}, in the order you started them</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_LeadCount">{0}, and how long each one kept you</sys:String>
     <sys:String x:Key="LOCWrapped_Games_OfTotal">{0} of {1} games</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Lead">New releases, recent games and classics</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New">New releases</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent">Recent games</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic">Classics</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Released in {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Released between {1} and {2}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Released in {3} or earlier</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Your screenshots</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">The moments you captured</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">screenshot</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">screenshots</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Mostly in {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Click a screenshot to see it full size.</sys:String>
 </ResourceDictionary>

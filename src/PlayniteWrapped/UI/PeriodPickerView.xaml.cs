@@ -105,7 +105,7 @@ namespace PlayniteWrapped.UI
         private WrappedReport Report(Period p)
         {
             if (!reports.TryGetValue(p, out var r))
-                reports[p] = r = WrappedCalculator.Calculate(p, snap.Sessions, snap.Achievements, snap.Library, opts);
+                reports[p] = r = WrappedCalculator.Calculate(p, snap.Sessions, snap.Achievements, snap.Library, opts, snap.Screenshots);
             return r;
         }
 
@@ -337,6 +337,7 @@ namespace PlayniteWrapped.UI
             HelpBody.Children.Add(lead);
             AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", "playnite-gameactivity-plugin");
             AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", "PlayniteAchievements", "playnite-successstory-plugin");
+            AddExtension("ScreenshotsVisualizer", "LOCWrapped_Help_Screenshots", "playnite-screenshotsvisualizer-plugin");
             AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", Audio.UniPlaySongAddon);
             if (Audio.UniPlaySongCanDownload() == false) AddSetupNote();
 
@@ -397,7 +398,10 @@ namespace PlayniteWrapped.UI
                 row.Children.Add(text);
                 grid.Children.Add(row);
             }
-            HelpBody.Children.Add(grid);
+            // Past what the card can hold, the list scrolls; the title and the close button stay put.
+            var list = new ScrollViewer { Content = grid, MaxHeight = 600, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, PanningMode = PanningMode.VerticalOnly };
+            list.PreviewMouseWheel += (o, e) => { list.ScrollToVerticalOffset(list.VerticalOffset - e.Delta); e.Handled = true; }; // the default moves 48 px per event, whatever the wheel's speed
+            HelpBody.Children.Add(list);
             var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
             var close = CloseButton();
             close.Margin = new Thickness(0);
@@ -406,10 +410,11 @@ namespace PlayniteWrapped.UI
             OpenLayer();
         }
 
-        // Two rules depend on the period's length: the list spells them out in full.
-        private static string Rule(AwardId id) =>
+        // Three rules depend on the period's length: the list spells them out in full.
+        internal static string Rule(AwardId id) =>
             id == AwardId.Explorer ? Loc.Format("LOCWrapped_Trophies_Explorer", Awards.ExplorerGames(PeriodKind.Week), Awards.ExplorerGames(PeriodKind.Month), Awards.ExplorerGames(PeriodKind.Year))
             : id == AwardId.Regular ? Loc.Format("LOCWrapped_Trophies_Regular", Awards.RegularStreak(PeriodKind.Week), Awards.RegularStreak(PeriodKind.Month))
+            : id == AwardId.Photographer ? Loc.Format("LOCWrapped_Trophies_Photographer", Awards.PhotographerShots(PeriodKind.Week), Awards.PhotographerShots(PeriodKind.Month), Awards.PhotographerShots(PeriodKind.Year))
             : Loc.Get("LOCWrapped_Award_" + id + "_Desc");
 
         /// <summary>One extension: installed or not, with a button that opens Playnite's own install page when missing.</summary>

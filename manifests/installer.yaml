@@ -1,5 +1,16 @@
 AddonId: PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba
 Packages:
+  - Version: 1.3.0
+    RequiredApiVersion: 6.19.0
+    ReleaseDate: 2026-12-19
+    PackageUrl: https://github.com/MatisAgr/Playnite-Wrapped/releases/download/1.3.0/PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba_1_3_0.pext
+    Changelog:
+      - "New slide after Generation: how your time splits between new releases, recent games and classics, with the game you played most in each"
+      - "New screenshots slide with ScreenshotsVisualizer: the period's screenshots scroll by month or day next to your most captured game; click one to see it full size with its game, date and source (Steam, Xbox Game Bar, NVIDIA...)"
+      - "8 new trophies: Cutting edge, Keeper of the classics, Time traveller, Photographer, Globetrotter, Revenant, Collector and Sprinter"
+      - "Click a trophy on the trophies slide to see what it rewards"
+      - "The trophies list scrolls, the trophies slide goes compact past ten and the share card keeps only the medals when their names would not fit"
+      - "ScreenshotsVisualizer is listed in the help panel"
   - Version: 1.2.1
     RequiredApiVersion: 6.19.0
     ReleaseDate: 2026-12-11

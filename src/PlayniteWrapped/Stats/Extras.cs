@@ -139,18 +139,27 @@ namespace PlayniteWrapped.Stats
         private static void Generation(WrappedReport r, List<Session> inPeriod, LibraryView lib)
         {
             var byYear = new SortedDictionary<int, double>();
+            var byGame = new Dictionary<Guid, double>();
             foreach (var s in inPeriod)
             {
                 var y = lib.Find(s.GameId)?.ReleaseYear;
                 if (y == null || y < 1950) continue;
                 byYear.TryGetValue(y.Value, out var v); byYear[y.Value] = v + s.Seconds;
+                byGame.TryGetValue(s.GameId, out var g); byGame[s.GameId] = g + s.Seconds;
             }
             var total = byYear.Values.Sum();
             if (total <= 0) return;
+            // The period's last day sets "this year", so the all-time story counts the latest year's releases as new.
+            var now = r.Period.End.AddDays(-1).Year;
+            r.ReleaseAges = byGame.GroupBy(kv => AgeOf(now - lib.Find(kv.Key).ReleaseYear.Value)).OrderBy(g => g.Key)
+                .Select(g => new ReleaseAgeShare { Age = g.Key, Fraction = g.Sum(kv => kv.Value) / total, TopGame = g.OrderByDescending(kv => kv.Value).First().Key })
+                .ToList();
             r.HeartYear = Quantile(byYear, total, 0.5);
             r.OldYear = Quantile(byYear, total, 0.15);
             r.GuessedAge = r.Period.Start.Year - r.OldYear + AgeWhenPlayingOldest;
         }
+
+        private static ReleaseAge AgeOf(int years) => years <= 0 ? ReleaseAge.New : years < 8 ? ReleaseAge.Recent : ReleaseAge.Classic;
 
         private static int Quantile(SortedDictionary<int, double> byYear, double total, double q)
         {

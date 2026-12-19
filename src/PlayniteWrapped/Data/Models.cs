@@ -21,6 +21,14 @@ namespace PlayniteWrapped.Data
         public string Description { get; set; }
     }
 
+    /// <summary>A picture ScreenshotsVisualizer lists for a game.</summary>
+    public sealed class Screenshot
+    {
+        public Guid GameId { get; set; }
+        public string Path { get; set; }
+        public DateTime TakenLocal { get; set; }
+    }
+
     public sealed class AchievementData
     {
         public static readonly AchievementData Empty = new AchievementData(new Unlock[0], new Dictionary<Guid, int>());

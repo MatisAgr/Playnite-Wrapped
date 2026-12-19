@@ -5,7 +5,11 @@ using PlayniteWrapped.Data;
 
 namespace PlayniteWrapped.Stats
 {
-    public enum AwardId { Marathon, NightOwl, EarlyBird, Loyal, Explorer, Regular, WeekendWarrior, Retro, RareHunter, Completionist, Versatile }
+    public enum AwardId
+    {
+        Marathon, NightOwl, EarlyBird, Loyal, Explorer, Regular, WeekendWarrior, Retro, RareHunter, Completionist, Versatile,
+        NewReleases, Classics, WideSpan, Photographer, GlobeTrotter, Revenant, Collector, Sprinter
+    }
 
     public static class Awards
     {
@@ -14,10 +18,13 @@ namespace PlayniteWrapped.Stats
         public const double WeekendShare = 0.6;
         public const double RarePercent = 5;
         public const int VersatilePlatforms = 3;
+        public const double ReleaseAgeShare = 0.5;
+        public const int WideSpanYears = 20, GlobeTrotterGames = 5, RevenantDays = 365, CollectorGames = 10;
         public static readonly TimeSpan MinTimeForShares = TimeSpan.FromHours(1);
 
         public static int ExplorerGames(PeriodKind k) => k == PeriodKind.Week ? 3 : k == PeriodKind.Month ? 5 : 10;
         public static int RegularStreak(PeriodKind k) => k == PeriodKind.Week ? 5 : 7;
+        public static int PhotographerShots(PeriodKind k) => k == PeriodKind.Week ? 10 : k == PeriodKind.Month ? 25 : 50;
 
         public static IReadOnlyList<AwardId> Compute(WrappedReport r, IReadOnlyList<Session> inPeriod, LibraryView lib)
         {
@@ -39,6 +46,16 @@ namespace PlayniteWrapped.Stats
             if (r.CompletedGames.Count > 0) list.Add(AwardId.Completionist);
             var platforms = games.SelectMany(g => g.Platforms ?? Enumerable.Empty<string>()).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             if (platforms >= VersatilePlatforms) list.Add(AwardId.Versatile);
+            double Age(ReleaseAge age) => r.ReleaseAges.Where(x => x.Age == age).Sum(x => x.Fraction);
+            if (shares && Age(ReleaseAge.New) >= ReleaseAgeShare) list.Add(AwardId.NewReleases);
+            if (shares && Age(ReleaseAge.Classic) >= ReleaseAgeShare) list.Add(AwardId.Classics);
+            var years = games.Where(g => g.ReleaseYear >= 1950).Select(g => g.ReleaseYear.Value).ToList();
+            if (years.Count > 1 && years.Max() - years.Min() >= WideSpanYears) list.Add(AwardId.WideSpan);
+            if (r.Screenshots.Count >= PhotographerShots(r.Period.Kind)) list.Add(AwardId.Photographer);
+            if (r.Screenshots.Select(x => x.GameId).Distinct().Count() >= GlobeTrotterGames) list.Add(AwardId.GlobeTrotter);
+            if (r.Comebacks.Any(c => c.DaysAway >= RevenantDays)) list.Add(AwardId.Revenant);
+            if (r.AddedGames.Count >= CollectorGames) list.Add(AwardId.Collector);
+            if (r.CompletedGames.Any(r.FirstTimeGames.Contains)) list.Add(AwardId.Sprinter);
             return list;
         }
 

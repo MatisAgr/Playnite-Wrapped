@@ -25,6 +25,14 @@ namespace PlayniteWrapped.UI
             [AwardId.RareHunter] = "M6,3 H18 L22,9 L12,21 L2,9 Z M2,9 H22 M12,21 L8,9 L10,3 M12,21 L16,9 L14,3",
             [AwardId.Completionist] = "M12,3 A9,9 0 1 1 11.99,3 M8,12 L11,15 L16,9",
             [AwardId.Versatile] = "M12,3 L21,8 L12,13 L3,8 Z M3,12.5 L12,17.5 L21,12.5 M3,17 L12,22 L21,17",
+            [AwardId.NewReleases] = "M12,3 L13.8,10.2 L21,12 L13.8,13.8 L12,21 L10.2,13.8 L3,12 L10.2,10.2 Z M19,3 V7 M17,5 H21",
+            [AwardId.Classics] = "M6,3 H18 M6,21 H18 M7,3 C7,8 12,10 12,12 C12,14 7,16 7,21 M17,3 C17,8 12,10 12,12 C12,14 17,16 17,21",
+            [AwardId.WideSpan] = "M3,12 H21 M7,8 L3,12 L7,16 M17,8 L21,12 L17,16 M12,9 V15",
+            [AwardId.Photographer] = "M3,8 H7 L9,5 H15 L17,8 H21 V19 H3 Z M12,10 A3.5,3.5 0 1 1 11.99,10",
+            [AwardId.GlobeTrotter] = "M12,3 A9,9 0 1 1 11.99,3 M3,12 H21 M12,3 C8,7 8,17 12,21 M12,3 C16,7 16,17 12,21",
+            [AwardId.Revenant] = "M5,21 V10 A7,7 0 0 1 19,10 V21 L16.5,19 L14,21 L12,19 L10,21 L7.5,19 Z M9.5,10 L9.6,10 M14.5,10 L14.6,10",
+            [AwardId.Collector] = "M4,4 H8 V20 H4 Z M10,4 H14 V20 H10 Z M15.5,5.5 L19.3,4.5 L22,18.5 L18.2,19.5 Z",
+            [AwardId.Sprinter] = "M5,21 V3 M5,4 H17 L15,8 L17,12 H5",
         };
 
         public static Geometry Get(AwardId id) => Parse(data[id]);

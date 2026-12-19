@@ -168,6 +168,26 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Release_ages_split_time_into_new_recent_and_classic_games()
+        {
+            // March 2026: new = released in 2026, recent = 2019 to 2025, classic = 2018 and before; undated games are left out.
+            var a = G("A", year: 2026); var b = G("B", year: 2024); var c = G("C", year: 2019); var e = G("E", year: 2018); var d = G("D");
+            var r = B.Calc(March, B.Lib(a, b, c, e, d),
+                B.S(a, "2026-03-02 20:00", 60), B.S(b, "2026-03-03 20:00", 20), B.S(c, "2026-03-04 20:00", 10),
+                B.S(e, "2026-03-05 20:00", 10), B.S(d, "2026-03-06 20:00", 100));
+            Assert.Equal(new[] { ReleaseAge.New, ReleaseAge.Recent, ReleaseAge.Classic }, r.ReleaseAges.Select(x => x.Age));
+            Assert.Equal(new[] { 0.6, 0.3, 0.1 }, r.ReleaseAges.Select(x => Math.Round(x.Fraction, 3)));
+            Assert.Equal(new[] { a.Id, b.Id, e.Id },r.ReleaseAges.Select(x => x.TopGame));
+        }
+
+        [Fact]
+        public void Release_ages_are_empty_without_release_years()
+        {
+            var a = G("A");
+            Assert.Empty(B.Calc(March, B.Lib(a), B.S(a, "2026-03-02 20:00", 60)).ReleaseAges);
+        }
+
+        [Fact]
         public void Generation_is_null_without_release_years()
         {
             var a = G("A");

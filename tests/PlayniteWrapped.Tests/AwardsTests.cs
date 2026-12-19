@@ -141,5 +141,81 @@ namespace PlayniteWrapped.Tests
             Assert.False(Has(r, AwardId.RareHunter));
             Assert.False(Has(r, AwardId.Completionist));
         }
+
+        private static GameInfo Y(string name, int year) { var g = B.Game(name); g.ReleaseYear = year; return g; }
+
+        [Fact]
+        public void NewReleases_and_Classics_need_half_the_dated_time()
+        {
+            var fresh = Y("New", 2026); var old = Y("Old", 2010); var mid = Y("Mid", 2022);
+            var r = B.Calc(March, B.Lib(fresh, old, mid), B.S(fresh, "2026-03-02 15:00", 60), B.S(old, "2026-03-03 15:00", 30), B.S(mid, "2026-03-04 15:00", 30));
+            Assert.True(Has(r, AwardId.NewReleases));
+            Assert.False(Has(r, AwardId.Classics));
+            var r2 = B.Calc(March, B.Lib(fresh, old), B.S(fresh, "2026-03-02 15:00", 59), B.S(old, "2026-03-03 15:00", 61));
+            Assert.False(Has(r2, AwardId.NewReleases));
+            Assert.True(Has(r2, AwardId.Classics));
+        }
+
+        [Fact]
+        public void WideSpan_needs_twenty_years_between_release_dates()
+        {
+            var a = Y("A", 2026); var b = Y("B", 2006); var c = Y("C", 2007);
+            Assert.True(Has(B.Calc(March, B.Lib(a, b), B.S(a, "2026-03-02 15:00", 10), B.S(b, "2026-03-03 15:00", 10)), AwardId.WideSpan));
+            Assert.False(Has(B.Calc(March, B.Lib(a, c), B.S(a, "2026-03-02 15:00", 10), B.S(c, "2026-03-03 15:00", 10)), AwardId.WideSpan));
+        }
+
+        private static WrappedReport WithShots(Period p, int count, int games)
+        {
+            var g = Enumerable.Range(0, games).Select(i => B.Game("G" + i)).ToArray();
+            var shots = Enumerable.Range(0, count).Select(i => new Screenshot { GameId = g[i % games].Id, Path = "s" + i, TakenLocal = p.Start.AddHours(1 + i) }).ToList();
+            return WrappedCalculator.Calculate(p, new[] { B.S(g[0], p.Start.AddHours(1).ToString("yyyy-MM-dd HH:mm"), 30) }, AchievementData.Empty, B.Lib(g), B.Opts, shots);
+        }
+
+        [Fact]
+        public void Photographer_needs_more_screenshots_over_a_longer_period()
+        {
+            Assert.True(Has(WithShots(B.Week("2026-03-02"), Awards.PhotographerShots(PeriodKind.Week), 1), AwardId.Photographer));
+            Assert.False(Has(WithShots(March, Awards.PhotographerShots(PeriodKind.Month) - 1, 1), AwardId.Photographer));
+            Assert.True(Has(WithShots(March, Awards.PhotographerShots(PeriodKind.Month), 1), AwardId.Photographer));
+            Assert.Equal(new[] { 10, 25, 50 }, new[] { PeriodKind.Week, PeriodKind.Month, PeriodKind.Year }.Select(Awards.PhotographerShots));
+        }
+
+        [Fact]
+        public void GlobeTrotter_needs_screenshots_in_five_games()
+        {
+            Assert.True(Has(WithShots(March, 5, 5), AwardId.GlobeTrotter));
+            Assert.False(Has(WithShots(March, 8, 4), AwardId.GlobeTrotter));
+        }
+
+        [Fact]
+        public void Revenant_needs_a_year_away()
+        {
+            var a = B.Game("A"); var b = B.Game("B");
+            Assert.True(Has(B.Calc(March, B.Lib(a), B.S(a, "2025-03-01 15:00", 30), B.S(a, "2026-03-02 15:00", 30)), AwardId.Revenant));
+            Assert.False(Has(B.Calc(March, B.Lib(b), B.S(b, "2025-03-10 15:00", 30), B.S(b, "2026-03-02 15:00", 30)), AwardId.Revenant));
+        }
+
+        [Fact]
+        public void Collector_needs_ten_games_added()
+        {
+            var added = Enumerable.Range(0, 10).Select(i => B.Game("N" + i, added: new DateTime(2026, 3, 5))).ToList();
+            var played = B.Game("P");
+            var lib = B.Lib(added.Concat(new[] { played }).ToArray());
+            Assert.True(Has(B.Calc(March, lib, B.S(played, "2026-03-02 15:00", 30)), AwardId.Collector));
+            var fewer = B.Lib(added.Skip(1).Concat(new[] { played }).ToArray());
+            Assert.False(Has(B.Calc(March, fewer, B.S(played, "2026-03-02 15:00", 30)), AwardId.Collector));
+        }
+
+        [Fact]
+        public void Sprinter_completes_a_game_first_played_in_the_period()
+        {
+            var a = B.Game("A");
+            var totals = new Dictionary<Guid, int> { [a.Id] = 1 };
+            var fresh = WithAch(B.Lib(a), new[] { U(a, "2026-03-10 20:00") }, totals, B.S(a, "2026-03-02 15:00", 60));
+            Assert.True(Has(fresh, AwardId.Sprinter));
+            var known = WithAch(B.Lib(a), new[] { U(a, "2026-03-10 20:00") }, totals, B.S(a, "2026-01-02 15:00", 60), B.S(a, "2026-03-02 15:00", 60));
+            Assert.False(Has(known, AwardId.Sprinter));
+            Assert.True(Has(known, AwardId.Completionist));
+        }
     }
 }

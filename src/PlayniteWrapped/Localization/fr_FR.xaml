@@ -139,6 +139,22 @@
     <sys:String x:Key="LOCWrapped_Award_Completionist_Desc">Un jeu terminé à 100 %.</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile">Touche-à-tout</sys:String>
     <sys:String x:Key="LOCWrapped_Award_Versatile_Desc">Au moins 3 plateformes différentes.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_NewReleases">À la pointe</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_NewReleases_Desc">La moitié de ton temps sur des jeux sortis cette année.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Classics">Gardien du culte</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Classics_Desc">La moitié de ton temps sur des jeux sortis il y a 8 ans ou plus.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_WideSpan">Grand écart</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_WideSpan_Desc">Au moins 20 ans entre ton jeu le plus ancien et le plus récent.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Photographer">Photographe</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Photographer_Desc">Beaucoup de captures d'écran sur la période.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_GlobeTrotter">Globe-trotter</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_GlobeTrotter_Desc">Des captures d'écran dans au moins 5 jeux différents.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Revenant">Revenant</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Revenant_Desc">Retour sur un jeu après au moins un an sans y jouer.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Collector">Collectionneur</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Collector_Desc">Au moins 10 jeux ajoutés à ta bibliothèque.</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Sprinter">Sprinteur</sys:String>
+    <sys:String x:Key="LOCWrapped_Award_Sprinter_Desc">Un jeu commencé et terminé à 100 % sur la période.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Title">Ton Wrapped</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Sub">Ta carte est prête à être partagée.</sys:String>
     <sys:String x:Key="LOCWrapped_Summary_Export">Exporter en PNG</sys:String>
@@ -213,6 +229,7 @@
     <sys:String x:Key="LOCWrapped_Part_ComebacksSlide">Retours en grâce</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenresProfileSlide">Genres et profil</sys:String>
     <sys:String x:Key="LOCWrapped_Part_GenerationSlide">Ta génération</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ReleaseAgesSlide">Nouveautés et jeux cultes</sys:String>
     <sys:String x:Key="LOCWrapped_Part_StudiosSlide">Les studios</sys:String>
     <sys:String x:Key="LOCWrapped_Part_PlatformsSlide">Plateformes</sys:String>
     <sys:String x:Key="LOCWrapped_Part_HeatmapSlide">Quand tu joues</sys:String>
@@ -328,6 +345,7 @@
     <sys:String x:Key="LOCWrapped_Help_Lead">Wrapped lit les données d'autres extensions Playnite, sans jamais les modifier.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoire. Elle enregistre tes sessions de jeu : c'est la matière de tout le Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facultatif. Ajoute la diapo Succès, le top 5 des succès les plus rares et les trophées liés aux succès.</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Screenshots">Facultatif. Ajoute la diapo de tes captures d'écran. Il n'en prend aucune : indique-lui dans ses réglages où elles sont (Steam, Xbox Game Bar, GOG…).</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fait jouer la musique de tes jeux pendant la story, sinon une musique de Wrapped ; il se met en pause le temps du Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configure-le pour une bonne expérience : sans yt-dlp ni FFmpeg réglés dans ses paramètres, il ne peut pas télécharger la musique de tes jeux, et Wrapped joue sa propre musique.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Ouvrir ses réglages</sys:String>
@@ -481,6 +499,7 @@
     <sys:String x:Key="LOCWrapped_Trophies_Won">gagné ici</sys:String>
     <sys:String x:Key="LOCWrapped_Trophies_Explorer">Au moins {0} jeux différents sur une semaine, {1} sur un mois, {2} sur une année.</sys:String>
     <sys:String x:Key="LOCWrapped_Trophies_Regular">Au moins {0} jours de jeu d'affilée sur une semaine, {1} sur un mois ou une année.</sys:String>
+    <sys:String x:Key="LOCWrapped_Trophies_Photographer">Au moins {0} captures d'écran sur une semaine, {1} sur un mois, {2} sur une année.</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_Video">Vidéo exportée (MP4)</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_VideoQuality">Qualité</sys:String>
     <sys:String x:Key="LOCWrapped_Settings_VideoFps">Images par seconde</sys:String>
@@ -550,4 +569,17 @@
     <sys:String x:Key="LOCWrapped_Timeline_LeadCount">{0}, dans l'ordre où tu les as lancés</sys:String>
     <sys:String x:Key="LOCWrapped_Gantt_LeadCount">{0}, et combien de temps chacun t'a tenu</sys:String>
     <sys:String x:Key="LOCWrapped_Games_OfTotal">{0} jeux sur {1}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Lead">Nouveautés, jeux récents et jeux cultes</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New">Nouveautés</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent">Jeux récents</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic">Jeux cultes</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_New_Desc">Sortis en {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Recent_Desc">Sortis entre {1} et {2}</sys:String>
+    <sys:String x:Key="LOCWrapped_ReleaseAges_Classic_Desc">Sortis en {3} ou avant</sys:String>
+    <sys:String x:Key="LOCWrapped_Part_ScreenshotsSlide">Tes captures</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Lead">Tes moments immortalisés</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_One">capture d'écran</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">captures d'écran</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Top">Surtout dans {0}</sys:String>
+    <sys:String x:Key="LOCWrapped_Screenshots_Hint">Clique sur une capture pour la voir en grand.</sys:String>
 </ResourceDictionary>
