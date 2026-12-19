@@ -109,7 +109,8 @@ namespace PlayniteWrapped.UI.Slides
                 Background = img == null ? null : new ImageBrush(img) { Stretch = Stretch.Uniform }
             };
             var game = Text(lib.Find(shot.GameId)?.Name, "Headline", 44);
-            var when = Text(Format.Date(shot.TakenLocal) + "  ·  " + shot.TakenLocal.ToString("HH:mm", Loc.Culture), "Lead", 28);
+            var source = ScreenshotsVisualizerReader.SourceOf(shot.Path);
+            var when = Text(Format.Date(shot.TakenLocal) + "  ·  " + shot.TakenLocal.ToString("HH:mm", Loc.Culture) + (source == null ? "" : "  ·  " + source), "Lead", 28);
             var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Children = { picture, game, when } };
             game.Margin = new Thickness(0, 26, 0, 0);
             var stage = new Grid { Width = 1920, Height = 1080, Background = new SolidColorBrush(Color.FromArgb(0xE0, 0, 0, 0)), Cursor = Cursors.Hand, Children = { card } };

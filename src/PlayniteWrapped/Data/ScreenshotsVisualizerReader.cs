@@ -22,6 +22,23 @@ namespace PlayniteWrapped.Data
             public DateTime Modifed { get; set; } // sic: the plugin's own spelling
         }
 
+        // A piece of the folder each tool saves to by default, then the name shown; the first match wins.
+        private static readonly string[][] Sources =
+        {
+            new[] { @"\760\remote\", "Steam" }, new[] { @"\steam\", "Steam" },
+            new[] { @"\videos\captures\", "Xbox Game Bar" },
+            new[] { @"\nvidia", "NVIDIA" }, new[] { @"\radeon relive\", "AMD" },
+            new[] { @"\gog galaxy\", "GOG Galaxy" }, new[] { @"\ubisoft", "Ubisoft Connect" },
+            new[] { @"\retroarch\", "RetroArch" }, new[] { @"\scummvm", "ScummVM" }, new[] { @"\sharex\", "ShareX" },
+        };
+
+        /// <summary>The tool that took the screenshot, guessed from its folder; null when the folder says nothing.</summary>
+        public static string SourceOf(string path)
+        {
+            var p = (path ?? "").ToLowerInvariant();
+            return Sources.FirstOrDefault(s => p.Contains(s[0]))?[1];
+        }
+
         public static List<Screenshot> Read(string dir)
         {
             if (!Directory.Exists(dir)) return new List<Screenshot>();

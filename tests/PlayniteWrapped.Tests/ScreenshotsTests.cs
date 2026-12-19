@@ -36,6 +36,19 @@ namespace PlayniteWrapped.Tests
             Assert.Equal(new DateTime(2026, 3, 3, 10, 0, 0), shots[1].TakenLocal);
         }
 
+        [Theory]
+        [InlineData(@"c:\program files (x86)\steam\userdata\299712897\760\remote\1601570\screenshots\20251002205444_1.jpg", "Steam")]
+        [InlineData(@"C:\Users\me\Videos\Captures\Halo Infinite 2026-03-02 20-00-00.png", "Xbox Game Bar")]
+        [InlineData(@"C:\Users\me\Videos\NVIDIA\Cyberpunk 2077\shot.png", "NVIDIA")]
+        [InlineData(@"C:\Users\me\Pictures\GOG Galaxy\Screenshots\a.png", "GOG Galaxy")]
+        [InlineData(@"C:\Users\me\Pictures\Ubisoft Connect\a.png", "Ubisoft Connect")]
+        [InlineData(@"D:\RetroArch\screenshots\a.png", "RetroArch")]
+        [InlineData(@"D:\Pictures\random\a.png", null)]
+        public void A_screenshot_source_comes_from_its_folder(string path, string source)
+        {
+            Assert.Equal(source, ScreenshotsVisualizerReader.SourceOf(path));
+        }
+
         [Fact]
         public void ScreenshotsVisualizer_missing_folder_is_empty()
         {
