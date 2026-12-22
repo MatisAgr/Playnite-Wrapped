@@ -37,6 +37,7 @@ python tools/checkloc.py [lang]          # list missing texts for a language
 
 ## Branches and commits
 
+- Start your branch from `dev` and open the pull request against `dev`, not `main`.
 - Branch names use a prefix: `feat/`, `fix/` or `chore/`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `chore:`), as in the existing history.
