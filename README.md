@@ -16,6 +16,12 @@
 </div>
 </br>
 
+> [!IMPORTANT]
+> **Playnite Wrapped is now in Playnite's official add-on database!** Install it from Playnite:
+> **Menu → Add-ons… → Browse → Generic**, then search for **Playnite Wrapped**
+> ([add-on page](https://playnite.link/addons.html#PlayniteWrapped_0b7ea4b2-c613-48ea-bb16-097ab51a69ba)).
+> It needs [GameActivity](https://playnite.link/addons.html#playnite-gameactivity-plugin), which records your play sessions.
+
 Your gaming recap, "Wrapped"-style, for a **week**, a **month** or a **year**, across every
 platform in your Playnite library. It plays as a full-screen animated story, with colours
 taken from your own game covers.
