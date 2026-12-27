@@ -11,6 +11,7 @@ using Xunit;
 
 namespace PlayniteWrapped.Tests
 {
+    [Collection("Anim.Recorder")] // shared: an export makes Perf report High
     public class VideoTests
     {
         private static void Recording(Action<AnimRecorder> a)

@@ -77,7 +77,7 @@ namespace PlayniteWrapped.UI
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
                 var game = choice is Guid ? lib.Find((Guid)choice) : null;
                 if (game != null)
-                    row.Children.Add(new Border { Width = 60, Height = 80, CornerRadius = new CornerRadius(8), Background = ArtCache.CoverBrush(game), Margin = new Thickness(0, 0, 22, 0) });
+                    row.Children.Add(new Border { Width = 60, Height = 80, CornerRadius = new CornerRadius(8), Background = ArtCache.CoverBrush(game, 60), Margin = new Thickness(0, 0, 22, 0) });
                 var label = Text((i + 1) + "   " + Show(choice), "Lead", 30);
                 // Follow the button's foreground: Paper, then Ink once the answer colours the tile.
                 label.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1) });

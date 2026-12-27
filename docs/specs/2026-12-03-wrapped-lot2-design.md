@@ -1,5 +1,7 @@
 # Playnite Wrapped — Lot 2 : plus de stats, d'interaction et de partage
 
+> **Summary (English):** The second batch of features after v0.1, in three blocks. Block A adds stats and slides (unplayed games, developer studios, play-time milestones, returning games, player generation, timeline, comparison with the previous period). Block B adds interaction (pause, mouse, grid period picker, podium game, quiz). Block C adds sharing and media (large share card, sounds, music, GIF and MP4 export). Blocks D to F record feedback rounds. The document lists what is done and what is next. It is written in French.
+
 Suite du design initial (`2026-12-03-playnite-wrapped-design.md`), après tes retours du 3 décembre 2026.
 
 ## Pourquoi

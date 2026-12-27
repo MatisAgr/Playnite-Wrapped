@@ -14,6 +14,7 @@ namespace PlayniteWrapped.UI.Slides
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
+            if (!Perf.Fades) Wall.OpacityMask = null;
             Label.Text = Format.PeriodLabel(r.Period);
             // A game's own Wrapped opens on its name.
             var title = r.Focus.HasValue ? lib.Find(r.Focus.Value)?.Name : null;

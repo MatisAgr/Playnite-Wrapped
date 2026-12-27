@@ -12,12 +12,17 @@ namespace PlayniteWrapped.UI.Slides
         private double hours;
         private string hoursFormat;
 
-        public TopGameSlide() { InitializeComponent(); }
+        public TopGameSlide()
+        {
+            InitializeComponent();
+            Perf.Still(Cover);
+        }
 
         public override bool HasData(WrappedReport r) => r.TopGames.Count > 0;
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
+            if (!Perf.Shadows) Art.Effect = null;
             var top = r.TopGames.First();
             Featured = lib.Find(top.GameId);
             hours = Format.Hours(top.Time);
@@ -25,10 +30,10 @@ namespace PlayniteWrapped.UI.Slides
             Lead.Text = Format.ByKind("LOCWrapped_TopGame_Lead", r.Period.Kind);
             GameName.Text = Featured?.Name;
             Detail.Text = Loc.Format("LOCWrapped_TopGame_Detail", Format.Percent(top.Share), Format.Count("LOCWrapped_Sessions", top.Sessions));
-            Opens(Cover, Featured);
+            Opens(Art, Featured);
             var cover = ArtCache.Cover(Featured);
             var accent = ArtCache.Accent(Featured);
-            Cover.Background = cover != null
+            Art.Background = cover != null
                 ? (Brush)new ImageBrush(cover) { Stretch = Stretch.UniformToFill }
                 : new LinearGradientBrush(accent, ArtCache.Mix(accent, Colors.Black, 0.7), 60);
         }

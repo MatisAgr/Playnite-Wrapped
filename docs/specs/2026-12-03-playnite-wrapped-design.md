@@ -1,5 +1,7 @@
 # Playnite Wrapped — Document de conception
 
+> **Summary (English):** The original design for Playnite Wrapped, a Playnite plugin that turns a week, month or year of play into an animated slide story. It reads GameActivity, PlayniteAchievements and SuccessStory data. The document covers goals and non-goals, the user experience, architecture, calculation rules, and who made each decision. The document itself is in French.
+
 *3 décembre 2026 · nom provisoire : « Playnite Wrapped »*
 
 ## 1. Intention

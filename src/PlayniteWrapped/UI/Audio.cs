@@ -26,7 +26,7 @@ namespace PlayniteWrapped.UI
         private static readonly List<DispatcherTimer> pending = new List<DispatcherTimer>();
         private static DispatcherTimer fader;
         private static Track music;
-        private static bool ducked;
+        private static bool ducked, held;
         private static DateTime lastTick;
 
         private sealed class Track { public MediaPlayer Player; public string Path; public string Game; public bool Dying; }
@@ -54,6 +54,7 @@ namespace PlayniteWrapped.UI
             foreach (var t in tracks) t.Player.Close();
             tracks.Clear();
             music = null;
+            held = false;
             fader?.Stop();
             fader = null;
             settings?.Plugin?.SavePluginSettings(settings); // keeps the last game music for the next Wrapped
@@ -147,9 +148,9 @@ namespace PlayniteWrapped.UI
             if (music != null) music.Dying = true;
             var p = new MediaPlayer { Volume = 0 };
             var track = new Track { Player = p, Path = path, Game = game };
-            p.MediaEnded += (_, __) => { p.Position = TimeSpan.Zero; p.Play(); };
+            p.MediaEnded += (_, __) => { p.Position = TimeSpan.Zero; if (!held) p.Play(); };
             p.Open(new Uri(path));
-            p.Play();
+            if (!held) p.Play();
             tracks.Add(track);
             music = track;
         }
@@ -174,6 +175,17 @@ namespace PlayniteWrapped.UI
 
         /// <summary>Lowers the music while the story is paused.</summary>
         public static void Duck(bool on) => ducked = on;
+
+        /// <summary>Stops the music where it is while a trailer plays with its sound, then goes on from there.</summary>
+        public static void Hold(bool on)
+        {
+            if (held == on) return;
+            held = on;
+            foreach (var t in tracks) if (on) t.Player.Pause(); else t.Player.Play();
+        }
+
+        /// <summary>A trailer's volume: the music's, which it replaces; half way up when the music is off.</summary>
+        public static double TrailerVolume => Level(settings != null && settings.Music && settings.MusicVolume > 0 ? settings.MusicVolume : 50);
 
         private static void Fade()
         {

@@ -99,8 +99,12 @@ namespace PlayniteWrapped
                 {
                     var now = DateTime.Now;
                     var firstDay = WrappedWindow.FirstDayOfWeek;
-                    var snap = LibrarySnapshot.Load(PlayniteApi);
-                    bool HasData(Period p) => snap.Sessions.Any(x => p.Contains(x.StartLocal)) || snap.Achievements.Unlocks.Any(u => p.Contains(u.UnlockLocal));
+                    // Read only when a period was not announced yet, which is rare; shared with the game pages.
+                    bool HasData(Period p)
+                    {
+                        var snap = History().GetAwaiter().GetResult();
+                        return snap.Sessions.Any(x => p.Contains(x.StartLocal)) || snap.Achievements.Unlocks.Any(u => p.Contains(u.UnlockLocal));
+                    }
                     var due = NotificationRule.Due(now, Settings, HasData, firstDay);
                     if (due == null) return;
                     var finished = Period.Containing(due.Value, now, firstDay).Previous();
@@ -111,6 +115,12 @@ namespace PlayniteWrapped
                 }
                 catch (Exception e) { logger.Error(e, "Wrapped notification check failed"); }
             });
+        }
+
+        public static void OpenSettings()
+        {
+            try { API.Instance.MainView.OpenPluginSettings(PluginId); }
+            catch (Exception ex) { logger.Warn(ex, "Wrapped: could not open its settings"); }
         }
 
         public void OpenWrapped() => OpenWrapped(null);

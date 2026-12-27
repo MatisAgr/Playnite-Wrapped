@@ -13,17 +13,22 @@ namespace PlayniteWrapped.UI.Slides
         private bool hasFact;
 
         public override bool ForOneGame => true;
-        public MarathonSlide() { InitializeComponent(); }
+        public MarathonSlide()
+        {
+            InitializeComponent();
+            Perf.Still(Cover);
+        }
 
         public override bool HasData(WrappedReport r) => r.LongestSession != null && r.LongestSession.Duration >= TimeSpan.FromMinutes(20);
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
+            if (!Perf.Shadows) Art.Effect = null;
             var l = r.LongestSession;
             Featured = lib.Find(l.GameId);
             var art = ArtCache.Cover(Featured);
-            Cover.Background = art != null ? new ImageBrush(art) { Stretch = Stretch.UniformToFill } : ArtCache.CoverBrush(Featured);
-            Opens(Cover, Featured);
+            Art.Background = art != null ? new ImageBrush(art) { Stretch = Stretch.UniformToFill } : ArtCache.CoverBrush(Featured, 480);
+            Opens(Art, Featured);
             Lead.Text = Loc.Get("LOCWrapped_Marathon_Lead");
             Length.Text = Format.Duration(l.Duration);
             GameName.Text = Featured?.Name;

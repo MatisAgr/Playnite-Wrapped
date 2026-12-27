@@ -50,6 +50,29 @@ namespace PlayniteWrapped.Tests
         }
 
         [Fact]
+        public void Renders_the_720p_setting_without_losing_a_pixel()
+        {
+            Sta(() =>
+            {
+                var img = ShareCardExporter.Render(new Border { Background = Brushes.Red }, 1080, 2400, 720 / 1080.0);
+                Assert.Equal(720, img.PixelWidth);
+                Assert.Equal(1600, img.PixelHeight);
+            });
+        }
+
+        [Fact]
+        public void Tries_once_more_when_memory_runs_out_then_gives_up()
+        {
+            var calls = 0;
+            ShareCardExporter.RetryWithFreedMemory(() => { if (++calls == 1) throw new OutOfMemoryException(); });
+            Assert.Equal(2, calls);
+
+            calls = 0;
+            Assert.Throws<OutOfMemoryException>(() => ShareCardExporter.RetryWithFreedMemory(() => { calls++; throw new OutOfMemoryException(); }));
+            Assert.Equal(2, calls);
+        }
+
+        [Fact]
         public void Saves_a_png_file()
         {
             Sta(() =>

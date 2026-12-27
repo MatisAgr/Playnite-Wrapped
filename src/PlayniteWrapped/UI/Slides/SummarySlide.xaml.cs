@@ -18,12 +18,17 @@ namespace PlayniteWrapped.UI.Slides
         private LibraryView lib;
 
         public override bool ForOneGame => true;
-        public SummarySlide() { InitializeComponent(); }
+        public SummarySlide()
+        {
+            InitializeComponent();
+            Perf.Still(CardHost);
+        }
 
         public override bool HasData(WrappedReport r) => !r.IsEmpty;
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
+            if (!Perf.Shadows) CardFrame.Effect = null;
             report = r;
             this.lib = lib;
             Featured = r.TopGames.Select(t => lib.Find(t.GameId)).FirstOrDefault(g => g != null);
@@ -70,11 +75,11 @@ namespace PlayniteWrapped.UI.Slides
             }
         }
 
-        // A fresh card each time (an element lives in one visual tree), rendered at ×2 to stay sharp.
+        // A fresh card each time (an element lives in one visual tree), rendered at the size the settings pick.
         private System.Windows.Media.Imaging.BitmapSource RenderCard()
         {
             var size = SummaryCard.ShareSize(wide);
-            return ShareCardExporter.Render(SummaryCard.BuildShare(report, lib, wide), (int)size.Width, (int)size.Height, 2);
+            return Perf.Export(() => ShareCardExporter.Render(SummaryCard.BuildShare(report, lib, wide), (int)size.Width, (int)size.Height, Settings.ImageHeight / 1080.0));
         }
 
         private void Export_Click(object sender, RoutedEventArgs e)
@@ -90,20 +95,31 @@ namespace PlayniteWrapped.UI.Slides
             if (!saved) return;
             try
             {
-                ShareCardExporter.SavePng(RenderCard(), dialog.FileName);
+                ShareCardExporter.RetryWithFreedMemory(() => ShareCardExporter.SavePng(RenderCard(), dialog.FileName));
                 Flash(ExportButton, "LOCWrapped_Summary_Exported", "LOCWrapped_Summary_Export");
             }
             catch (Exception ex)
             {
                 Playnite.SDK.LogManager.GetLogger().Error(ex, "PNG export failed");
-                MessageBox.Show(Window.GetWindow(this), ex.Message, "Playnite Wrapped");
+                ShowFailure(ex);
             }
+        }
+
+        private void ShowFailure(Exception ex)
+        {
+            var owner = Window.GetWindow(this);
+            if (!(ex is OutOfMemoryException)) MessageBox.Show(owner, ex.Message, "Playnite Wrapped");
+            else if (MessageBox.Show(owner, Loc.Format("LOCWrapped_Summary_NoMemory", Settings.ImageHeight), "Playnite Wrapped", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                WrappedPlugin.OpenSettings();
         }
 
         private string FileBase() => "Wrapped-" + string.Concat(Format.PeriodLabel(report.Period).Split(Path.GetInvalidFileNameChars())).Replace(' ', '-');
 
         /// <summary>The window renders the story into this file and shows the progress.</summary>
         public event Action<string> VideoRequested;
+
+        /// <summary>Read at each export: the image size can change while the story is open.</summary>
+        public WrappedSettings Settings { get; set; }
 
         /// <summary>The MP4's size and frame rate from the settings, shown in the save dialog.</summary>
         public string VideoFormat { get; set; } = "MP4";
@@ -125,13 +141,14 @@ namespace PlayniteWrapped.UI.Slides
         {
             try
             {
-                Clipboard.SetImage(RenderCard());
+                ShareCardExporter.RetryWithFreedMemory(() => Clipboard.SetImage(RenderCard()));
                 Flash(CopyButton, "LOCWrapped_Summary_Copied", "LOCWrapped_Summary_Copy");
             }
             catch (Exception ex)
             {
                 // The clipboard can be locked by another app for a moment.
                 Playnite.SDK.LogManager.GetLogger().Warn(ex, "Clipboard copy failed");
+                ShowFailure(ex);
             }
         }
 

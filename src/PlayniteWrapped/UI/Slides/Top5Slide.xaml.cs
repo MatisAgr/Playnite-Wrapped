@@ -38,7 +38,7 @@ namespace PlayniteWrapped.UI.Slides
                 rank.SetResourceReference(StyleProperty, "Hero");
                 row.Children.Add(rank);
 
-                var cover = Opens(new Border { Width = 96, Height = 128, CornerRadius = new CornerRadius(8), Background = ArtCache.CoverBrush(game) }, game);
+                var cover = Opens(new Border { Width = 96, Height = 128, CornerRadius = new CornerRadius(8), Background = ArtCache.CoverBrush(game, 96) }, game);
                 Grid.SetColumn(cover, 1);
                 row.Children.Add(cover);
 

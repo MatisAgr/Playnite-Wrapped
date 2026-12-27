@@ -36,6 +36,12 @@ namespace PlayniteWrapped
         /// <summary>MP4 export: 720, 1080, 1440 or 2160 lines, at 24, 30 or 60 frames a second.</summary>
         public int VideoHeight { get; set; } = 1080;
         public int VideoFps { get; set; } = 30;
+        /// <summary>Exported or copied share image: 720, 1080, 1440 or 2160 pixels on its short side.</summary>
+        public int ImageHeight { get; set; } = 2160;
+        /// <summary>Simpler graphics for a PC that struggles; Auto decides on its own.</summary>
+        public UI.GraphicsMode Graphics { get; set; }
+        /// <summary>The story's animations: 30, 60 or 120 frames a second; 0 follows the screen.</summary>
+        public int FrameRate { get; set; }
         /// <summary>Asks UniPlaySong for the music of the story's games that have none (it downloads in the background).</summary>
         public bool AutoDownloadMusic { get; set; }
         /// <summary>Off: Wrapped plays only its own music and never touches UniPlaySong's tracks.</summary>
@@ -73,6 +79,9 @@ namespace PlayniteWrapped
             MusicVolume = editing.MusicVolume;
             VideoHeight = editing.VideoHeight;
             VideoFps = editing.VideoFps;
+            ImageHeight = editing.ImageHeight;
+            Graphics = editing.Graphics;
+            FrameRate = editing.FrameRate;
             AutoDownloadMusic = editing.AutoDownloadMusic;
             GameMusic = editing.GameMusic;
             TemporaryMusic = editing.TemporaryMusic;

@@ -30,9 +30,13 @@ namespace PlayniteWrapped.UI
         public static void Play(IAnimatable target, DependencyProperty property, AnimationTimeline animation, bool restart)
         {
             if (Recorder != null) { target.BeginAnimation(property, null); Recorder.Add(target, property, animation); return; }
+            Pace(animation);
             if (restart) target.BeginAnimation(property, null);
             target.BeginAnimation(property, animation);
         }
+
+        /// <summary>Holds an animation to the frame rate picked in the settings.</summary>
+        public static void Pace(Timeline t) { if (Perf.FrameRate > 0) Timeline.SetDesiredFrameRate(t, Perf.FrameRate); }
 
         public static DoubleAnimation To(double from, double to, double ms, double delayMs = 0, IEasingFunction ease = null) =>
             new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms))
@@ -60,13 +64,14 @@ namespace PlayniteWrapped.UI
         {
             e.Opacity = 0;
             e.Restart(UIElement.OpacityProperty, To(0, 1, ms * 0.8, delayMs, Soft));
-            Transform<TranslateTransform>(e).Restart(TranslateTransform.YProperty, To(distance, 0, ms, delayMs));
+            if (Perf.Motion) Transform<TranslateTransform>(e).Restart(TranslateTransform.YProperty, To(distance, 0, ms, delayMs));
         }
 
         public static void Reveal(UIElement e, double delayMs, double fromScale = 0.9, double ms = 1000)
         {
             e.Opacity = 0;
             e.Restart(UIElement.OpacityProperty, To(0, 1, ms * 0.6, delayMs, Soft));
+            if (!Perf.Motion) return;
             var s = Transform<ScaleTransform>(e);
             s.Restart(ScaleTransform.ScaleXProperty, To(fromScale, 1, ms, delayMs));
             s.Restart(ScaleTransform.ScaleYProperty, To(fromScale, 1, ms, delayMs));
@@ -83,7 +88,7 @@ namespace PlayniteWrapped.UI
             var fade = To(e.Opacity, 0, ms, 0, Soft);
             fade.Completed += (_, __) => done();
             Play(e, UIElement.OpacityProperty, fade, restart: false);
-            Transform<TranslateTransform>(e).Restart(TranslateTransform.XProperty, To(0, -60, ms, 0, Soft));
+            if (Perf.Motion) Transform<TranslateTransform>(e).Restart(TranslateTransform.XProperty, To(0, -60, ms, 0, Soft));
         }
 
         public static void KenBurns(FrameworkElement e, double seconds, double toScale = 1.12)
@@ -96,11 +101,13 @@ namespace PlayniteWrapped.UI
 
         public static void Drift(UIElement e, double fromY, double toY, double seconds)
         {
+            if (!Perf.MovingBackground) { Transform<TranslateTransform>(e).Y = (fromY + toY) / 2; return; } // a still background
             Transform<TranslateTransform>(e).Restart(TranslateTransform.YProperty, To(fromY, toY, seconds * 1000, 0, Soft));
         }
 
         public static void CountUp(TextBlock t, double to, string format, double ms, double delayMs = 0)
         {
+            if (!Perf.Motion) { t.Text = string.Format(format, Math.Round(to)); return; }
             var counter = new Counter { Target = t, Format = format };
             t.Tag = counter; // keeps the animated object alive
             t.Text = string.Format(format, 0);

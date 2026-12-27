@@ -4,3 +4,5 @@ obj/
 .vs/
 .superpowers/
 dist/
+CLAUDE.local.md
+docs/superpowers

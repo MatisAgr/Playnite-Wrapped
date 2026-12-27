@@ -54,7 +54,8 @@ namespace PlayniteWrapped.UI
             SetZIndex(incoming, 1); SetZIndex(outgoing, 0);
             incoming.Restart(OpacityProperty, Anim.To(0, art == null ? 0 : 1, 900, 0, Anim.Soft));
             outgoing.Restart(OpacityProperty, Anim.To(outgoing.Opacity, 0, 900, 0, Anim.Soft));
-            if (art != null) Anim.KenBurns(incoming, 14);
+            if (!Perf.MovingBackground) incoming.RenderTransform = null; // still, even if it was moving before
+            else if (art != null) Anim.KenBurns(incoming, 14);
 
             var ink = (Color)FindResource("InkColor");
             var tint = ArtCache.Mix(ink, ArtCache.Accent(g), 0.32);

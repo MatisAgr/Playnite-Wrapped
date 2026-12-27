@@ -22,7 +22,7 @@ namespace PlayniteWrapped.UI.Slides
             GameName.Text = Featured?.Name;
             After.Text = Loc.Get("LOCWrapped_Comebacks_After");
             Away.Text = Format.Away(top.DaysAway);
-            BigCover.Background = ArtCache.CoverBrush(Featured);
+            BigCover.Background = ArtCache.CoverBrush(Featured, 420);
             Opens(BigCover, Featured);
 
             foreach (var c in r.Comebacks.Skip(1).Take(3))

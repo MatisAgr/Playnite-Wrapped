@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using PlayniteWrapped.Data;
 using PlayniteWrapped.Localization;
@@ -22,7 +24,8 @@ namespace PlayniteWrapped.UI
     {
         /// <param name="stat">The game's period stats; null when it was not played in the period.</param>
         /// <param name="unlocks">Achievements unlocked in the game during the period.</param>
-        public static FrameworkElement Build(GameInfo g, GameStat stat, int unlocks, Action close, SheetAction action)
+        /// <param name="open">Shows something over the sheet, built with the action that goes back to it.</param>
+        public static FrameworkElement Build(GameInfo g, GameStat stat, int unlocks, Action close, SheetAction action, Action<Func<Action, FrameworkElement>> open)
         {
             var text = new StackPanel { Margin = new Thickness(56, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var name = Text(g.Name, "Headline", 54);
@@ -82,7 +85,7 @@ namespace PlayniteWrapped.UI
             back.Margin = new Thickness(14, 0, 0, 0);
             text.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0), Children = { show, back } });
 
-            var cover = new Border { Width = 330, Height = 440, CornerRadius = new CornerRadius(18), Background = ArtCache.CoverBrush(g), VerticalAlignment = VerticalAlignment.Center };
+            var cover = new Border { Width = 330, Height = 440, CornerRadius = new CornerRadius(18), Background = ArtCache.CoverBrush(g, 330), VerticalAlignment = VerticalAlignment.Center };
             var row = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
             row.Children.Add(cover);
             Grid.SetColumn(text, 1);
@@ -92,7 +95,7 @@ namespace PlayniteWrapped.UI
             {
                 CornerRadius = new CornerRadius(28), Padding = new Thickness(56, 48, 56, 48), MaxWidth = 1350,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                Background = new SolidColorBrush(Color.FromArgb(0xF2, 0x14, 0x0F, 0x2E)), Child = new StackPanel { Children = { row, Media(g) } }
+                Background = new SolidColorBrush(Color.FromArgb(0xF2, 0x14, 0x0F, 0x2E)), Child = new StackPanel { Children = { row, Strip(g, open) } }
             };
             // The card swallows clicks so only the dimmed area around it closes the sheet.
             card.MouseLeftButtonDown += (_, e) => e.Handled = true;
@@ -105,37 +108,62 @@ namespace PlayniteWrapped.UI
             return new Viewbox { Child = stage };
         }
 
-        /// <summary>The saved trailer (muted, looping) then pictures, in a row under the cover; hidden until one arrives.</summary>
-        private static FrameworkElement Media(GameInfo g)
+        /// <summary>The trailer (muted, looping) then pictures, in a row under the cover; each opens over the whole screen. Hidden until one arrives.</summary>
+        private static FrameworkElement Strip(GameInfo g, Action<Func<Action, FrameworkElement>> open)
         {
             const double w = 280, h = w * 9 / 16;
             var strip = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 30, 0, 0), Visibility = Visibility.Collapsed };
-            void Add(FrameworkElement tile)
+            // The picture and what lies over it are side by side: the controller's focus stops at the first clickable it meets.
+            Grid Tile(Brush picture, Action click, UIElement over = null)
             {
-                if (strip.Children.Count >= GameMedia.MaxShots) return;
-                tile.Width = w;
-                tile.Height = h;
-                tile.Margin = new Thickness(strip.Children.Count == 0 ? 0 : 14, 0, 0, 0);
-                tile.Clip = new RectangleGeometry(new Rect(0, 0, w, h), 12, 12);
-                strip.Children.Add(tile);
-                strip.Visibility = Visibility.Visible;
+                var face = new Border { Background = picture, Cursor = Cursors.Hand };
+                face.MouseLeftButtonUp += (_, __) => click();
+                var tile = new Grid { Width = w, Height = h, Margin = new Thickness(0, 0, 14, 0), Clip = new RectangleGeometry(new Rect(0, 0, w, h), 12, 12), Children = { face } };
+                if (over != null) tile.Children.Add(over);
+                return tile;
             }
+            var closed = false;
+            strip.Unloaded += (_, __) => closed = true;
 
-            var video = GameMedia.Video(g);
-            if (video != null)
+            async void Fill()
             {
-                var player = new MediaElement { Source = new Uri(video), IsMuted = true, LoadedBehavior = MediaState.Manual, Stretch = Stretch.UniformToFill };
-                player.Loaded += (_, __) => player.Play();
-                player.MediaEnded += (_, __) => { player.Position = TimeSpan.Zero; player.Play(); };
-                player.Unloaded += (_, __) => player.Close();
-                Add(player);
+                try
+                {
+                    var trailer = Perf.Trailers ? GameMedia.Trailer(g) : Task.FromResult<Media>(null);
+                    var shots = await GameMedia.Shots(g);
+                    foreach (var shot in shots)
+                    {
+                        var small = Images.Load(shot.Small, Perf.Pixels(560));
+                        if (small == null) continue;
+                        strip.Children.Add(Tile(new ImageBrush(small) { Stretch = Stretch.UniformToFill },
+                            () => open(close => MediaViewer.Picture(Images.Load(shot.Full, 1920), small, close))));
+                    }
+                    if (strip.Children.Count > 0) strip.Visibility = Visibility.Visible;
+
+                    var video = await trailer;
+                    if (video == null || closed) return;
+                    var player = new TrailerPlayer(video);
+                    strip.Unloaded += (_, __) => player.Close();
+                    var controls = MediaViewer.Controls(player, 34);
+                    controls.HorizontalAlignment = HorizontalAlignment.Left;
+                    controls.VerticalAlignment = VerticalAlignment.Bottom;
+                    controls.Margin = new Thickness(10);
+                    var tile = Tile(player.Picture, () => open(close => MediaViewer.Trailer(player, close)), controls);
+                    var shown = false;
+                    player.Opened += () =>
+                    {
+                        if (shown) return;
+                        shown = true;
+                        while (strip.Children.Count >= GameMedia.MaxTiles) strip.Children.RemoveAt(strip.Children.Count - 1);
+                        strip.Children.Insert(0, tile);
+                        strip.Visibility = Visibility.Visible;
+                        Anim.FadeUp(tile, 0, 0, 350);
+                    };
+                    player.Failed += () => strip.Children.Remove(tile);
+                }
+                catch (Exception e) { Playnite.SDK.LogManager.GetLogger().Warn(e, "Wrapped: no pictures for the game's sheet"); }
             }
-            var ui = strip.Dispatcher;
-            GameMedia.Shots(g).ContinueWith(t => ui.BeginInvoke(new Action(() =>
-            {
-                foreach (var shot in t.Result.Select(path => Images.Load(path, 560)).Where(img => img != null))
-                    Add(new Border { Background = new ImageBrush(shot) { Stretch = Stretch.UniformToFill } });
-            })));
+            Fill();
             return strip;
         }
 
