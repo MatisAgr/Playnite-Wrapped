@@ -49,6 +49,7 @@ namespace PlayniteWrapped.UI
 
         public WrappedWindow(Func<LibrarySnapshot> load, WrappedSettings settings, Period? initial = null, bool gamepad = false, Guid? oneGame = null, int selection = 0)
         {
+            Perf.Apply(settings);
             InitializeComponent();
             this.oneGame = oneGame;
             this.selection = selection;
@@ -153,6 +154,7 @@ namespace PlayniteWrapped.UI
                 picker.Launch += StartStory;
                 picker.QuizRequested += OpenQuiz;
                 ShowScreen(picker);
+                Perf.Watch(settings, () => { if (!InStory && quiz == null) picker.Refresh(false); });
         }
 
         private void OpenQuiz()
@@ -245,12 +247,15 @@ namespace PlayniteWrapped.UI
             {
                 var ids = report.Games.Select(g => g.GameId).Concat(report.Backlog.Take(80)).Concat(report.Recommendations.Select(i => i.GameId))
                     .Concat(report.FirstTimeGames).Concat(report.AddedGames.Take(12));
-                await ArtCache.Prefetch(ids.Select(snap.Library.Find));
+                var large = report.PlayedGames.Take(15).Concat(report.FirstTimeGames.Take(12)).Concat(report.AddedGames.Take(12)).Concat(report.Milestones.SelectMany(m => m.Games).Take(12));
+                await ArtCache.Prefetch(ids.Select(snap.Library.Find), small: true);
+                await ArtCache.Prefetch(large.Select(snap.Library.Find), small: false);
             }
             finally { launching = false; }
             storyPeriod = report.Period.ToString();
             storyReport = report;
             report.Selection = selection;
+            Perf.Apply(settings); // the settings can change on the home screen
             slides = NewSlides();
             if (report.Focus.HasValue) slides = slides.Where(s => s.ForOneGame).ToArray();
             foreach (var s in slides)
@@ -260,7 +265,7 @@ namespace PlayniteWrapped.UI
                 s.Unblocked += () => { if (InStory && slides[deck.Current] == slide) UpdateClock(); };
                 s.PauseRequested += () => { if (InStory && slides[deck.Current] == slide) { userPaused = true; UpdateClock(); } };
                 s.GameOpened += OpenSheet;
-                s.OverlayOpened += build => { if (!InStory) return; userPaused = true; UpdateClock(); SheetHost.Children.Clear(); SheetHost.Children.Add(build(CloseSheet)); };
+                s.OverlayOpened += build => { if (!InStory) return; userPaused = true; UpdateClock(); CloseSheet(); OpenOver(build); };
                 s.Spotlighted += (g, music) =>
                 {
                     if (!InStory || slides[deck.Current] != slide) return;
@@ -272,6 +277,7 @@ namespace PlayniteWrapped.UI
                 if (s is SummarySlide summary)
                 {
                     summary.VideoRequested += ExportVideo;
+                    summary.Settings = settings;
                     summary.VideoFormat = Loc.Format("LOCWrapped_Video_Format", settings.VideoHeight, settings.VideoFps);
                 }
             }
@@ -312,10 +318,19 @@ namespace PlayniteWrapped.UI
             var run = action.Run;
             action.Run = () => { CloseSheet(); run(); };
             SheetHost.Children.Add(GameSheet.Build(g, storyReport.Games.FirstOrDefault(x => x.GameId == g.Id),
-                storyReport.UnlocksInPeriod.Count(u => u.GameId == g.Id), CloseSheet, action));
+                storyReport.UnlocksInPeriod.Count(u => u.GameId == g.Id), CloseSheet, action, OpenOver));
         }
 
         private void CloseSheet() => SheetHost.Children.Clear();
+
+        /// <summary>Shows something over what is already there (a picture over a game's sheet); its close action goes back to it.</summary>
+        private void OpenOver(Func<Action, FrameworkElement> build)
+        {
+            FrameworkElement over = null;
+            over = build(() => { SheetHost.Children.Remove(over); KeepFocusLater(); });
+            SheetHost.Children.Add(over);
+            KeepFocusLater();
+        }
 
         /// <summary>
         /// Renders the story into a video in the background: a chip shows the progress and Cancel while Wrapped stays
@@ -530,6 +545,7 @@ namespace PlayniteWrapped.UI
             Storyboard.SetTarget(fill, progressTarget);
             Storyboard.SetTargetProperty(fill, new PropertyPath("RenderTransform.ScaleX"));
             var board = new Storyboard();
+            Anim.Pace(board);
             board.Children.Add(fill);
             if (settings.AutoAdvance) board.Completed += (_, __) => { if (progress == board) Next(); };
             progress = board;
@@ -664,7 +680,7 @@ namespace PlayniteWrapped.UI
         /// <summary>What the focus can go to: the open game sheet, else the open help card, else the whole window.</summary>
         private List<FrameworkElement> FocusCandidates()
         {
-            FrameworkElement root = SheetHost.Children.Count > 0 ? SheetHost
+            FrameworkElement root = SheetHost.Children.Count > 0 ? (FrameworkElement)SheetHost.Children[SheetHost.Children.Count - 1]
                 : picker != null && picker.IsVisible && picker.HelpOpen ? picker.HelpLayer : (FrameworkElement)Root;
             return focus.Candidates(root);
         }
@@ -715,7 +731,7 @@ namespace PlayniteWrapped.UI
             if (key == Key.Enter && focus.Current != null && FocusCandidates().Contains(focus.Current)) return focus.Activate();
             if (SheetHost.Children.Count > 0)
             {
-                if (key == Key.Escape || key == Key.Back || key == Key.Enter) CloseSheet();
+                if (key == Key.Escape || key == Key.Back || key == Key.Enter) SheetHost.Children.RemoveAt(SheetHost.Children.Count - 1); // one level at a time
                 return true;
             }
             if (key == Key.Escape)

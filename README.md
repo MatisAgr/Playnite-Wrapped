@@ -44,7 +44,9 @@ smooth, and adds no browser engine to your memory.
 - **Share it.** Export the story as an MP4 (up to 4K, 60 fps) or a GIF, rendered in the
   background with progress and Cancel, or a summary card as PNG (landscape or portrait).
 - **Click any cover** for its game sheet: your time on it, sessions, achievements, trailer
-  and screenshots, and a button to show it in Playnite.
+  and screenshots (click one to see it full screen), and a button to show it in Playnite.
+- **Runs on modest PCs.** High, Medium or Low graphics, picked by themselves or by hand, and a
+  frame rate setting.
 - **A 62-question quiz** on your all-time data, with every choice's value shown once you answer.
 - **6 languages**: English, French, Spanish, German, Italian, Brazilian Portuguese.
 
@@ -119,7 +121,7 @@ those games, with their own podium and card:
 | [SuccessStory](https://github.com/Lacro59/playnite-successstory-plugin) ([add-on page](https://playnite.link/addons.html#playnite-successstory-plugin)) | Optional | Same as above, if you use it instead of (or with) Playnite Achievements. |
 | [UniPlaySong](https://github.com/aHuddini/UniPlaySong) | Optional | Each game's own music during the story and the quiz. Downloading missing music needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/), set in UniPlaySong's settings. |
 | [ScreenshotsVisualizer](https://github.com/Lacro59/playnite-screenshotsvisualizer-plugin) ([add-on page](https://playnite.link/addons.html#playnite-screenshotsvisualizer-plugin)) | Optional | The screenshots slide: set the folders where your screenshots are saved (presets for Steam, Xbox Game Bar, GOG…). |
-| [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) | Optional | Game trailers in the game sheet. |
+| [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) | Optional | Game trailers in the game sheet. Without it, Steam's own trailer plays when it exists as a video file (mostly older games). |
 
 Without any of the optional ones, Wrapped still works: it skips the slides that have no data.
 
@@ -194,10 +196,16 @@ As soon as you touch the controller, the help bars show its buttons instead of t
 
 ### Settings
 
-Language, ignore hidden games, new-period notification, auto-advance, sound effects and
-music volume, the games' own music through UniPlaySong (with automatic download and
-3-day cleanup), video resolution and frame rate, and showing the covers or hours of
-periods you have not watched yet.
+Four tabs:
+
+- **General**: language, hidden games, new-period notification, auto-advance, covers and
+  hours of periods you have not watched yet, and the period a game's page covers.
+- **Sound**: effects and music volume, and the games' own music through UniPlaySong (with
+  automatic download and 3-day cleanup).
+- **Performance**: graphics (Automatic, High, Medium, Low) and frame rate.
+- **Sharing**: image quality, video resolution and frame rate.
+
+![The same slides in High, Medium and Low graphics](docs/screenshots/graphics-modes.jpg)
 
 ## Build (development)
 

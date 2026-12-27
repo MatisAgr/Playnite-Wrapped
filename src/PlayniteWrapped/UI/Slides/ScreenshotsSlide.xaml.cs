@@ -36,6 +36,7 @@ namespace PlayniteWrapped.UI.Slides
 
         public override void Bind(WrappedReport r, LibraryView lib)
         {
+            if (!Perf.Fades) Viewport.OpacityMask = null;
             this.lib = lib;
             count = r.Screenshots.Count;
             var byGame = r.Screenshots.GroupBy(s => s.GameId).OrderByDescending(g => g.Count()).ToList();
@@ -48,7 +49,8 @@ namespace PlayniteWrapped.UI.Slides
 
             // Decoded side by side but waited for: the video export binds then records at once.
             var picks = Picks(r.Screenshots);
-            var images = picks.Select(s => Task.Run(() => Images.Load(s.Path, 480))).ToList();
+            var px = Perf.Pixels(480);
+            var images = picks.Select(s => Task.Run(() => Images.Load(s.Path, px))).ToList();
             var shown = picks.Select((s, i) => new { s, img = images[i].GetAwaiter().GetResult() }).Where(x => x.img != null).ToList();
 
             // By month over a year or more, by day over a week or a month.
@@ -103,22 +105,11 @@ namespace PlayniteWrapped.UI.Slides
         private FrameworkElement Viewer(Screenshot shot, Action close)
         {
             var img = Images.Load(shot.Path, 1920);
-            var picture = new Border
-            {
-                Width = 1500, Height = 1500 * (img == null ? 9.0 / 16 : img.PixelHeight / (double)img.PixelWidth), MaxHeight = 840, CornerRadius = new CornerRadius(18),
-                Background = img == null ? null : new ImageBrush(img) { Stretch = Stretch.Uniform }
-            };
             var game = Text(lib.Find(shot.GameId)?.Name, "Headline", 44);
             var source = ScreenshotsVisualizerReader.SourceOf(shot.Path);
             var when = Text(Format.Date(shot.TakenLocal) + "  ·  " + shot.TakenLocal.ToString("HH:mm", Loc.Culture) + (source == null ? "" : "  ·  " + source), "Lead", 28);
-            var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Children = { picture, game, when } };
             game.Margin = new Thickness(0, 26, 0, 0);
-            var stage = new Grid { Width = 1920, Height = 1080, Background = new SolidColorBrush(Color.FromArgb(0xE0, 0, 0, 0)), Cursor = Cursors.Hand, Children = { card } };
-            // Any click closes it: there is nothing to press on the picture.
-            stage.MouseLeftButtonDown += (_, e) => e.Handled = true;
-            stage.MouseLeftButtonUp += (_, e) => { e.Handled = true; close(); };
-            Anim.Reveal(card, 0, 0.94, 350);
-            return new Viewbox { Child = stage };
+            return MediaViewer.Picture(img, null, close, game, when);
         }
 
         public override void PlayIn()

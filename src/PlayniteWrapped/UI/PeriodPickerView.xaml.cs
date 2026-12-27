@@ -271,14 +271,14 @@ namespace PlayniteWrapped.UI
                     Child = hidden ? Mystery() : null,
                     RenderTransformOrigin = new Point(0.5, 0.5),
                     Opacity = front ? 1 : 0.88,
-                    Effect = front ? new DropShadowEffect { BlurRadius = 60, ShadowDepth = 18, Opacity = 0.55, Direction = 270 } : null
+                    Effect = front && Perf.Shadows ? new DropShadowEffect { BlurRadius = 60, ShadowDepth = 18, Opacity = 0.55, Direction = 270 } : null
                 };
                 var tg = new TransformGroup();
                 tg.Children.Add(new RotateTransform(FanAngle[slot]));
                 tg.Children.Add(new TranslateTransform(FanX[slot], FanY[slot]));
                 // Wrapped in a panel: Anim.Reveal owns the element's RenderTransform, the fan pose stays on the card.
                 card.RenderTransform = tg;
-                var holder = new Grid();
+                var holder = Perf.Still(new Grid());
                 holder.Children.Add(card);
                 Fan.Children.Add(holder);
             }
@@ -317,8 +317,9 @@ namespace PlayniteWrapped.UI
                 SettingsHint.Visibility = Visibility.Collapsed;
                 SettingsButton.Restart(OpacityProperty, Anim.To(SettingsButton.Opacity, 1, 200, 0, Anim.Soft));
             }
-            try { Playnite.SDK.API.Instance.MainView.OpenPluginSettings(WrappedPlugin.PluginId); }
-            catch (Exception ex) { Playnite.SDK.LogManager.GetLogger().Warn(ex, "Wrapped: could not open its settings"); }
+            WrappedPlugin.OpenSettings(); // returns once closed
+            Perf.Apply(settings);
+            Refresh(false);
         }
 
         private void ShowHelp()

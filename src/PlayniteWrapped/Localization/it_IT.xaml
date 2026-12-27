@@ -582,4 +582,27 @@
     <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">screenshot</sys:String>
     <sys:String x:Key="LOCWrapped_Screenshots_Top">Soprattutto in {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Screenshots_Hint">Clicca su uno screenshot per vederlo in grande.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Image">Immagine da condividere (PNG)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_ImageHint">Usata per l'esportazione in PNG e per la copia. Abbassala se la memoria non basta.</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_NoMemory">Non c'è abbastanza memoria per creare l'immagine in {0}p. Puoi abbassare la qualità nelle impostazioni di Wrapped, oppure riavviare Playnite e riprovare. Aprire le impostazioni?</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Perf">Prestazioni</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics">Grafica</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_Auto">Automatica</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_General">Generale</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Sound">Audio</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Share">Condivisione</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_High">Alta</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_Medium">Media</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_Low">Bassa</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_AutoHint">Automatica: Alta, poi un livello in meno se la schermata iniziale di Wrapped va a scatti. Bassa se Playnite disegna senza scheda grafica.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_HighHint">Alta: viene mostrato tutto, sfondo animato, copertine a piena risoluzione.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_MediumHint">Media: sfondo fisso, bordi netti, copertine a tre quarti della risoluzione, trailer in qualità normale.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_LowHint">Bassa: niente ombre, scorrimenti o trailer. Copertine a metà risoluzione.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_FrameRateHint">Abbassare questo valore alleggerisce la scheda grafica e il processore, qualunque sia la grafica.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_FrameRate_Screen">Quella dello schermo</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Play">Riproduci</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Pause">Metti in pausa</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Mute">Disattiva l'audio</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Unmute">Attiva l'audio</sys:String>
+    <sys:String x:Key="LOCWrapped_Viewer_Back">Indietro</sys:String>
 </ResourceDictionary>

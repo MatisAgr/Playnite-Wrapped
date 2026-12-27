@@ -63,7 +63,7 @@ namespace PlayniteWrapped.UI.Slides
             current = index;
             var idea = ideas[index];
             var pick = lib.Find(idea.GameId);
-            TryCover.Background = ArtCache.CoverBrush(pick);
+            TryCover.Background = ArtCache.CoverBrush(pick, 240);
             Music = pick;
             Spotlight(pick);
             TryName.Text = pick.Name;

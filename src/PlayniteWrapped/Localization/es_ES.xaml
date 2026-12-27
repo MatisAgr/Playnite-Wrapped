@@ -582,4 +582,27 @@
     <sys:String x:Key="LOCWrapped_Screenshots_Unit_Many">capturas de pantalla</sys:String>
     <sys:String x:Key="LOCWrapped_Screenshots_Top">Sobre todo en {0}</sys:String>
     <sys:String x:Key="LOCWrapped_Screenshots_Hint">Haz clic en una captura para verla en grande.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Image">Imagen para compartir (PNG)</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_ImageHint">Se usa al exportar en PNG y al copiar. Bájala si falta memoria.</sys:String>
+    <sys:String x:Key="LOCWrapped_Summary_NoMemory">No hay memoria suficiente para crear la imagen en {0}p. Puedes bajar su calidad en los ajustes de Wrapped, o reiniciar Playnite e intentarlo de nuevo. ¿Abrir los ajustes?</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Perf">Rendimiento</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics">Gráficos</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_Auto">Automático</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_General">General</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Sound">Sonido</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Share">Compartir</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_High">Altos</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_Medium">Medios</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_Low">Bajos</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_AutoHint">Automático: Altos y, si el inicio de Wrapped va a tirones, un nivel menos. Bajos si Playnite dibuja sin tarjeta gráfica.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_HighHint">Altos: se muestra todo, fondo animado, portadas a resolución completa.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_MediumHint">Medios: fondo fijo, bordes nítidos, portadas a tres cuartos de su resolución, tráileres en calidad normal.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_Graphics_LowHint">Bajos: sin sombras, sin deslizamientos y sin tráileres. Portadas a la mitad de su resolución.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_FrameRateHint">Bajar este valor alivia la tarjeta gráfica y el procesador, sean cuales sean los gráficos.</sys:String>
+    <sys:String x:Key="LOCWrapped_Settings_FrameRate_Screen">La de la pantalla</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Play">Reproducir</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Pause">Pausar</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Mute">Silenciar</sys:String>
+    <sys:String x:Key="LOCWrapped_Trailer_Unmute">Activar el sonido</sys:String>
+    <sys:String x:Key="LOCWrapped_Viewer_Back">Volver</sys:String>
 </ResourceDictionary>

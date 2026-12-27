@@ -35,7 +35,7 @@ namespace PlayniteWrapped.UI.Slides
                 Covers.Children.Add(Opens(new Border
                 {
                     Width = w, Height = w * 4 / 3, Margin = new Thickness(12), CornerRadius = new CornerRadius(12),
-                    Background = ArtCache.CoverBrush(g), ToolTip = g.Name
+                    Background = ArtCache.CoverBrush(g, w), ToolTip = g.Name
                 }, g));
         }
 

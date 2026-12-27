@@ -4,6 +4,22 @@ All notable changes to Playnite Wrapped are listed here, newest version first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The store manifest in `manifests/installer.yaml` is the source for the Playnite store; keep both in step.
 
+## [Unreleased]
+
+### Added
+- Performance settings: High, Medium or Low graphics, and the frame rate (the screen's own, 120, 60 or 30). Medium keeps the background still and loads lighter covers; Low also drops shadows, sliding and trailers. Automatic, the default, starts at High and goes one level down when the home screen is jerky, or straight to Low when Playnite draws without the graphics card.
+- Trailers in the game sheet: the one saved by Extra Metadata Loader, else Steam's when it exists as a video file. It starts muted; turn its sound on and Wrapped's music pauses, then resumes where it was. Click it for full screen.
+- Click a picture in the game sheet to see it full size; Back returns to the sheet.
+- Shared image quality setting: 720p, 1080p, 1440p or 2160p.
+
+### Changed
+- Wrapped's settings are split into four tabs: General, Sound, Performance and Sharing.
+- Much lighter on the graphics card with the same look: shadows are drawn once instead of at every frame, and small covers take a quarter of the memory.
+- Wrapped no longer reads your whole history each time Playnite starts.
+
+### Fixed
+- Exporting or copying the share image when Playnite is short of memory: Wrapped frees some and tries again, then offers to lower the quality.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added

@@ -179,7 +179,7 @@ namespace PlayniteWrapped.UI
             var coverW = wide ? 465 : 690;
             var cover = new Border
             {
-                Width = coverW, Height = coverW * 4 / 3, CornerRadius = new CornerRadius(wide ? 18 : 24), Background = ArtCache.CoverBrush(game),
+                Width = coverW, Height = coverW * 4 / 3, CornerRadius = new CornerRadius(wide ? 18 : 24), Background = ArtCache.CoverBrush(game, coverW),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Effect = new DropShadowEffect { BlurRadius = 60, ShadowDepth = 14, Direction = 270, Opacity = 0.55 }
             };
@@ -261,7 +261,7 @@ namespace PlayniteWrapped.UI
                 var place = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10 * k, 0, 10 * k, 0) };
                 place.Children.Add(new Border
                 {
-                    Width = cover[rank] * k, Height = cover[rank] * k * 4 / 3, CornerRadius = new CornerRadius(14 * k), Background = ArtCache.CoverBrush(p.Game),
+                    Width = cover[rank] * k, Height = cover[rank] * k * 4 / 3, CornerRadius = new CornerRadius(14 * k), Background = ArtCache.CoverBrush(p.Game, cover[rank]),
                     Effect = new DropShadowEffect { BlurRadius = 40 * k, ShadowDepth = 10 * k, Direction = 270, Opacity = 0.5 }
                 });
                 // No name: the covers say which game it is, and long names crowded the steps.

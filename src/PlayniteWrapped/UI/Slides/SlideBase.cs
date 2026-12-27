@@ -75,7 +75,7 @@ namespace PlayniteWrapped.UI.Slides
             var b = new Border
             {
                 Width = width, Height = width * 4 / 3, CornerRadius = new CornerRadius(radius),
-                Background = UI.ArtCache.CoverBrush(g), ToolTip = g?.Name
+                Background = UI.ArtCache.CoverBrush(g, width), ToolTip = g?.Name
             };
             return opens ? Opens(b, g) : b;
         }
