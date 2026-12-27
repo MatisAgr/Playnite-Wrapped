@@ -34,8 +34,15 @@ namespace PlayniteWrapped.UI
             Open(media.Small, TimeSpan.Zero);
         }
 
-        private void Open(string source, TimeSpan from)
+        private async void Open(string source, TimeSpan from)
         {
+            var file = await GameMedia.Local(source, () => closed);
+            if (closed) return;
+            if (file == null)
+            {
+                if (player == null) { Close(); Failed?.Invoke(); } // else the light version goes on
+                return;
+            }
             var next = new MediaPlayer { IsMuted = true, Volume = Audio.TrailerVolume };
             opening = next;
             next.MediaOpened += (_, __) =>
@@ -60,8 +67,8 @@ namespace PlayniteWrapped.UI
                 Sync();
             };
             next.MediaFailed += (_, __) => { if (player == null || next == player) { Close(); Failed?.Invoke(); } };
-            next.Open(new Uri(source));
-            next.Play(); // a player only downloads once it plays
+            next.Open(new Uri(file));
+            next.Play();
         }
 
         /// <summary>Goes on in full quality, once that version is ready.</summary>

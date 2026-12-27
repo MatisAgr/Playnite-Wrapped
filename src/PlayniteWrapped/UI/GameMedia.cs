@@ -19,13 +19,15 @@ namespace PlayniteWrapped.UI
 
     /// <summary>
     /// Pictures and a trailer for a game's sheet. Pictures: Steam's store screenshots (its public store API), else the game's
-    /// Playnite background. Trailer: the one ExtraMetadataLoader saved, else Steam's MP4, played while it downloads.
+    /// Playnite background. Trailer: the one ExtraMetadataLoader saved, else Steam's MP4, downloaded first.
     /// Steam's newest trailers only exist as streams (DASH / HLS), which WPF cannot play: an older one of the game is used, if any.
     /// </summary>
     public static class GameMedia
     {
         public const int MaxTiles = 4;
-        private const string Trailers = "http://video.akamai.steamstatic.com/store_trailers/"; // http: WPF's player crashes on https addresses
+        private const string Trailers = "https://video.akamai.steamstatic.com/store_trailers/";
+        private const long MaxTrailer = 200L << 20; // a long one in full quality is around 120 MB
+        private static readonly string Downloads = Path.Combine(Path.GetTempPath(), "PlayniteWrapped", "trailers");
         private static readonly Dictionary<string, Task<string>> steam = new Dictionary<string, Task<string>>();
         private static readonly Dictionary<Guid, Task<Media>> trailers = new Dictionary<Guid, Task<Media>>();
 
@@ -72,9 +74,73 @@ namespace PlayniteWrapped.UI
                 var ask = WebRequest.CreateHttp(Trailers + movie + "/movie480.mp4");
                 ask.Method = "HEAD";
                 ask.Timeout = 5000;
+                ask.AllowAutoRedirect = false;
                 using (var answer = (HttpWebResponse)ask.GetResponse()) return answer.StatusCode == HttpStatusCode.OK;
             }
             catch (WebException) { return false; }
+        }
+
+        /// <summary>
+        /// A file the player can open: WPF's player crashes on https addresses, so a video from the web is downloaded first.
+        /// Null when that fails or is given up.
+        /// </summary>
+        public static Task<string> Local(string source, Func<bool> cancelled) =>
+            source.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? Task.Run(() => Download(source, cancelled)) : Task.FromResult(source);
+
+        private static string Download(string url, Func<bool> cancelled)
+        {
+            var path = Path.Combine(Downloads, string.Concat(new Uri(url).AbsolutePath.Trim('/').Split('/').Skip(1)));
+            if (File.Exists(path)) return path;
+            var part = path + "." + Guid.NewGuid(); // the same trailer may still be downloading for a sheet just closed
+            try
+            {
+                Directory.CreateDirectory(Downloads);
+                var ask = WebRequest.CreateHttp(url);
+                ask.Timeout = ask.ReadWriteTimeout = 10000;
+                ask.AllowAutoRedirect = false; // never sent on to an http address
+                bool whole;
+                using (var answer = (HttpWebResponse)ask.GetResponse())
+                using (var from = answer.GetResponseStream())
+                using (var to = File.Create(part))
+                {
+                    whole = answer.StatusCode == HttpStatusCode.OK && Copy(from, to, MaxTrailer, cancelled);
+                    if (!whole) ask.Abort(); // otherwise closing the answer reads the rest of it
+                }
+                if (whole && !File.Exists(path)) File.Move(part, path);
+                return whole ? path : null;
+            }
+            catch (Exception e) // offline, refused, disk full: no trailer
+            {
+                Playnite.SDK.LogManager.GetLogger().Warn(e, "Wrapped: trailer not downloaded");
+                return null;
+            }
+            finally { Delete(part); }
+        }
+
+        /// <summary>False when it is longer than <paramref name="max"/> bytes or given up.</summary>
+        public static bool Copy(Stream from, Stream to, long max, Func<bool> cancelled)
+        {
+            var buffer = new byte[81920];
+            int read;
+            while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                if (cancelled() || (max -= read) < 0) return false;
+                to.Write(buffer, 0, read);
+            }
+            return true;
+        }
+
+        /// <summary>Deletes the downloaded trailers; one still open goes the next time.</summary>
+        public static void ClearDownloads()
+        {
+            if (Directory.Exists(Downloads)) foreach (var f in Directory.GetFiles(Downloads)) Delete(f);
+        }
+
+        private static void Delete(string file)
+        {
+            try { File.Delete(file); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         /// <summary>Steam's answer for the game, asked once while Playnite runs; "" for a game Steam does not know, or offline.</summary>

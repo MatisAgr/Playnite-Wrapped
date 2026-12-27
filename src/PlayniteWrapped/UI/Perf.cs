@@ -26,7 +26,7 @@ namespace PlayniteWrapped.UI
         public static bool MovingBackground => Level == GraphicsMode.High;
         /// <summary>Walls of covers fade out at their edges.</summary>
         public static bool Fades => Level == GraphicsMode.High;
-        /// <summary>Trailers go full quality on the whole screen (about 70 MB instead of 14).</summary>
+        /// <summary>Trailers go full quality on the whole screen (up to 120 MB to download instead of 15 to 25).</summary>
         public static bool FullTrailers => Level == GraphicsMode.High;
         public static bool Shadows => Level != GraphicsMode.Low;
         /// <summary>Elements slide and grow into place, numbers count up; otherwise they only fade in.</summary>

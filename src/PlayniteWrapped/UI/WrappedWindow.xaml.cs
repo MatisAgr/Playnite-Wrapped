@@ -106,7 +106,7 @@ namespace PlayniteWrapped.UI
             var pad = gamepad ? new Gamepad(PadPress) : null;
             Audio.Start(settings);
             // Hand the focus back before closing: after the close Windows may pick any other window instead of Playnite.
-            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; Gamepad.InUseChanged -= UpdateStoryHint; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); };
+            Closed += (_, __) => { Dispatcher.UnhandledException -= OnWrappedException; Gamepad.InUseChanged -= UpdateStoryHint; ArtCache.Clear(); pad?.Dispose(); Audio.Stop(); GameMedia.ClearDownloads(); };
             Loaded += async (_, __) =>
             {
                 if (exporting != null) ShowExportChip(); // a video from an earlier Wrapped is still rendering

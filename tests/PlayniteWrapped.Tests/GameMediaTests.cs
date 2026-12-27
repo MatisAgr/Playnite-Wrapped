@@ -27,6 +27,17 @@ namespace PlayniteWrapped.Tests
         }
 
         [Theory]
+        [InlineData(200000, false, true)]
+        [InlineData(199999, false, false)] // too long
+        [InlineData(200000, true, false)] // the sheet was closed
+        public void Copy_StopsWhenTooLongOrGivenUp(long max, bool cancelled, bool whole)
+        {
+            var to = new System.IO.MemoryStream();
+            Assert.Equal(whole, GameMedia.Copy(new System.IO.MemoryStream(new byte[200000]), to, max, () => cancelled));
+            if (whole) Assert.Equal(200000, to.Length);
+        }
+
+        [Theory]
         [InlineData("https://store.steampowered.com/app/3405340/Megabonk/", "3405340")]
         [InlineData("http://store.steampowered.com/app/10", "10")]
         [InlineData("https://steamcommunity.com/app/10", null)]
