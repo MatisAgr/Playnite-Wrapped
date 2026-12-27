@@ -4,7 +4,7 @@ All notable changes to Playnite Wrapped are listed here, newest version first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The store manifest in `manifests/installer.yaml` is the source for the Playnite store; keep both in step.
 
-## [Unreleased]
+## [1.4.0] - 2026-12-27
 
 ### Added
 - Performance settings: High, Medium or Low graphics, and the frame rate (the screen's own, 120, 60 or 30). Medium keeps the background still and loads lighter covers; Low also drops shadows, sliding and trailers. Automatic, the default, starts at High and goes one level down when the home screen is jerky, or straight to Low when Playnite draws without the graphics card.
