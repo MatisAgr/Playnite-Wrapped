@@ -9,6 +9,9 @@ The store manifest in `manifests/installer.yaml` is the source for the Playnite 
 ### Added
 - Extra Metadata Loader, used for the trailers, is listed in the help panel.
 
+### Changed
+- SQLNado, which reads the Playnite Achievements database, is built from its source code. The repository no longer holds any DLL.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added

@@ -11,6 +11,6 @@ $dest = "$env:APPDATA\Playnite\Extensions\PlayniteWrapped"
 if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
 New-Item -ItemType Directory $dest | Out-Null
 # Playnite already ships these assemblies; shipping our copy would be redundant.
-Get-ChildItem $out -Exclude 'SQLNado.dll','Playnite.SDK.dll','Newtonsoft.Json.dll','*.pdb' |
+Get-ChildItem $out -Exclude 'Playnite.SDK.dll','Newtonsoft.Json.dll','*.pdb' |
     Copy-Item -Destination $dest -Recurse
 Write-Host "Installed in $dest"

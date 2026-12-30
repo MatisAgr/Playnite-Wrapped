@@ -6,12 +6,13 @@
     <AssemblyName>PlayniteWrapped</AssemblyName>
     <RootNamespace>PlayniteWrapped</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <NoWarn>$(NoWarn);CS8632</NoWarn> <!-- nullable marks in lib/LegacySqlNado.cs -->
     <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="PlayniteSDK" Version="6.19.0" />
     <PackageReference Include="Newtonsoft.Json" Version="10.0.3" />
-    <Reference Include="SQLNado"><HintPath>..\..\lib\SQLNado.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="..\..\lib\LegacySqlNado.cs" Link="LegacySqlNado.cs" />
     <None Include="extension.yaml;icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
