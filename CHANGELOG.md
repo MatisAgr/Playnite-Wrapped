@@ -4,6 +4,14 @@ All notable changes to Playnite Wrapped are listed here, newest version first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The store manifest in `manifests/installer.yaml` is the source for the Playnite store; keep both in step.
 
+## [Unreleased]
+
+### Added
+- Extra Metadata Loader, used for the trailers, is listed in the help panel.
+
+### Changed
+- SQLNado, which reads the Playnite Achievements database, is built from its source code. The repository no longer holds any DLL.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added

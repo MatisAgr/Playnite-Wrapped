@@ -11,7 +11,7 @@ $out = "$root\src\PlayniteWrapped\bin\Release\net462"
 $stage = "$root\obj\pack\PlayniteWrapped"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory $stage | Out-Null
-Get-ChildItem $out -Exclude 'SQLNado.dll','Playnite.SDK.dll','Newtonsoft.Json.dll','*.pdb' | Copy-Item -Destination $stage -Recurse
+Get-ChildItem $out -Exclude 'Playnite.SDK.dll','Newtonsoft.Json.dll','*.pdb' | Copy-Item -Destination $stage -Recurse
 New-Item -ItemType Directory "$root\dist" -Force | Out-Null
 & $Toolbox pack $stage "$root\dist"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -121,7 +121,7 @@ those games, with their own podium and card:
 | [SuccessStory](https://github.com/Lacro59/playnite-successstory-plugin) ([add-on page](https://playnite.link/addons.html#playnite-successstory-plugin)) | Optional | Same as above, if you use it instead of (or with) Playnite Achievements. |
 | [UniPlaySong](https://github.com/aHuddini/UniPlaySong) | Optional | Each game's own music during the story and the quiz. Downloading missing music needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org/), set in UniPlaySong's settings. |
 | [ScreenshotsVisualizer](https://github.com/Lacro59/playnite-screenshotsvisualizer-plugin) ([add-on page](https://playnite.link/addons.html#playnite-screenshotsvisualizer-plugin)) | Optional | The screenshots slide: set the folders where your screenshots are saved (presets for Steam, Xbox Game Bar, GOG…). |
-| [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) | Optional | Game trailers in the game sheet. Without it, Steam's own trailer plays when it exists as a video file (mostly older games). |
+| [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) ([add-on page](https://playnite.link/addons.html#ExtraMetadataLoader_705fdbca-e1fc-4004-b839-1d040b8b4429)) | Optional | Game trailers in the game sheet. Without it, Steam's own trailer plays when it exists as a video file (mostly older games). |
 
 Without any of the optional ones, Wrapped still works: it skips the slides that have no data.
 
@@ -135,6 +135,7 @@ flowchart LR
     SS[SuccessStory<br/>optional] -->|achievements, JSON| Wrapped
     UPS[UniPlaySong<br/>optional] -.->|game music| Wrapped
     SV[ScreenshotsVisualizer<br/>optional] -->|screenshots, JSON| Wrapped
+    EML[Extra Metadata Loader<br/>optional] -.->|trailers| Wrapped
     Wrapped[Playnite Wrapped] -->|stats per week / month / year| Story[Full-screen story]
     Wrapped --> Quiz[Quiz]
     Story --> Card[Summary card PNG]

@@ -339,10 +339,11 @@ namespace PlayniteWrapped.UI
             AddExtension("GameActivity", "LOCWrapped_Help_GameActivity", "playnite-gameactivity-plugin");
             AddExtension("PlayniteAchievements / SuccessStory", "LOCWrapped_Help_Achievements", "PlayniteAchievements", "playnite-successstory-plugin");
             AddExtension("ScreenshotsVisualizer", "LOCWrapped_Help_Screenshots", "playnite-screenshotsvisualizer-plugin");
+            AddExtension("Extra Metadata Loader", "LOCWrapped_Help_Trailers", "ExtraMetadataLoader_705fdbca-e1fc-4004-b839-1d040b8b4429");
             AddExtension("UniPlaySong", "LOCWrapped_Help_UniPlaySong", Audio.UniPlaySongAddon);
             if (Audio.UniPlaySongCanDownload() == false) AddSetupNote();
 
-            var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 36, 0, 0) };
+            var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 28, 0, 0) };
             var author = Line(Loc.Get("LOCWrapped_Help_Author"), "Lead", 26);
             author.VerticalAlignment = VerticalAlignment.Center;
             foot.Children.Add(author);
@@ -424,7 +425,7 @@ namespace PlayniteWrapped.UI
         {
             var addons = settings.Plugin?.PlayniteApi.Addons;
             bool? installed = addons == null ? (bool?)null : addonIds.Any(id => addons.Addons.Contains(id) && !addons.DisabledAddons.Contains(id));
-            var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
+            var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
             var title = Line(name, "Lead", 30);
             title.FontWeight = FontWeights.SemiBold;
             title.SetResourceReference(TextBlock.ForegroundProperty, "Paper");
@@ -453,7 +454,7 @@ namespace PlayniteWrapped.UI
             }
             HelpBody.Children.Add(head);
             var role = Line(Loc.Get(roleKey), "Lead", 24);
-            role.Margin = new Thickness(0, 6, 0, 0);
+            role.Margin = new Thickness(0, 2, 0, 0);
             HelpBody.Children.Add(role);
         }
 
