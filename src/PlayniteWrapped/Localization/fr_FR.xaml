@@ -346,6 +346,7 @@
     <sys:String x:Key="LOCWrapped_Help_GameActivity">Obligatoire. Elle enregistre tes sessions de jeu : c'est la matière de tout le Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Achievements">Facultatif. Ajoute la diapo Succès, le top 5 des succès les plus rares et les trophées liés aux succès.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_Screenshots">Facultatif. Ajoute la diapo de tes captures d'écran. Il n'en prend aucune : indique-lui dans ses réglages où elles sont (Steam, Xbox Game Bar, GOG…).</sys:String>
+    <sys:String x:Key="LOCWrapped_Help_Trailers">Facultatif. Lance dans la fiche d'un jeu le trailer qu'il a téléchargé, sinon celui de Steam quand il existe.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySong">Facultatif. Fait jouer la musique de tes jeux pendant la story, sinon une musique de Wrapped ; il se met en pause le temps du Wrapped.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongSetup">Configure-le pour une bonne expérience : sans yt-dlp ni FFmpeg réglés dans ses paramètres, il ne peut pas télécharger la musique de tes jeux, et Wrapped joue sa propre musique.</sys:String>
     <sys:String x:Key="LOCWrapped_Help_UniPlaySongOpen">Ouvrir ses réglages</sys:String>
